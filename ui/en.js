@@ -761,5 +761,18 @@ const EN = {
 "valore non riconosciuto": "unrecognised value",
 "virgolette non chiuse": "unclosed quotes",
 "carattere non valido": "invalid character",
-"la modifica avrebbe toccato altre voci": "the change would have touched other entries"
+"la modifica avrebbe toccato altre voci": "the change would have touched other entries",
+"Trascrizione voce": "Speech to text",
+"Embedding": "Embedding",
+"Reranker": "Reranker",
+"Tutte le categorie": "All categories",
+"Voce": "Speech",
+"Trascrive la voce in testo. Si usa con il motore llama.cpp incluso, non in chat.": "Turns speech into text. It runs with the included llama.cpp engine, not in chat.",
+"Trasforma i testi in numeri per cercare nei documenti. Non risponde in chat.": "Turns text into numbers to search your documents. It does not chat.",
+"Riordina i risultati di una ricerca dal più pertinente. Non risponde in chat.": "Reorders search results from the most relevant. It does not chat.",
+"Lo scarico e controllo le impronte, senza aggiungerlo all’elenco.": "Zanmato downloads it and checks the fingerprints, without adding it to the list.",
+"Adattatore audio": "Audio adapter",
+"Scarica i file": "Download the files",
+"File verificati.": "Files verified.",
+"File verificati. Non è un modello di chat: resta nella cartella dei modelli, Zanmato non lo accende e non lo collega a OpenCode.": "Files verified. This is not a chat model: it stays in the models folder, Zanmato does not start it or connect it to OpenCode."
 };

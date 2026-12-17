@@ -60,6 +60,12 @@ namespace Zanmato
                         Log.Cambia(voce, stop ? "info" : "errore", e); StatoHub(stop ? "pausa" : "errore", e); return;
                     }
                     string file = percorsi[0], occhi = percorsi.Length == 2 ? percorsi[1] : "";
+                    if (scelta.repo.tipo != "chat")
+                    {
+                        Log.Cambia(voce, "ok", "File verificati.", d);
+                        StatoHub("fatto", "File verificati. Non è un modello di chat: resta nella cartella dei modelli, Zanmato non lo accende e non lo collega a OpenCode.");
+                        return;
+                    }
                     if (!Gguf.Conversa(file) || (occhi != "" && !Gguf.Proiettore(occhi)))
                     {
                         const string msg = "Formato non riconosciuto per la chat o le immagini. Scegli un altro file.";

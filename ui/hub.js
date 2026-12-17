@@ -2,6 +2,12 @@
 // L'elenco locale e il catalogo online conservano posizione e selezione separatamente.
 const HF = { automatico: '', posiziona: false, aperto: '', cercato: false, pos: [0, 0], scelte: new Map(), giro: -1 };
 const hf = id => document.getElementById('hf-' + id);
+// Modelli che non chattano: si scaricano e si verificano, ma non si accendono né si collegano a OpenCode.
+const ALTRI_HF = {
+  voce: ['Voce', 'Trascrive la voce in testo. Si usa con il motore llama.cpp incluso, non in chat.'],
+  embedding: ['Embedding', 'Trasforma i testi in numeri per cercare nei documenti. Non risponde in chat.'],
+  reranker: ['Reranker', 'Riordina i risultati di una ricerca dal più pertinente. Non risponde in chat.']
+};
 const pesoHF = n => n < 1e9 ? num(Math.ceil(n / 1e6)) + ' MB' : num(n / 1e9, 2) + ' GB';
 const liberaHF = () => Math.max(0, ...(S.schede || []).map(x => x.totale - x.usata)) * 1073741824;
 function quantHF(nome) {
@@ -64,7 +70,7 @@ function disegnaHub() {
   if (!HF.cercato) html(hf('consigli'), consigliHF(a));
   const h = a.hub, uso = hf('uso').value, lingua = hf('lingua').value;
   for (const n of hf('form').elements) n.disabled = a.impegnato;
-  const trovati = !HF.cercato ? [] : h.risultati.filter(r => (!uso || r[uso]) && (!lingua || r.lingue.includes(lingua)) && r.piace >= +hf('min').value);
+  const trovati = !HF.cercato ? [] : h.risultati.filter(r => (uso === 'tutti' || (ALTRI_HF[uso] ? r.tipo === uso : r.tipo === 'chat' && (!uso || r[uso]))) && (!lingua || r.lingue.includes(lingua)) && r.piace >= +hf('min').value);
   if (HF.automatico && HF.automatico === h.testo && !h.attesa) {
     HF.automatico = '';
     if (trovati.length === 1 && trovati[0].id === h.testo) {
@@ -83,7 +89,7 @@ function disegnaHub() {
   html(lista, (t ? '<div class="hf-sezione" role="status">' + t + '</div>' : '') + trovati.map((r, i) => {
     const [autore, nome] = r.id.split('/');
     return '<button class="hf-mode" data-repo="' + esc(r.id) + '" aria-controls="hf-v' + i + '" aria-expanded="false">' +
-      '<strong translate="no">' + esc(nome) + '</strong><span translate="no">' + esc(autore) + (r.licenza ? ' · ' + esc(r.licenza) : '') + '</span>' +
+      '<strong translate="no">' + esc(nome) + '</strong><span><bdi translate="no">' + esc(autore) + (r.licenza ? ' · ' + esc(r.licenza) : '') + '</bdi>' + (ALTRI_HF[r.tipo] ? ' · ' + tr(ALTRI_HF[r.tipo][0]) : '') + '</span>' +
       '<span class="hf-quant"><small>' + num(r.piace) + ' <em>Mi piace</em></small><em>Quantizzazioni</em> · ' + apertoConteggio(h, r) + '</span></button>' +
       '<div class="hf-sezione" id="hf-v' + i + '" hidden></div>';
   }).join(''));
@@ -105,15 +111,16 @@ function disegnaHub() {
 function versioniHF(d, a) {
   const h = a.hub, adattatori = h.file.filter(x => x.adattatore);
   if (!HF.scelte.has(HF.aperto)) HF.scelte.set(HF.aperto, { nome: '', occhi: '', verifica: false, collega: false });
-  const s = HF.scelte.get(HF.aperto);
+  const s = HF.scelte.get(HF.aperto), altro = ALTRI_HF[h.selezione.tipo];
+  if (altro) { s.verifica = s.collega = false; if (h.selezione.tipo === 'voce' && !s.occhi && adattatori.length) s.occhi = adattatori[0].nome; }
   const aggiorna = HF.giro !== h.giro || !d.querySelector('.hf-versioni');
   if (aggiorna) {
     HF.giro = h.giro;
     const max = hf('max').value;
     s.limite = !max ? Infinity : max === 'gpu' ? liberaHF() : parseInt(max) * 1e9;
-    html(d, '<p>Più bit conservano in genere più dettaglio.</p>' +
+    html(d, (altro ? '<p>' + tr(altro[1]) + ' ' + tr('Lo scarico e controllo le impronte, senza aggiungerlo all’elenco.') + '</p>' : '') + '<p>Più bit conservano in genere più dettaglio.</p>' +
       '<div class="hf-versioni" role="radiogroup" aria-label="Quantizzazioni"></div>' +
-      (adattatori.length ? '<label>Adattatore per le immagini<select id="hf-occhi"><option value="">Solo testo</option>' +
+      (adattatori.length ? '<label>' + (h.selezione.tipo === 'voce' ? tr('Adattatore audio') : tr('Adattatore per le immagini')) + '<select id="hf-occhi">' + (h.selezione.tipo === 'voce' ? '' : '<option value="">' + tr('Solo testo') + '</option>') +
         adattatori.map(x => '<option translate="no" value="' + esc(x.nome) + '">' + esc(quantHF(x.nome) === x.nome || adattatori.filter(y => quantHF(y.nome) === quantHF(x.nome)).length > 1 ? x.nome : quantHF(x.nome)) + ' · ' + pesoHF(x.misura) + '</option>').join('') + '</select></label>' : '') +
       '<div class="hf-info"></div>' +
       '<div class="hf-azioni"><label class="hf-check"><input type="checkbox" id="hf-prova">Prova il modello in locale</label>' +
@@ -145,18 +152,19 @@ function versioniHF(d, a) {
       v.scrollTop = Math.max(0, inizio - 64);
   }
   const tot = m.misura + peso, libera = liberaHF();
-  const nota = !a.scheda ? 'Memoria video non rilevata.' : tot > libera ? 'I file superano la memoria video libera. Potrebbe essere lento.' : 'Il contesto richiede altra memoria.';
+  const nota = !a.scheda ? 'Memoria video non rilevata.' : tot > libera ? 'I file superano la memoria video libera. Potrebbe essere lento.' : altro ? '' : 'Il contesto richiede altra memoria.';
   html(d.querySelector('.hf-info'), '<p class="hf-file" translate="no">' + esc(s.visibile) + '</p><p class="hf-peso">' + pesoHF(tot) +
     (a.scheda ? ' · ' + pesoHF(libera) + ' <span>video liberi</span>' : '') + '</p><p' + (tot > libera ? ' class="hf-attesa"' : '') + '>' + nota + '</p>');
   const oc = S.harness && !S.harness.guasto && !S.harness.illeggibile;
   if (!oc) s.collega = false;
-  hf('no-oc').hidden = !!oc;
-  hf('collega').parentElement.hidden = !oc;
+  hf('no-oc').hidden = !!oc || !!altro;
+  hf('collega').parentElement.hidden = !oc || !!altro;
+  hf('prova').parentElement.hidden = !!altro;
   hf('collega').checked = s.collega;
   hf('prova').checked = s.verifica || s.collega;
   const b = d.querySelector('[data-prendi]');
   html(b, locali.has(s.visibile) ? (s.collega ? 'Verifica e configura' : s.verifica ? 'Verifica e prova' : 'Verifica i file') :
-    s.collega ? 'Scarica e configura' : s.verifica ? 'Scarica e prova' : 'Scarica dal catalogo');
+    altro ? 'Scarica i file' : s.collega ? 'Scarica e configura' : s.verifica ? 'Scarica e prova' : 'Scarica dal catalogo');
   for (const n of d.querySelectorAll('input, select, [data-prendi]')) n.disabled = a.impegnato || (n === hf('prova') && s.collega);
   const e = a.esitoHub, p = a.scarico;
   let stato = '';

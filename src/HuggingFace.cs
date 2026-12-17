@@ -15,7 +15,7 @@ namespace Zanmato
         const string Api = "https://huggingface.co/api/models";
         internal class Repo
         {
-            public string id, revisione, licenza;
+            public string id, revisione, licenza, tipo;
             public bool immagini, codice, chat, ragionamento;
             public int varianti;
             public string[] lingue;
@@ -52,21 +52,30 @@ namespace Zanmato
             if (!Pubblico(o) || !Regex.IsMatch(id, @"\A[A-Za-z0-9_-][A-Za-z0-9_.-]{0,95}/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,95}\z")
                 || id.Contains("..") || !Regex.IsMatch(rev, @"\A[a-f0-9]{40}\z")) return null;
             var tags = Json.Lista(Json.Val(o, "tags")).OfType<string>().Select(t => t.ToLowerInvariant()).ToArray();
-            // Zanmato offre modelli che rispondono in chat: niente voce, embedding, reranker o classificatori.
-            string compito = Json.Testo(o, "pipeline_tag").ToLowerInvariant();
-            if (Regex.IsMatch(compito, @"\A(?:feature-extraction|sentence-similarity|text-ranking|text-classification|token-classification|automatic-speech-recognition|text-to-speech|text-to-audio|audio-classification|fill-mask)\z")
-                || Regex.IsMatch(id, @"(?:^|[-_./])(?:embed(?:ding)?s?|rerank(?:er)?|asr|tts|whisper)(?:$|[-_./])", RegexOptions.IgnoreCase)) return null;
+            // Categoria: chat (si accende e si collega a OpenCode) oppure voce, embedding, reranker (solo scaricati).
+            string tipo = Tipo(Json.Testo(o, "pipeline_tag").ToLowerInvariant(), id);
+            if (tipo == null) return null;
             string lic = tags.FirstOrDefault(t => Regex.IsMatch(t, @"\Alicense:[a-z0-9.+-]{1,60}\z"));
             var nomi = Json.Lista(Json.Val(o, "siblings")).Select(f => Json.Testo(f, "rfilename")).Where(Valido).ToArray();
             if (nomi.Length > 1024 || !nomi.Any(n => !Proiettore(n))) return null;
             return new Repo {
-                id = id, revisione = rev, licenza = lic == null ? "" : lic.Substring(8),
+                id = id, revisione = rev, tipo = tipo, licenza = lic == null ? "" : lic.Substring(8),
                 piace = (long)Json.Num(o, "likes"),
                 chat = tags.Contains("conversational") || Regex.IsMatch(id, "chat|instruct", RegexOptions.IgnoreCase),
                 ragionamento = tags.Contains("reasoning") || Regex.IsMatch(id, "reasoning|thinking|deepseek-r1", RegexOptions.IgnoreCase),
                 varianti = nomi.Count(n => !Proiettore(n)), immagini = nomi.Any(Proiettore), codice = tags.Contains("code") || tags.Contains("coding") || Regex.IsMatch(id, @"(?:^|[-_./])(?:code|coder|coding|starcoder|codellama)", RegexOptions.IgnoreCase),
                 lingue = tags.Where(t => Regex.IsMatch(t, @"\A[a-z]{2}\z")).ToArray(), download = (long)Json.Num(o, "downloads")
             };
+        }
+        static string Tipo(string compito, string id)
+        {
+            Func<string, bool> nome = p => Regex.IsMatch(id, @"(?:^|[-_./])(?:" + p + @")(?:$|[-_./])", RegexOptions.IgnoreCase);
+            if (compito == "automatic-speech-recognition" || nome("asr|whisper|parakeet|voxtral")) return "voce";
+            if (compito == "text-ranking" || nome("rerank(?:er)?")) return "reranker";
+            if (compito == "feature-extraction" || compito == "sentence-similarity" || nome("embed(?:ding)?s?")) return "embedding";
+            // sintesi vocale, classificatori e simili: Zanmato non sa ancora usarli
+            if (Regex.IsMatch(compito, @"\A(?:text-to-speech|text-to-audio|audio-classification|text-classification|token-classification|fill-mask)\z") || nome("tts")) return null;
+            return "chat";
         }
         static bool Proiettore(string nome) { return nome.IndexOf("mmproj", StringComparison.OrdinalIgnoreCase) >= 0; }
         static bool Valido(string nome)

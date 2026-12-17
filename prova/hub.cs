@@ -41,15 +41,22 @@ class ProvaHub
             d[campo] = campo == "gated" ? (object)"auto" : campo == "id" ? (object)"../altro" : true;
             Ok(HuggingFace.Descrivi(d) == null && !HuggingFace.Varianti(d, r).Any(), "rifiuto " + campo);
         }
-        foreach (var altro in new[] { "Qwen/Qwen3-Embedding-0.6B-GGUF", "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF", "handy-computer/Qwen3-ASR-0.6B-gguf" })
+        Ok(r.tipo == "chat", "categoria chat");
+        var casi = new Dictionary<string, string> { { "Qwen/Qwen3-Embedding-0.6B-GGUF", "embedding" }, { "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF", "reranker" },
+            { "handy-computer/Qwen3-ASR-0.6B-gguf", "voce" }, { "esempio/Coder-7B-GGUF", "chat" } };
+        foreach (var c in casi)
         {
-            var d = Json.Ogg(Dati(File(modello))); d["id"] = altro;
-            Ok(HuggingFace.Descrivi(d) == null, "non chatta: " + altro);
+            var d = Json.Ogg(Dati(File(modello))); d["id"] = c.Key;
+            var x = HuggingFace.Descrivi(d);
+            Ok(x != null && x.tipo == c.Value, "categoria " + c.Value + ": " + c.Key);
         }
-        var voce = Json.Ogg(Dati(File(modello))); voce["pipeline_tag"] = "automatic-speech-recognition";
-        Ok(HuggingFace.Descrivi(voce) == null, "non chatta: compito dichiarato");
-        var chat = Json.Ogg(Dati(File(modello))); chat["pipeline_tag"] = "text-generation";
-        Ok(HuggingFace.Descrivi(chat) != null, "chat con compito dichiarato");
+        foreach (var c in new Dictionary<string, string> { { "automatic-speech-recognition", "voce" }, { "feature-extraction", "embedding" }, { "text-ranking", "reranker" }, { "text-generation", "chat" } })
+        {
+            var d = Json.Ogg(Dati(File(modello))); d["pipeline_tag"] = c.Key;
+            Ok(HuggingFace.Descrivi(d).tipo == c.Value, "compito dichiarato " + c.Key);
+        }
+        var tts = Json.Ogg(Dati(File(modello))); tts["pipeline_tag"] = "text-to-speech";
+        Ok(HuggingFace.Descrivi(tts) == null, "sintesi vocale esclusa");
         var hub = new HuggingFace(delegate {});
         hub.Cerca("test\nerrato", "", "");
         Ok(Json.Testo(Json.Leggi(Json.Scrivi(hub.Pacco())), "errore") != "" && hub.Scegli("0", modello, "") == null, "ricerca non valida e scelta scaduta");
