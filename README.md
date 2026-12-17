@@ -45,6 +45,8 @@ Install Zanmato, pick a model, press ON. The model runs locally. What your chat 
 
 **Works with your other programs.** Apps that support a custom OpenAI-compatible chat endpoint can use your local model, and [OpenCode](https://opencode.ai) connects with one click.
 
+**Talk to your PC.** Hold Right Ctrl and speak: Zanmato types what you say where the cursor is, in OpenCode too, or runs the command you said ("open YouTube", "scroll down", "new tab"). The voice is understood on your card, not in the cloud.
+
 **Free, private, no account.** No ads, no subscription, no data collection. The code is here.
 
 ## Install
@@ -115,6 +117,19 @@ For a quick first conversation, open **Options → Chat in the browser**. In a c
 
 **OpenCode.** The Harness tab connects it to your models and lets you decide, with switches, what each model may do: see images, watch videos, browse the web, change files, run commands. Each switch says what it does and what to watch out for.
 
+## Talk to your PC
+
+Open **Options → Voice**. The first time, Zanmato offers to download a small voice model: [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF), about 1 GB, Apache 2.0 license, files checked after the download. It runs in its own llama.cpp, on the card with the most free memory or on the processor, separate from your chat model. Turn the voice off and that memory is free again.
+
+- **Hold Right Ctrl.** Speak while you hold it, let go, and the words appear where the cursor is. If what you said is a command, Zanmato runs it instead. Pressing Right Ctrl together with another key, as in a normal shortcut, does not count.
+- **Microphone always on, commands only.** No key to press. Zanmato listens and runs a command as soon as it recognizes it, checking what it hears every 0.3 seconds. To avoid surprises, it only runs commands that do not delete or send anything: open, scroll, tabs, copy, back, volume.
+
+Commands work in English and Italian: *open Notepad / YouTube / example dot com*, *scroll down (by three, a lot)*, *new tab*, *close tab*, *copy*, *paste*, *undo*, *save*, *go back*, *volume up*, *mute*, *press enter*, *new line*, *send*, *type …*. Dictation works in the languages the voice model knows (about 30).
+
+The microphone opens only while you hold the key, or while the always-on mode is selected. Sound never leaves your PC. Windows does not let a normal program type into windows opened as administrator, so dictation does not reach them.
+
+Measured on an RTX 5060 Ti with 12 Italian sentences spoken by the Windows voice: 11 understood, 56 to 196 ms to turn a sentence into text, about 2 GB of video memory. With the microphone always on, 8 commands out of 8 ran, about one second after the sentence started. Your voice and microphone will give different numbers: `prova/voce.ps1` measures them on your PC.
+
 ## Already using Ollama, LM Studio or Jan?
 
 Keep them. Zanmato runs its own llama.cpp next to them and reuses the models they downloaded. It does not control those programs.
@@ -132,13 +147,14 @@ Local inference does not require an internet connection. External clients, plugi
 | You choose the NVIDIA engine in the setup | GitHub |
 | Windows does not have WebView2, needed to draw the window | Microsoft |
 | You search, expand a result or download files | Hugging Face receives the query, repository or requested file |
+| You download the voice model | Hugging Face |
 | Once a day, to know the latest version number (you can turn it off) | GitHub |
 | You turn on web browsing for OpenCode | npm, then the sites the model opens |
 | You enable documentation lookup in OpenCode | Context7 or your configured documentation service |
 
 ## How it is tested
 
-Pushes to main and pull requests trigger [tests on GitHub](https://github.com/lupanostefano/zanmato/actions/workflows/ci.yml) on clean Windows Server 2022 and 2025 machines. Check the run result before relying on it. The suite is designed to install Zanmato, download a small model, turn it on, ask about text, a photo and a video, measure speed, remove the optional parts and uninstall. Another test runs the engine on a bare Windows without Visual C++, and another uses models downloaded with Ollama.
+Pushes to main and pull requests trigger [tests on GitHub](https://github.com/lupanostefano/zanmato/actions/workflows/ci.yml) on clean Windows Server 2022 and 2025 machines. Check the run result before relying on it. The suite is designed to install Zanmato, download a small model, turn it on, ask about text, a photo and a video, measure speed, remove the optional parts and uninstall. Another test runs the engine on a bare Windows without Visual C++, and another uses models downloaded with Ollama. Voice commands are checked on every push; the voice model itself is tested on a real card with `prova/voce.ps1`, because those machines have neither a card nor an Italian voice.
 
 Those machines have no graphics card. On real cards, Zanmato has been tested with an RTX 3090 Ti and an RTX 5060 Ti, with both engines. **AMD and Intel cards are supported by the engine, but I have not tried them myself.** If you have one, [tell me how it goes](https://github.com/lupanostefano/zanmato/issues/new): it helps a lot.
 

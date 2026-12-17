@@ -69,6 +69,8 @@ namespace Zanmato
                 return visti[cartella] = r;
             }
         }
+        /// Le schede già lette, senza aspettare llama-fit-params. null se non le ha ancora lette nessuno.
+        public static List<Dispositivo> Noti(string cartella) { lock (visti) { List<Dispositivo> r; return visti.TryGetValue(cartella, out r) ? r : null; } }
         /// Una domanda a llama-fit-params, che non carica nulla. null se non risponde.
         public static string Chiedi(string cartella, string riga, Action<ProcessStartInfo> prepara, int attesa)
         {

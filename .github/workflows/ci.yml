@@ -32,6 +32,9 @@ jobs:
       - name: Check catalog metadata offline
         shell: powershell
         run: ./prova/hub.ps1
+      - name: Voice commands offline
+        shell: powershell
+        run: ./prova/voce.ps1
       - name: Every sentence has its English
         run: node prova/frasi.mjs
       - uses: actions/cache@v6

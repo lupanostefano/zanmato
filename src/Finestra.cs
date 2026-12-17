@@ -102,7 +102,7 @@ namespace Zanmato
         const int Larghezza = 400, Altezza = 600, Margine = 12;
         static readonly Color Nero = Color.FromArgb(11, 13, 14);
         readonly Profilo p;
-        readonly Gestore g; Novita novita;
+        readonly Gestore g; Novita novita; Ascolto ascolto;
         readonly NotifyIcon icona = new NotifyIcon();
         readonly System.Windows.Forms.Timer riposo = new System.Windows.Forms.Timer { Interval = 90000 };
         readonly ToolStripMenuItem voceLeva = new ToolStripMenuItem(Lingua.T("Accendi llama.cpp"));
@@ -158,6 +158,8 @@ namespace Zanmato
             g.Cambiato += () => { try { BeginInvoke(new Action(Aggiorna)); } catch (InvalidOperationException) { } };
             g.Parti();
             novita = new Novita(p, g, () => { try { BeginInvoke(new Action(Aggiorna)); } catch (InvalidOperationException) { } });
+            ascolto = new Ascolto(p, g.Log, () => g.Sveglia(), a => { try { BeginInvoke(a); } catch (InvalidOperationException) { } });
+            ascolto.Accendi();
             novita.Guardato = () => Visible;
             novita.Avvisa = v => { try { BeginInvoke(new Action(() => { if (!Visible) icona.ShowBalloonTip(8000, "Zanmato", Lingua.T("È pronta la versione " + v + " di Zanmato."), ToolTipIcon.None); })); } catch (InvalidOperationException) { } };
             icona.BalloonTipClicked += (s, e) => Apri();
@@ -239,7 +241,7 @@ namespace Zanmato
 
         void Esci()
         {
-            esco = true; icona.Visible = false; novita.Ferma(); g.Ferma(); ButtaPagina(); icona.Dispose(); Application.Exit();
+            esco = true; icona.Visible = false; novita.Ferma(); ascolto.Chiudi(); g.Ferma(); ButtaPagina(); icona.Dispose(); Application.Exit();
         }
 
         /// Prima di un aggiornamento: chiude anche il llama.cpp avviato da qui, altrimenti i suoi file restano bloccati.
@@ -313,7 +315,7 @@ namespace Zanmato
         void MandaStato()
         {
             var s = g.Pacco();
-            s["fissato"] = fissato; s["alto"] = alto; s["autostart"] = AvvioConWindows; s["lingua"] = p.Lingua; s["novita"] = novita.Pacco();
+            s["fissato"] = fissato; s["alto"] = alto; s["autostart"] = AvvioConWindows; s["lingua"] = p.Lingua; s["novita"] = novita.Pacco(); s["voce"] = ascolto.Pacco();
             Manda(s);
         }
         void MandaLog(bool tutto)
@@ -371,6 +373,10 @@ namespace Zanmato
                 case "installaNovita": novita.Installa(); break;
                 case "apriNovita": novita.Apri(); break;
                 case "aggiorna": p.Ricorda("Aggiorna", Json.Testo(m, "v")); MandaStato(); break;
+                case "voce": ascolto.Imposta(Json.Testo(m, "modo"), Json.Testo(m, "scheda")); MandaStato(); break;
+                case "voceModello": ascolto.ScegliModello(Json.Testo(m, "file")); MandaStato(); break;
+                case "voceScarica": ascolto.Scarica(); MandaStato(); break;
+                case "voceFerma": ascolto.FermaScarico(); break;
                 case "fissa": fissato = Json.Si(m, "v"); MandaStato(); break;
                 case "alto": Allunga(Json.Si(m, "v")); break;
                 case "autostart": AvvioConWindows = Json.Si(m, "v"); MandaStato(); break;

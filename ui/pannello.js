@@ -240,12 +240,35 @@ function consigliHF(a) {
   return h;
 }
 
+// ---------- voce: tieni premuto Ctrl destro, oppure microfono sempre aperto per i comandi ----------
+function opzioniVoce() {
+  const v = S.voce; if (!v) return '';
+  const modi = [['', 'Spenta'], ['tasto', 'Tieni premuto Ctrl destro'], ['sempre', 'Microfono sempre aperto, solo comandi']];
+  const schede = [['', 'La scheda più libera'], ['cpu', 'Processore']].concat(v.schede.map((x) => [x[0], x[1]]));
+  if (v.scheda && !schede.some((x) => x[0] === v.scheda)) schede.push([v.scheda, v.scheda]);
+  const opz = (l, ora) => l.map((x) => '<option value="' + esc(x[0]) + '"' + (x[0] === ora ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
+  let h = '<div class="opzione larga" id="voce"><label for="voce-modo">Voce</label><select id="voce-modo">' + opz(modi, v.modo) + '</select>';
+  if (v.scarico) h += '<p class="corso">Scarico il modello voce: ' + gb(v.scarico.fatti / 1e9) + ' GB su ' + gb(v.scarico.totale / 1e9) + '</p><div class="avanza"><i style="width:' + (100 * v.scarico.fatti / (v.scarico.totale || 1)).toFixed(1) + '%"></i></div><button class="collega" data-az="voce-ferma">Ferma</button>';
+  else if (!v.modelli.length) h += '<p>Serve un modello voce: Qwen3-ASR 0.6B di Qwen, ' + gb(v.peso / 1e9) + ' GB, licenza Apache 2.0. Capisce l’italiano, l’inglese e altre 28 lingue.</p><button class="tasto" data-az="voce-scarica">Scaricalo</button>';
+  else {
+    if (v.modelli.length > 1) h += '<label for="voce-modello">Modello voce</label><select id="voce-modello">' + v.file.map((f, i) => '<option value="' + esc(f) + '"' + (f === v.scelto ? ' selected' : '') + ' translate="no">' + esc(v.modelli[i]) + '</option>').join('') + '</select>';
+    h += '<label for="voce-scheda">Dove gira</label><select id="voce-scheda">' + opz(schede, v.scheda) + '</select>';
+  }
+  const stato = { avvio: 'Avvio il motore della voce…', pronta: v.modo === 'sempre' ? 'Pronta: di’ un comando.' : 'Pronta: tieni premuto Ctrl destro e parla.', ascolta: 'Ascolto…', capisce: 'Capisco…' }[v.stato];
+  if (v.stato === 'errore') h += '<p class="rosso">' + esc(v.errore) + '</p>';
+  else if (stato && v.modo) h += '<p' + (v.stato === 'pronta' ? '' : ' class="corso"') + '>' + stato + (v.stato === 'pronta' && v.dove ? ' · <span translate="no">' + esc(v.dove === 'cpu' ? 'CPU' : (v.schede.find((x) => x[0] === v.dove) || [0, v.dove])[1]) + '</span>' : '') + '</p>';
+  if (v.sentito && v.modo) h += '<p>«<bdi>' + esc(v.sentito) + '</bdi>» · ' + (v.fatto && v.fatto !== v.sentito ? 'comando eseguito' : v.fatto ? 'scritto' : 'nessun comando') + ' · ' + v.ms + ' ms</p>';
+  h += '<p>Se dici un comando lo esegue: apri…, scorri giù, nuova scheda, copia, indietro, alza il volume, scrivi… Il resto lo scrive dove c’è il cursore, anche in OpenCode. Con il microfono sempre aperto esegue solo i comandi che non cancellano nulla. Tutto resta su questo PC.</p></div>';
+  return h;
+}
+
 function disegnaOpzioni() {
   if (scheda !== 'opzioni') return;
   if (document.activeElement && document.activeElement.matches('#scheda-opzioni select')) return;
   const scelte = ['<option value="">Nessuno</option>'].concat((S.modelli || []).map((m) => '<option value="' + esc(m.id) + '"' + (m.avvio ? ' selected' : '') + '>' + esc(m.nome) + '</option>')).join('');
   html($('#scheda-opzioni'),
     '<div class="opzione"><span>Apri Zanmato con Windows</span><button class="leva" role="switch" data-az="autostart" aria-checked="' + !!S.autostart + '" aria-label="Apri Zanmato con Windows"></button><p>Solo l\'icona, in basso a destra.</p></div>' +
+    opzioniVoce() +
     '<div class="opzione larga"><label for="modello-avvio">Modello caricato quando premi ON</label><select id="modello-avvio">' + scelte + '</select><p>Vale dalla prossima accensione. Prima salvo una copia della configurazione.</p></div>' +
     (S.motore ? '<div class="opzione larga"><label for="motore">Motore di llama.cpp</label><select id="motore">' + motori().map((x) => '<option value="' + esc(x[0]) + '"' + (x[0] === S.motore.ora ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select><p>CUDA è il più veloce con le schede NVIDIA recenti. Vulkan va con tutte le marche.</p></div>' : '') +
     '<div class="opzione"><label for="lingua">Lingua</label><select id="lingua">' + [['', 'Come Windows'], ['it', 'Italiano'], ['en', 'English']].map((x) => '<option value="' + x[0] + '"' + (x[0] === (S.lingua || '') ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></div>' +
@@ -384,6 +407,8 @@ document.addEventListener('click', (e) => {
     case 'carica': return carica(b.dataset.id);
     case 'scarica': return scarica();
     case 'autostart': return manda('autostart', { v: b.getAttribute('aria-checked') !== 'true' });
+    case 'voce-scarica': return chiedi('Scaricare il modello voce?', gb(S.voce.peso / 1e9) + ' GB da Hugging Face, Qwen3-ASR 0.6B, licenza Apache 2.0. Controllo le impronte dei file. Il microfono si apre solo quando accendi la voce.', 'Scarica', () => manda('voceScarica'));
+    case 'voce-ferma': return manda('voceFerma');
     case 'riavvia': return alLavoro() ? chiedi('Sta ancora rispondendo', 'Se riavvii adesso, la risposta in corso si perde.', 'Riavvia lo stesso', () => manda('riavvia'), true) : manda('riavvia');
     case 'chat': return manda('chat');
     case 'porta': return manda('porta');
@@ -407,6 +432,9 @@ document.addEventListener('change', (e) => {
   else if (n.id === 'motore') manda('motore', { v });
   else if (n.id === 'lingua') manda('lingua', { v });
   else if (n.id === 'aggiorna') manda('aggiorna', { v });
+  else if (n.id === 'voce-modo') manda('voce', { modo: v, scheda: S.voce.scheda });
+  else if (n.id === 'voce-scheda') manda('voce', { modo: S.voce.modo, scheda: v });
+  else if (n.id === 'voce-modello') manda('voceModello', { file: v });
   else return;
   n.blur(); $('#scheda-opzioni')._h = ''; if (S) disegnaOpzioni();
 });

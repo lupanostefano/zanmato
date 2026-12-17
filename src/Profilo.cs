@@ -36,6 +36,8 @@ namespace Zanmato
         public string Schede = "";                             // pezzi di nome nell'ordine di quello script; vuoto = tutte le schede
         public string Aggiorna = "";                           // vuoto = avvisa, solo = si aggiorna da solo, mai = controlla solo se richiesto
         public string OpenCode = "";                           // cartella della configurazione di OpenCode; vuota = quella dell'utente
+        public string VoceModo = "";                           // vuoto = spenta, tasto = Ctrl destro tenuto premuto, sempre = microfono aperto per i comandi
+        public string VoceModello = "", VoceScheda = "";       // file del modello voce; CUDA0, Vulkan1... o cpu, vuoto = la scheda più libera
 
         public static readonly string Radice = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
         public string Indirizzo { get { return "http://127.0.0.1:" + Porta; } }
