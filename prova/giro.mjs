@@ -12,12 +12,14 @@ ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.id) return attese.get(m.id)?.(m);
   if (m.method === 'Runtime.exceptionThrown') errori.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  if (m.method === 'Log.entryAdded' && (m.params.entry.level === 'error' || m.params.entry.level === 'warning')) errori.push(m.params.entry.text + (m.params.entry.url ? ' (' + m.params.entry.url + ')' : ''));
   if (m.method === 'Runtime.consoleAPICalled' && (m.params.type === 'error' || m.params.type === 'warning')) errori.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
 };
 const c = (method, params = {}) => new Promise((r) => { const id = ++n; attese.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (e) => { const r = await c('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(e + ': ' + r.result.exceptionDetails.exception?.description); return r.result.result?.value; };
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
-await c('Runtime.enable');
+await c('Runtime.enable'); await c('Log.enable');
+await c('Page.reload', { ignoreCache: true }); await pausa(2500);
 await c('Emulation.setDeviceMetricsOverride', { width: 400, height: 600, deviceScaleFactor: 1, mobile: false });
 
 const lingua = await js('S.lingua === "en" || document.documentElement.lang === "en" ? "en" : "it"');
