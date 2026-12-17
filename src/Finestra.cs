@@ -267,6 +267,10 @@ namespace Zanmato
                 if (!caricatore) { CoreWebView2Environment.SetLoaderDllFolderPath(Path.Combine(Programma.Radice, "lib")); caricatore = true; }   // ammesso una volta sola per avvio
                 // disegno via processore: nessuna memoria video occupata, su nessuna scheda
                 string argomenti = "--disable-gpu --in-process-gpu --disable-background-networking --disable-component-update --no-first-run --renderer-process-limit=1 --js-flags=--max-old-space-size=64";
+                // Le prove automatiche aprono la porta di controllo con questa variabile, che WebView2 legge già da solo.
+                // Alcune versioni (158 su Windows Server 2025) la ignorano quando il programma passa i suoi argomenti: la uniamo noi.
+                string extra = Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
+                if (!string.IsNullOrEmpty(extra)) argomenti += " " + extra;
                 var ambiente = await CoreWebView2Environment.CreateAsync(null, Path.Combine(p.Dati, "pagina"), new CoreWebView2EnvironmentOptions(argomenti) { IsCustomCrashReportingEnabled = true });
                 var w = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Nero };
                 Controls.Add(w); web = w;
