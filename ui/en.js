@@ -190,7 +190,7 @@ const EN = {
 "Carica": "Load",
 "{0} g {1} h": "{0} d {1} h",
 
-"Un modello, {0} GB. Li uso dove sono, senza copiarli.": "One model, {0} GB. Used where it is, without copying it.",
+"Un modello, {0} GB. Lo uso dov’è, senza copiarlo.": "One model, {0} GB. Used where it is, without copying it.",
 "{0} modelli, {1} GB. Li uso dove sono, senza copiarli.": "{0} models, {1} GB. Used where they are, without copying them.",
 "CUDA, per NVIDIA": "CUDA, for NVIDIA",
 "Vulkan, per tutte le schede": "Vulkan, for every card",

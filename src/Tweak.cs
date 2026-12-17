@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Zanmato
 {
@@ -48,6 +49,12 @@ namespace Zanmato
                             {
                                 string k = Testo(r); uint tipo = r.ReadUInt32();
                                 if (tipo == 8 && (k == "general.type" || k == "general.name" || k == "general.architecture" || k == "tokenizer.chat_template")) n[k] = Testo(r, 1 << 22);
+                                else if (k == "general.tags" && tipo == 9)
+                                {
+                                    uint t = r.ReadUInt32(); ulong q = r.ReadUInt64();
+                                    if (t != 8 || q > 1000) { r.BaseStream.Seek(-12, SeekOrigin.Current); Salta(r, tipo); continue; }
+                                    for (ulong j = 0; j < q; j++) { string tag = Testo(r); if (Regex.IsMatch(tag, @"\A(?:automatic-speech-recognition|text-to-speech|text-to-audio|feature-extraction|sentence-similarity|text-ranking|text-classification)\z")) n["altro"] = tag; }
+                                }
                                 else if (k.Contains(".vision.") && !k.StartsWith("clip.")) { n["dentro"] = "1"; Salta(r, tipo); }
                                 else if (k.EndsWith(".projection_dim")) n["uscita"] = Numero(r, tipo).ToString();
                                 else if (k.EndsWith(".embedding_length") && !k.StartsWith("clip.")) n["larghezza"] = Numero(r, tipo).ToString();
@@ -65,6 +72,8 @@ namespace Zanmato
         public static bool Conversa(string file)
         {
             string tipo = Notizia(file, "general.type"), arte = Notizia(file, "general.architecture");
+            // modelli per la voce, per cercare testi o per ordinarli: si capiscono dalle etichette o dal nome
+            if (Notizia(file, "altro") != "" || Regex.IsMatch(Notizia(file, "general.name") + " " + Path.GetFileNameWithoutExtension(file), @"(?:^|[-_ .])(?:asr|whisper|voxtral|parakeet|tts|embed(?:ding)?s?|rerank(?:er)?)(?:$|[-_ .])", RegexOptions.IgnoreCase)) return false;
             return Leggi(file).Contesto > 0 && (tipo == "" || tipo == "model") && arte != "clip" && !arte.Contains("bert") && arte != "t5encoder";
         }
 

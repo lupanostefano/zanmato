@@ -63,6 +63,19 @@ class ProvaVoce
         Ok(Comandi.Trova("Premiumvio").Sentito == "premiumvio", "la frase corretta resta segnata");
         Ok(Comandi.Somiglianza("premiinvio", "premiinvio") == 1, "somiglianza 1 sulle frasi uguali");
 
+        // un modello voce sul disco non va proposto come modello di chat
+        string cartella = Path.Combine(Path.GetTempPath(), "zanmato-gguf-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(cartella);
+        try
+        {
+            Ok(Gguf.Conversa(Finto(Path.Combine(cartella, "chat.gguf"), "Qwen3 0.6B", null)), "un modello di chat è di chat");
+            Ok(!Gguf.Conversa(Finto(Path.Combine(cartella, "voce.gguf"), "Qualcosa 1B", "automatic-speech-recognition")), "etichetta voce: non è di chat");
+            Ok(!Gguf.Conversa(Finto(Path.Combine(cartella, "e.gguf"), "Qualcosa 1B", "sentence-similarity")), "etichetta embedding: non è di chat");
+            Ok(!Gguf.Conversa(Finto(Path.Combine(cartella, "Qwen3-ASR-1.7B-Q8_0.gguf"), "Qwen3 ASR 1.7B", null)), "nome ASR: non è di chat");
+            Ok(!Gguf.Conversa(Finto(Path.Combine(cartella, "x.gguf"), "bge-reranker-v2", null)), "nome reranker: non è di chat");
+            Ok(Modelli.Cerca(cartella).Select(x => Path.GetFileName(x.File)).SequenceEqual(new[] { "chat.gguf" }), "nella cartella trova solo il modello di chat");
+        }
+        finally { foreach (var f in Directory.GetFiles(cartella)) File.Delete(f); Directory.Delete(cartella); }
+
         if (a.Length >= 2) Motore(a[0], a[1], a.Length > 2 ? a[2] : "", a.Length > 3 ? a[3] : "");
         Console.WriteLine(sbagli == 0 ? "Tutto bene." : sbagli + " prove non riuscite.");
         return sbagli == 0 ? 0 : 1;
@@ -136,6 +149,22 @@ class ProvaVoce
             Ok(attesi > 0 && eseguiti * 10 >= attesi * 8, "almeno l'80% dei comandi eseguiti");
         }
         finally { v.Spegni(); }
+    }
+
+    /// Un GGUF minimo, senza pesi: solo le notizie che Zanmato legge.
+    static string Finto(string f, string nome, string tag)
+    {
+        using (var w = new BinaryWriter(File.Create(f)))
+        {
+            Action<string> s = x => { var b = System.Text.Encoding.UTF8.GetBytes(x); w.Write((ulong)b.Length); w.Write(b); };
+            w.Write(0x46554747u); w.Write(3u); w.Write(0UL); w.Write((ulong)(tag == null ? 4 : 5));
+            s("general.architecture"); w.Write(8u); s("qwen3");
+            s("general.name"); w.Write(8u); s(nome);
+            s("qwen3.context_length"); w.Write(4u); w.Write(4096u);
+            s("qwen3.block_count"); w.Write(4u); w.Write(28u);
+            if (tag != null) { s("general.tags"); w.Write(9u); w.Write(8u); w.Write(2UL); s("text-generation-inference"); s(tag); }
+        }
+        return f;
     }
 
     /// PCM 16 bit mono 16 kHz da un WAV semplice.

@@ -214,7 +214,7 @@ function disegnaAggiungi() {
   let h = vuoto ? '' : '<button class="altre" data-az="gestisci" aria-expanded="' + !!gestisce + '">Aggiungi o togli modelli</button>';
   if (!aperto) return h;
   h += '<section class="aggiungi">';
-  if (a.posti.length) h += '<h2>Già su questo PC</h2>' + a.posti.map((p) => '<div class="voce"><div><strong>' + esc(p.nome) + '</strong><p>' + quanti(p.quanti) + ', ' + gb(p.gb) + ' GB. Li uso dove sono, senza copiarli.</p></div><button class="tasto pieno" data-az="aggiungi" data-cartella="' + esc(p.cartella) + '">Aggiungi</button></div>').join('');
+  if (a.posti.length) h += '<h2>Già su questo PC</h2>' + a.posti.map((p) => '<div class="voce"><div><strong>' + esc(p.nome) + '</strong><p>' + quanti(p.quanti) + ', ' + gb(p.gb) + ' GB. ' + (p.quanti === 1 ? 'Lo uso dov’è, senza copiarlo.' : 'Li uso dove sono, senza copiarli.') + '</p></div><button class="tasto pieno" data-az="aggiungi" data-cartella="' + esc(p.cartella) + '">Aggiungi</button></div>').join('');
   h += '<div class="voce"><div><strong>I tuoi file GGUF</strong><p>Scegli la cartella: prendo tutti i modelli che contiene.</p></div><button class="tasto" data-az="scegli-cartella">Scegli</button></div>';
   if (!vuoto && gestisce) h += '<h2>Togli dall\'elenco</h2>' + S.modelli.map((m) => '<div class="voce"><div><strong>' + esc(m.nome) + '</strong><p>' + esc((m.file || '').split(/[\\/]/).pop()) + '</p></div><button class="tasto" data-az="togli" data-id="' + esc(m.id) + '" data-nome="' + esc(m.nome) + '">Togli</button></div>').join('');
   return h + '</section>';
