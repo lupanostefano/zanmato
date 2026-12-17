@@ -1,0 +1,472 @@
+'use strict';
+/* Il pannello disegna quello che riceve e manda comandi. Non decide nulla da solo:
+   lo stato vero arriva dall'app (chrome.webview) oppure, nella prova, da dati finti. */
+
+const $ = (s) => document.querySelector(s);
+const pannello = $('#pannello');
+let S = null;                 // ultimo stato ricevuto
+let voci = new Map();         // registro: id -> voce
+let scheda = 'riassunto';
+let filtro = 'tutto';
+let inPausa = false;
+let aperta = null;            // id della riga aperta nel registro
+let problemiVisti = Date.now();
+
+// ---------- collegamento ----------
+const ponte = window.chrome && window.chrome.webview;
+function manda(cmd, altro) {
+  const m = Object.assign({ cmd }, altro || {});
+  if (ponte) ponte.postMessage(JSON.stringify(m));
+  else if (window.PROVA) window.PROVA.comando(m);
+}
+function ricevi(m) {
+  if (m.tipo === 'stato') { S = m; disegna(); }
+  else if (m.tipo === 'log') aggiungi(m.voci, m.azzera);
+  else if (m.tipo === 'apri') apri();
+  else if (m.tipo === 'stima') arrivaStima(m);
+  else if (m.tipo === 'nascosto') visibile = false;
+  else if (m.tipo === 'scheda') vai(m.nome);
+}
+if (ponte) ponte.addEventListener('message', (e) => ricevi(e.data));
+
+// ---------- aiuti ----------
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = (n, d) => Number(n).toLocaleString('it-IT', { useGrouping: 'always', minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const gb = (n) => num(n, n >= 100 ? 0 : 1);
+const ora = (t) => new Date(t).toLocaleTimeString(LUOGO, { hour: '2-digit', minute: '2-digit' });
+function durata(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return s + ' s';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60);
+  return h < 24 ? h + ' h ' + (m % 60) + ' min' : Math.floor(h / 24) + ' g ' + (h % 24) + ' h';
+}
+function html(nodo, testo) { if (nodo._h !== testo) { nodo._h = testo; nodo.innerHTML = testo; } }
+
+// ---------- disegno ----------
+const PAROLE = { spento: 'Spento', avvio: 'In avvio', acceso: 'Acceso', arresto: 'In arresto', errore: 'Errore' };
+
+function disegna() {
+  if (!S) return;
+  pannello.dataset.stato = S.stato;
+  $('#stato').textContent = PAROLE[S.stato] || S.stato;
+  $('#sotto').textContent = frase();
+
+  const leva = $('#interruttore');
+  const attesa = S.stato === 'avvio' || S.stato === 'arresto';
+  leva.setAttribute('aria-checked', S.stato === 'acceso' || S.stato === 'avvio');
+  leva.classList.toggle('attesa', attesa);
+  leva.disabled = S.stato === 'arresto';
+
+  disegnaCentro();
+  disegnaNovita();
+  disegnaModello();
+  disegnaMemoria();
+  disegnaLibera();
+  if (scheda === 'riassunto' && !inPausa) disegnaUltime(ordinate());
+  disegnaModelli();
+  disegnaTweak();
+  disegnaHarness();
+  disegnaOpzioni();
+  $('#fissa').setAttribute('aria-pressed', !!S.fissato);
+  $('#alto').setAttribute('aria-pressed', !!S.alto);
+  $('#alto').title = S.alto ? 'Torna compatto' : 'A tutta altezza';
+  battito();
+}
+
+// ---------- versioni nuove ----------
+const novitaInCorso = (n) => (n.fase === 'scarica' ? 'Scarico l\'aggiornamento, ' + (n.totale ? Math.floor(100 * n.fatti / n.totale) : 0) + '%.' : n.fase === 'controlla' ? 'Controllo che il file sia integro…' : n.fase === 'installa' ? 'Installo: Zanmato si chiude e si riapre.' : '');
+const tastoNovita = (n) => (n.installato ? '<button class="tasto pieno" data-az="installa-novita">Aggiorna</button>' : '<button class="tasto pieno" data-az="apri-novita">Scaricalo</button>');
+function disegnaNovita() {
+  const n = S.novita, c = $('#novita'); c.hidden = !n || !n.nuova; if (c.hidden) return;
+  const ora = novitaInCorso(n);
+  html(c, '<div><strong>È pronta la versione ' + esc(n.nuova) + ' di Zanmato.</strong><p' + (n.errore ? ' class="rosso"' : '') + '>' + (ora || esc(n.errore) || '<button class="collega" data-az="apri-novita">Cosa cambia</button>') + '</p></div>' + (ora ? '' : tastoNovita(n)));
+}
+function opzioniNovita() {
+  const n = S.novita; if (!n) return '';
+  const detto = novitaInCorso(n) || (n.fase === 'cerca' ? 'Controllo…' : n.errore ? esc(n.errore) : n.nuova ? 'È pronta la versione ' + esc(n.nuova) + ' di Zanmato.' : n.controllata ? 'Hai l\'ultima versione.' : '');
+  return '<div class="opzione"><span>Versione ' + esc(n.ora) + '</span>' + (n.nuova && !n.fase ? tastoNovita(n) : '<button class="tasto" data-az="cerca-novita"' + (n.fase ? ' disabled' : '') + '>Cerca aggiornamenti</button>') + (detto ? '<p' + (n.errore ? ' class="rosso"' : '') + '>' + detto + '</p>' : '') + '</div>' +
+    '<div class="opzione larga"><label for="aggiorna">Quando esce una versione nuova</label><select id="aggiorna">' + [['', 'Avvisami'], ['solo', 'Installala da solo'], ['mai', 'Non controllare']].filter((x) => n.installato || x[0] !== 'solo').map((x) => '<option value="' + x[0] + '"' + (x[0] === n.come ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select><p>' +
+    (n.come === 'mai' ? 'Controllo solo se premi il pulsante qui sopra.' : (n.come === 'solo' ? 'La installo quando llama.cpp è spento e questa finestra è chiusa. ' : '') + 'All\'avvio e una volta al giorno chiedo a GitHub qual è l\'ultima versione. Non mando altro.') + '</p></div>';
+}
+function aggiorna() {
+  const via = () => manda('installaNovita');
+  if (S.stato !== 'acceso' || !S.motore) return via();
+  chiedi(S.attivita && S.attivita !== 'ferma' ? 'Sta ancora rispondendo' : 'Aggiornare adesso?', 'Zanmato e llama.cpp si chiudono per circa un minuto, poi tornano come prima.', 'Aggiorna', via);
+}
+
+function frase() {
+  const m = S.modello, passati = Date.now() - S.da;
+  switch (S.stato) {
+    case 'spento': return 'Nessun modello occupa la memoria.';
+    case 'avvio': return 'Preparo llama.cpp, ' + durata(passati) + '.';
+    case 'arresto': return 'Chiudo tutto e libero la memoria, ' + durata(passati) + '.';
+    case 'errore': return S.errore ? S.errore.testo : 'Qualcosa non ha funzionato.';
+  }
+  if (!m) return 'Nessun modello caricato.';
+  if (m.stato === 'carica') return 'Carico il modello, ' + durata(Date.now() - m.da) + '.';
+  if (m.stato === 'scarica') return 'Scarico il modello, ' + durata(Date.now() - m.da) + '.';
+  if (S.prova && S.prova.fase && S.prova.fase !== 'carica') return 'Misuro quanto è veloce.';
+  if (S.attivita === 'legge') return 'Sta leggendo la richiesta.';
+  if (S.attivita === 'scrive') return 'Sta scrivendo una risposta.';
+  return 'Pronto, in attesa di richieste.';
+}
+
+function disegnaCentro() {
+  const b = $('#centro b'), s = $('#centro span'), m = S.modello;
+  let grande = '', piccolo = '';
+  if (S.stato === 'acceso' && m && m.stato === 'pronto') {
+    if (S.attivita === 'scrive' && S.velocita) { grande = num(S.velocita); piccolo = 'token al secondo'; }
+    else if (m.contesto) {
+      const p = 100 * (m.usato || 0) / m.contesto;
+      grande = (p > 0 && p < 1 ? '<1' : num(p)) + '%'; piccolo = 'memoria chat';
+    }
+  }
+  b.textContent = grande; s.textContent = piccolo;
+}
+
+function disegnaModello() {
+  const m = S.modello, n = $('#modello');
+  if (S.stato === 'errore' && S.errore) {
+    html(n, '<strong>Non è partito come doveva</strong>' + (S.errore.porta ? '<button class="tasto pieno" data-az="porta">Usa un\'altra porta</button><p>Poi premi ON.</p>' : '<button class="tasto" data-az="vedi">Vedi perché</button><p>Premi ON per riprovare.</p>'));
+    return;
+  }
+  if (!m && !(S.modelli || []).length && (S.stato === 'spento' || S.stato === 'acceso')) {
+    html(n, '<strong>Scegli il primo modello</strong><button class="tasto pieno" data-az="modelli">Comincia</button><p>' + (trovati() ? 'Ne ho trovati ' + num(trovati()) + ' già su questo PC.' : 'Ne scarichi uno adatto al tuo PC, oppure usi i tuoi.') + '</p>');
+    return;
+  }
+  if (!m) {
+    const t = S.stato === 'spento' ? 'llama.cpp è spento' : S.stato === 'acceso' ? 'Nessun modello caricato' : 'Un momento…';
+    const p = S.stato === 'acceso' ? 'Scegline uno. Se un programma lo chiede, si carica da solo.'
+      : S.stato === 'spento' ? (S.avvioNome ? 'Premendo ON si carica ' + esc(S.avvioNome) + '.' : 'Premendo ON parte senza modelli.') : '&nbsp;';
+    html(n, '<strong>' + t + '</strong>' + (S.stato === 'acceso' || S.stato === 'spento' ? '<button class="tasto" data-az="modelli">Scegli</button>' : '<span></span>') + '<p>' + p + '</p>');
+    return;
+  }
+  const dove = (m.schede || []).map((x) => esc(x.nome)).join(' e ');
+  let riga = m.stato === 'pronto' ? (dove ? 'Su ' + dove : 'Caricato') + (m.contesto ? ', contesto ' + num(m.contesto) : '') + '.'
+    : m.stato === 'carica' ? 'Lo sto copiando sulla scheda video.' : 'Lo sto togliendo dalla memoria.';
+  let nota = '';
+  if (m.stato === 'pronto' && m.fuori > 1) nota = '<p class="nota">' + gb(m.fuori) + ' GB sono stati spostati fuori dalla scheda video: la prossima risposta partirà più lenta.</p>';
+  html(n, '<strong title="' + esc(m.id) + '">' + esc(m.nome) + '</strong><button class="tasto" data-az="scarica"' + (m.stato === 'pronto' ? '' : ' disabled') + '>Scarica</button><p>' + riga + '</p>' + nota);
+}
+
+function barra(nome, llama, usata, totale, titolo) {
+  const l = Math.min(1, llama / totale), u = Math.min(1, usata / totale);
+  return '<div class="barra" title="' + esc(titolo) + '"><span>' + esc(nome) + '</span><div class="pista">' +
+    '<i class="altri" style="clip-path:inset(0 ' + (100 - 100 * u).toFixed(1) + '% 0 0)"></i>' +
+    '<i class="llama" style="clip-path:inset(0 ' + (100 - 100 * l).toFixed(1) + '% 0 0)"></i></div>' +
+    '<span><b>' + gb(usata) + '</b> / ' + num(totale) + ' GB</span></div>';
+}
+function disegnaMemoria() {
+  const n = $('#memoria'); let h = '';
+  for (const g of S.schede || []) h += barra(g.nome, g.llama, g.usata, g.totale, g.nome + ': llama.cpp usa ' + gb(g.llama) + ' GB, in tutto ' + gb(g.usata) + ' GB' + (g.temp ? ', ' + g.temp + ' °C' : ''));
+  if (S.ram) h += barra('RAM', S.ram.llama, S.ram.usata, S.ram.totale, 'Memoria fisica del PC');
+  if (S.riservata) h += barra('Riservata', S.riservata.llama, S.riservata.usata, S.riservata.totale, 'Memoria promessa ai programmi (RAM più file di paging). Se si esaurisce, i programmi si chiudono.');
+  h += '<div class="legenda"><span>llama.cpp</span><span>altri programmi</span></div>';
+  html(n, h);
+}
+
+function disegnaLibera() {
+  const n = $('#libera'); let t = '';
+  if (S.stato === 'spento' && S.liberati > 0.1) t = 'Spegnendo hai liberato <b>' + gb(S.liberati) + ' GB</b> di memoria.';
+  else if ((S.stato === 'acceso' || S.stato === 'errore') && S.riservata && S.riservata.llama > 0.05) t = 'Se lo spegni liberi circa <b>' + gb(S.riservata.llama) + ' GB</b> di memoria.';
+  n.hidden = !t; html(n, t);
+}
+
+function disegnaModelli() {
+  if (scheda !== 'modelli') return;
+  const occupato = S.stato === 'avvio' || S.stato === 'arresto' || (S.modello && S.modello.stato !== 'pronto');
+  let h = '';
+  for (const m of S.modelli || []) {
+    const attivo = S.modello && S.modello.id === m.id, st = attivo ? S.modello.stato : '';
+    const dati = [m.gb ? gb(m.gb) + ' GB' : '', m.contesto ? 'contesto ' + num(m.contesto) : '', m.vista ? 'vede le immagini' : ''].filter(Boolean).join(', ');
+    let sotto = '<p>' + dati + '</p>';
+    if (m.occupa) sotto += '<p>Occupa ' + gb(m.occupa) + ' GB riservati</p>';
+    if (m.errore) sotto += '<p class="errore">' + esc(m.errore) + '</p>';
+    if (st === 'carica') sotto += '<p class="corso">Si sta caricando…</p>';
+    if (st === 'scarica') sotto += '<p class="corso">Si sta scaricando…</p>';
+    const tasto = st === 'pronto' ? '<button class="tasto" data-az="scarica">Scarica</button>'
+      : '<button class="tasto" data-az="carica" data-id="' + esc(m.id) + '"' + (occupato ? ' disabled' : '') + '>' + (S.stato === 'spento' || S.stato === 'errore' ? 'Accendi' : 'Carica') + '</button>';
+    h += '<div class="voce' + (attivo ? ' attivo' : '') + '"><div><strong title="' + esc(m.id) + '">' + esc(m.nome) + '</strong>' + sotto + '</div>' + tasto +
+      (st === 'carica' || st === 'scarica' ? '<div class="scorre"></div>' : '') + '</div>';
+  }
+  html($('#scheda-modelli'), h + disegnaAggiungi());
+}
+
+// ---------- modelli nuovi: quelli già sul PC, una cartella, oppure uno da scaricare ----------
+let gestisce = false;
+const trovati = () => (S.aggiungi && S.aggiungi.posti || []).reduce((s, x) => s + x.quanti, 0);
+const quanti = (n) => (n === 1 ? 'Un modello' : num(n) + ' modelli');
+function motori() {
+  const m = S.motore, r = [];
+  if (m.cuda) r.push(['cuda', 'CUDA, per NVIDIA']);
+  if (m.vulkan) r.push(['vulkan', 'Vulkan, per tutte le schede']);
+  if (m.ora && m.ora !== 'cuda' && m.ora !== 'vulkan') r.push([m.ora, m.ora]);
+  if (!m.ora) r.push(['', 'Nessuno']);
+  return r.concat([['?', 'Usa un mio llama.cpp…']]);
+}
+function disegnaAggiungi() {
+  const a = S.aggiungi; if (!a) return '';
+  const vuoto = !(S.modelli || []).length, s = a.scarico, aperto = vuoto || gestisce || s.fase;
+  let h = vuoto ? '' : '<button class="altre" data-az="gestisci" aria-expanded="' + !!gestisce + '">Aggiungi o togli modelli</button>';
+  if (!aperto) return s.errore ? h + '<p class="nota-h rosso">' + esc(s.errore) + '</p>' : h;
+  h += '<section class="aggiungi">';
+  if (a.posti.length) h += '<h2>Già su questo PC</h2>' + a.posti.map((p) => '<div class="voce"><div><strong>' + esc(p.nome) + '</strong><p>' + quanti(p.quanti) + ', ' + gb(p.gb) + ' GB. Li uso dove sono, senza copiarli.</p></div><button class="tasto pieno" data-az="aggiungi" data-cartella="' + esc(p.cartella) + '">Aggiungi</button></div>').join('');
+  h += '<div class="voce"><div><strong>I tuoi file GGUF</strong><p>Scegli la cartella: prendo tutti i modelli che contiene.</p></div><button class="tasto" data-az="scegli-cartella">Scegli</button></div>';
+  if (a.catalogo.length) {
+    const va = a.catalogo.filter((c) => c.scheda <= Math.ceil(a.scheda)), meglio = va[va.length - 1] || a.catalogo[0];
+    h += '<h2>Scaricane uno</h2>' + (s.errore ? '<p class="nota-h rosso">' + esc(s.errore) + '</p>' : '');
+    for (const c of a.catalogo.slice().sort((x, y) => (y === meglio) - (x === meglio))) {
+      const suo = s.fase && s.id === c.id, peso = c.file.reduce((t, f) => t + f.misura, 0) / 1e9;
+      h += '<div class="voce' + (suo ? ' attivo' : '') + '"><div><strong>' + esc(c.nome) + '</strong><p>' + gb(peso) + ' GB. ' + esc(c.per) + '</p>' +
+        (suo ? '<p class="corso">' + (s.fase === 'controlla' ? 'Controllo che il file sia integro…' : gb(s.fatti / 1e9) + ' GB su ' + gb(s.totale / 1e9) + (s.velocita ? ', mancano ' + durata((s.totale - s.fatti) / s.velocita * 1000) : '')) + '</p>'
+          : c === meglio ? '<p class="scelto">' + (a.scheda ? 'Consigliato per la tua scheda' : 'Consigliato per questo PC') + '</p>' : c.scheda > Math.ceil(a.scheda) ? '<p>Vuole una scheda da ' + num(c.scheda) + ' GB: qui sarebbe lento.</p>' : '') + '</div>' +
+        (suo ? '<button class="tasto" data-az="ferma">Ferma</button><div class="avanza"><i style="width:' + (100 * s.fatti / (s.totale || 1)).toFixed(1) + '%"></i></div>' : '<button class="tasto' + (c === meglio && !s.fase ? ' pieno' : '') + '" data-az="prendi" data-id="' + esc(c.id) + '"' + (s.fase ? ' disabled' : '') + '>Scaricalo</button>') + '</div>';
+    }
+    h += '<p class="nota-h">Vengono da Hugging Face, con licenza libera. Finiscono in ' + esc(a.cartella) + '.</p>';
+  }
+  if (!vuoto && gestisce) h += '<h2>Togli dall\'elenco</h2>' + S.modelli.map((m) => '<div class="voce"><div><strong>' + esc(m.nome) + '</strong><p>' + esc((m.file || '').split(/[\\/]/).pop()) + '</p></div><button class="tasto" data-az="togli" data-id="' + esc(m.id) + '" data-nome="' + esc(m.nome) + '">Togli</button></div>').join('');
+  return h + '</section>';
+}
+
+function disegnaOpzioni() {
+  if (scheda !== 'opzioni') return;
+  if (document.activeElement && document.activeElement.matches('#scheda-opzioni select')) return;
+  const scelte = ['<option value="">Nessuno</option>'].concat((S.modelli || []).map((m) => '<option value="' + esc(m.id) + '"' + (m.avvio ? ' selected' : '') + '>' + esc(m.nome) + '</option>')).join('');
+  html($('#scheda-opzioni'),
+    '<div class="opzione"><span>Apri Zanmato con Windows</span><button class="leva" role="switch" data-az="autostart" aria-checked="' + !!S.autostart + '" aria-label="Apri Zanmato con Windows"></button><p>Solo l\'icona, in basso a destra.</p></div>' +
+    '<div class="opzione larga"><label for="modello-avvio">Modello caricato quando premi ON</label><select id="modello-avvio">' + scelte + '</select><p>Vale dalla prossima accensione. Prima salvo una copia della configurazione.</p></div>' +
+    (S.motore ? '<div class="opzione larga"><label for="motore">Motore di llama.cpp</label><select id="motore">' + motori().map((x) => '<option value="' + esc(x[0]) + '"' + (x[0] === S.motore.ora ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select><p>CUDA è il più veloce con le schede NVIDIA recenti. Vulkan va con tutte le marche.</p></div>' : '') +
+    '<div class="opzione"><label for="lingua">Lingua</label><select id="lingua">' + [['', 'Come Windows'], ['it', 'Italiano'], ['en', 'English']].map((x) => '<option value="' + x[0] + '"' + (x[0] === (S.lingua || '') ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></div>' +
+    opzioniNovita() +
+    '<div class="opzione"><span>Riavvia llama.cpp</span><button class="tasto" data-az="riavvia"' + (S.stato === 'acceso' ? '' : ' disabled') + '>Riavvia</button></div>' +
+    '<div class="opzione"><span>Indirizzo per gli altri programmi</span><button class="tasto" data-az="copia-indirizzo">Copia</button><p>http://127.0.0.1:' + S.porta + '/v1, come quello di OpenAI. Funziona solo da questo PC.</p></div>' +
+    '<div class="opzione"><span>Chat nel browser</span><button class="tasto" data-az="chat"' + (S.stato === 'acceso' ? '' : ' disabled') + '>Apri</button></div>' +
+    '<div class="opzione"><span>Cartella con configurazione e log</span><button class="tasto" data-az="cartella">Apri</button></div>' +
+    '<div class="opzione"><span>Chiudi del tutto Zanmato</span><button class="tasto" data-az="esci">Esci</button><p>llama.cpp resta com\'è.</p></div>');
+}
+
+// ---------- registro ----------
+function aggiungi(nuove, azzera) {
+  if (azzera) voci = new Map();
+  for (const v of nuove) voci.set(v.id, v);
+  if (voci.size > 500) for (const k of [...voci.keys()].slice(0, voci.size - 400)) voci.delete(k);
+  if (!inPausa) disegnaRegistro();
+}
+const passa = (v) => filtro === 'tutto' || (filtro === 'problemi' ? v.liv === 'errore' || v.liv === 'avviso' : v.cat === filtro);
+const ordinate = () => [...voci.values()].sort((a, b) => a.t - b.t || a.id - b.id);
+const rigaHtml = (v, extra) => '<button class="riga" data-voce="' + v.id + '" data-liv="' + esc(v.liv) + '"' + (extra || '') + '><time>' + ora(v.t) + '</time><i></i><em>' + esc(v.testo) + '</em></button>';
+
+function disegnaUltime(tutte) {
+  const riga = 30, posto = $('#scheda-riassunto').clientHeight - $('#ultime').offsetTop - 12;
+  const quante = S && S.alto ? Math.max(2, Math.floor(posto / riga)) : S && !$('#novita').hidden ? 0 : S && S.modello && S.modello.fuori > 1 ? 1 : 2;   // compatto: con l'avviso sopra c'è posto per una riga sola
+  html($('#ultime'), tutte.slice(quante ? -quante : tutte.length).reverse().map((v) => rigaHtml(v)).join(''));
+}
+function disegnaRegistro() {
+  const tutte = ordinate();
+  disegnaUltime(tutte);
+  const nuovi = tutte.some((v) => v.liv === 'errore' && v.t > problemiVisti);
+  html($('nav [data-scheda="registro"]'), 'Registro' + (nuovi && scheda !== 'registro' ? '<mark title="Nuovo problema"></mark>' : ''));
+  if (scheda !== 'registro') return;
+  const box = $('#righe'), su = box.scrollTop;
+  let h = '', giorno = '';
+  for (const v of tutte.filter(passa).reverse()) {
+    const g = new Date(v.t).toLocaleDateString(LUOGO, { weekday: 'long', day: 'numeric', month: 'long' });
+    if (g !== giorno) { h += '<div class="giorno">' + g + '</div>'; giorno = g; }
+    const si = aperta === v.id;
+    h += rigaHtml(v, ' aria-expanded="' + si + '"');
+    if (si) h += '<div class="dettaglio"><pre>' + esc(v.dettaglio || 'Nessun dettaglio tecnico.') + '</pre><button class="tasto" data-copia="' + v.id + '">Copia</button></div>';
+  }
+  html(box, h || '<p class="vuoto">' + (filtro === 'problemi' ? 'Nessun problema registrato.' : 'Ancora niente da mostrare.') + '</p>');
+  box.scrollTop = su;
+}
+const comeTesto = (v) => new Date(v.t).toLocaleString(LUOGO) + '  ' + tr(v.testo) + (v.dettaglio ? '\n' + v.dettaglio : '');
+function copia(testo, nodo) {
+  manda('copia', { testo });
+  nodo.classList.add('fatto');
+  const prima = nodo.title, t = nodo.classList.contains('tasto') ? nodo.textContent : null;
+  if (t) nodo.textContent = 'Copiato'; else nodo.title = 'Copiato';
+  setTimeout(() => { if (t) nodo.textContent = t; else nodo.title = prima; nodo.classList.remove('fatto'); }, 1200);
+}
+
+// ---------- domande ----------
+let seSi = null;
+function chiedi(titolo, testo, si, azione, grave) {
+  seSi = azione;
+  $('#domanda').innerHTML = '<strong id="domanda-titolo">' + esc(titolo) + '</strong><p>' + esc(testo) + '</p><div><button class="tasto ' + (grave ? 'allerta' : 'pieno') + '" id="si">' + esc(si) + '</button><button class="tasto" id="no">Annulla</button></div>';
+  $('#velo').hidden = $('#domanda').hidden = false;
+  $('#no').focus();
+}
+function chiudiDomanda() { $('#velo').hidden = $('#domanda').hidden = true; seSi = null; }
+
+// ---------- azioni ----------
+const alLavoro = () => (S.attivita === 'scrive' || S.attivita === 'legge') && !(S.prova && S.prova.fase);
+function accendi(id) { memoriaBasta(id || (S.modelli.find((m) => m.avvio) || {}).id, () => manda('accendi', { id: id || '' })); }
+function spegni() {
+  if (alLavoro()) chiedi('Sta ancora rispondendo', 'Se spegni adesso, la risposta in corso si perde.', 'Spegni lo stesso', () => manda('spegni'), true);
+  else manda('spegni');
+}
+function memoriaBasta(id, fai) {
+  const m = S.modelli.find((x) => x.id === id), r = S.riservata;
+  if (!m || !r) return fai();
+  const serve = m.occupa || m.gb * 1.25, libera = r.totale - r.usata + (S.modello ? r.llama : 0);
+  if (serve + 2 < libera) return fai();
+  chiedi('La memoria potrebbe non bastare', 'A ' + m.nome + ' servono circa ' + num(serve) + ' GB, liberi ce ne sono ' + num(libera) + '. Altri programmi potrebbero chiudersi.', 'Carica lo stesso', fai, true);
+}
+function carica(id) {
+  const fai = () => memoriaBasta(id, () => manda('carica', { id }));
+  if (S.stato === 'spento' || S.stato === 'errore') return accendi(id);
+  if (alLavoro()) chiedi('Sta ancora rispondendo', 'Se cambi modello adesso, la risposta in corso si perde.', 'Cambia lo stesso', fai, true);
+  else fai();
+}
+function scarica() {
+  const fai = () => manda('scarica');
+  if (alLavoro()) chiedi('Sta ancora rispondendo', 'Se scarichi il modello adesso, la risposta in corso si perde.', 'Scarica lo stesso', fai, true);
+  else fai();
+}
+function vai(nome) {
+  scheda = nome;
+  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.scheda === nome);
+  for (const s of document.querySelectorAll('.scheda')) s.hidden = s.id !== 'scheda-' + nome;
+  if (nome === 'registro') problemiVisti = Date.now();
+  if (S) disegna();
+  disegnaRegistro();
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) { if (e.target.id === 'velo') chiudiDomanda(); return; }
+  if (b.id === 'si') { const f = seSi; chiudiDomanda(); f(); return; }
+  if (b.id === 'no') return chiudiDomanda();
+  if (b.dataset.scheda) return vai(b.dataset.scheda);
+  if (b.id === 'chiudi') return manda('chiudi');
+  if (b.id === 'alto') return manda('alto', { v: b.getAttribute('aria-pressed') !== 'true' });
+  if (b.id === 'fissa') return manda('fissa', { v: b.getAttribute('aria-pressed') !== 'true' });
+  if (b.id === 'interruttore') { if (S) { if (S.stato === 'acceso' || S.stato === 'avvio') spegni(); else accendi(); } return; }
+  if (b.dataset.filtro) {
+    filtro = b.dataset.filtro;
+    for (const x of document.querySelectorAll('.filtro')) x.setAttribute('aria-pressed', x === b);
+    $('#righe').scrollTop = 0;
+    return disegnaRegistro();
+  }
+  if (b.id === 'pausa') {
+    inPausa = !inPausa;
+    b.setAttribute('aria-pressed', inPausa);
+    b.title = inPausa ? 'Riprendi' : 'Metti in pausa';
+    if (!inPausa) disegnaRegistro();
+    return;
+  }
+  if (b.id === 'copia') return copia(ordinate().filter(passa).map(comeTesto).join('\n'), b);
+  if (b.dataset.copia) return copia(comeTesto(voci.get(+b.dataset.copia)), b);
+  if (b.dataset.voce) {
+    const id = +b.dataset.voce;
+    if (scheda !== 'registro') {
+      filtro = 'tutto';
+      for (const x of document.querySelectorAll('.filtro')) x.setAttribute('aria-pressed', x.dataset.filtro === 'tutto');
+      aperta = id; vai('registro'); $('#righe').scrollTop = 0;
+    } else { aperta = aperta === id ? null : id; disegnaRegistro(); }
+    return;
+  }
+  switch (b.dataset.az) {
+    case 'modelli': return vai('modelli');
+    case 'vedi': filtro = 'problemi'; for (const x of document.querySelectorAll('.filtro')) x.setAttribute('aria-pressed', x.dataset.filtro === 'problemi'); return vai('registro');
+    case 'carica': return carica(b.dataset.id);
+    case 'scarica': return scarica();
+    case 'autostart': return manda('autostart', { v: b.getAttribute('aria-checked') !== 'true' });
+    case 'riavvia': return alLavoro() ? chiedi('Sta ancora rispondendo', 'Se riavvii adesso, la risposta in corso si perde.', 'Riavvia lo stesso', () => manda('riavvia'), true) : manda('riavvia');
+    case 'chat': return manda('chat');
+    case 'porta': return manda('porta');
+    case 'copia-indirizzo': manda('copia', { testo: 'http://127.0.0.1:' + S.porta + '/v1' }); b.textContent = 'Copiato'; return setTimeout(() => { b.textContent = 'Copia'; }, 1500);
+    case 'cerca-novita': return manda('cercaNovita');
+    case 'apri-novita': return manda('apriNovita');
+    case 'installa-novita': return aggiorna();
+    case 'gestisci': gestisce = !gestisce; return disegnaModelli();
+    case 'scegli-cartella': return manda('scegliModelli');
+    case 'aggiungi': return manda('aggiungiModelli', { cartella: b.dataset.cartella });
+    case 'prendi': return manda('scaricaModello', { id: b.dataset.id });
+    case 'ferma': return manda('fermaScarico');
+    case 'togli': return chiedi('Togliere ' + b.dataset.nome + ' dall\'elenco?', 'Il file resta sul disco: puoi aggiungerlo di nuovo quando vuoi.', 'Togli', () => manda('togliModello', { id: b.dataset.id }));
+    case 'cartella': return manda('cartella');
+    case 'esci': return manda('esci');
+  }
+});
+document.addEventListener('change', (e) => {
+  const n = e.target, v = n.value;
+  if (n.id === 'modello-avvio') manda('modelloAvvio', { id: v });
+  else if (n.id === 'motore') manda('motore', { v });
+  else if (n.id === 'lingua') manda('lingua', { v });
+  else if (n.id === 'aggiorna') manda('aggiorna', { v });
+  else return;
+  n.blur(); $('#scheda-opzioni')._h = ''; if (S) disegnaOpzioni();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#domanda').hidden) chiudiDomanda(); else manda('chiudi'); } });
+document.addEventListener('contextmenu', (e) => { if (!e.target.closest('pre')) e.preventDefault(); });
+
+// ---------- impronta: 96 tacche, la forma dipende dal nome del modello ----------
+const tela = $('#impronta canvas'), g2 = tela.getContext('2d');
+const N = 96, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let visibile = true, lung = new Float32Array(N), luce = new Float32Array(N), forma = null, formaDi = null, gira = 0, ultimo = 0;
+
+function impronta(nome) {
+  if (formaDi === nome) return forma;
+  let h = 2166136261;
+  for (const c of nome) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const caso = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; };
+  const onde = [2, 3, 5, 8, 13].map((k) => ({ k, a: (0.35 + caso()) / Math.sqrt(k), f: caso() * 6.283 }));
+  const v = Array.from({ length: N }, (_, i) => onde.reduce((s, o) => s + o.a * Math.sin(o.k * i / N * 6.283 + o.f), 0) + (caso() - 0.5) * 0.5);
+  const min = Math.min(...v), max = Math.max(...v);
+  formaDi = nome;
+  return forma = v.map((x) => 0.18 + 0.82 * (x - min) / (max - min));
+}
+function vivo() {
+  if (!S) return false;
+  return S.stato === 'avvio' || S.stato === 'arresto' || (S.modello && S.modello.stato !== 'pronto') || S.attivita === 'scrive' || S.attivita === 'legge';
+}
+let inCorso = false;
+function battito() { if (!inCorso && visibile) { inCorso = true; requestAnimationFrame(fotogramma); } }
+
+function fotogramma(t) {
+  if (!visibile || !S) { inCorso = false; return; }
+  if (t - ultimo < 40) { requestAnimationFrame(fotogramma); return; }   // al massimo 25 al secondo
+  ultimo = t;
+  const m = S.modello, f = m ? impronta(m.id) : null, anima = vivo() && !calmo;
+  const transito = S.stato === 'avvio' || S.stato === 'arresto' || (m && m.stato !== 'pronto');
+  const usato = m && m.contesto ? Math.max(0.01, (m.usato || 0) / m.contesto) : 0;
+  if (anima) gira = (gira + (transito ? 0.011 : 0.017)) % 1;
+  let muove = anima;
+  for (let i = 0; i < N; i++) {
+    const p = i / N;
+    let L = 0.04, A = 0.25;
+    if (f && S.stato === 'acceso') { L = f[i]; A = p < usato ? 1 : 0.42; }
+    if (transito) {
+      const d = (gira - p + 1) % 1, coda = Math.max(0, 1 - d * 2.4);
+      L = (f ? f[i] * 0.45 : 0.12) + coda * 0.55; A = 0.25 + coda * 0.75;
+    } else if (anima) {
+      const o = Math.sin((p * 6 - gira * 6) * 6.283);
+      L = Math.min(1, f[i] * (0.8 + 0.28 * o)); A = 0.6 + 0.4 * o;
+    }
+    lung[i] += (L - lung[i]) * 0.22; luce[i] += (A - luce[i]) * 0.22;
+    if (Math.abs(L - lung[i]) > 0.004 || Math.abs(A - luce[i]) > 0.01) muove = true;
+  }
+  g2.clearRect(0, 0, 304, 304);
+  g2.lineWidth = 3;
+  const tinta = S.stato === 'errore' ? '240,112,90' : transito ? '229,170,79' : '245,241,231';
+  for (let i = 0; i < N; i++) {
+    const a = i / N * 6.283185 - 1.570796, c = Math.cos(a), s = Math.sin(a), r0 = 92, r1 = 92 + 5 + lung[i] * 52;
+    g2.strokeStyle = 'rgba(' + tinta + ',' + luce[i].toFixed(3) + ')';
+    g2.beginPath(); g2.moveTo(152 + c * r0, 152 + s * r0); g2.lineTo(152 + c * r1, 152 + s * r1); g2.stroke();
+  }
+  if (muove) requestAnimationFrame(fotogramma); else inCorso = false;
+}
+
+function apri() {
+  visibile = true;
+  pannello.classList.remove('si-apre'); void pannello.offsetWidth; pannello.classList.add('si-apre');
+  if (S) disegna();
+  battito();
+}
+// i secondi scorrono anche senza nuovi messaggi
+setInterval(() => { if (visibile && S && vivo()) { $('#sotto').textContent = frase(); } }, 1000);
+
+manda('pronta');

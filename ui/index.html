@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Zanmato</title>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<section id="pannello" data-stato="spento" aria-label="Zanmato">
+
+  <header>
+    <h1>Zanmato</h1>
+    <button class="icona" id="alto" aria-pressed="false" title="A tutta altezza" aria-label="A tutta altezza">
+      <svg viewBox="0 0 16 16"><path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3"/></svg>
+    </button>
+    <button class="icona" id="fissa" aria-pressed="false" title="Tieni aperto" aria-label="Tieni aperto">
+      <svg viewBox="0 0 16 16"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.500 6.500V2M8 9.500V14"/></svg>
+    </button>
+    <button class="icona" id="chiudi" title="Chiudi (Zanmato resta attivo vicino all'orologio)" aria-label="Chiudi">
+      <svg viewBox="0 0 16 16"><path d="M3.500 6 8 10.500 12.500 6"/></svg>
+    </button>
+  </header>
+
+  <div id="testa">
+    <div id="impronta">
+      <canvas width="304" height="304" aria-hidden="true"></canvas>
+      <div id="centro"><b></b><span></span></div>
+    </div>
+    <div>
+      <div id="stato" role="status">…</div>
+      <p id="sotto"></p>
+      <button id="interruttore" role="switch" aria-checked="false" aria-label="Accendi o spegni llama.cpp"><i></i><span>OFF</span><span>ON</span></button>
+    </div>
+  </div>
+
+  <main>
+    <div class="scheda" id="scheda-riassunto" role="tabpanel">
+      <div id="novita" role="status" hidden></div>
+      <div id="modello"></div>
+      <div id="memoria"></div>
+      <div id="libera"></div>
+      <div id="ultime"></div>
+    </div>
+    <div class="scheda" id="scheda-modelli" role="tabpanel" hidden></div>
+    <div class="scheda" id="scheda-tweak" role="tabpanel" hidden>
+      <div id="t-valori"></div>
+      <div id="t-esito">
+        <p class="spiega" id="t-spiega" data-spiega="esito" hidden></p>
+        <div id="t-stima"></div>
+        <p id="t-nota"></p>
+        <div class="fila"><div id="t-numeri"></div><button class="tasto pieno" id="t-prova">Misura</button></div>
+      </div>
+    </div>
+    <div class="scheda" id="scheda-harness" role="tabpanel" hidden>
+      <div id="h-corpo"></div>
+      <div id="h-piede" role="status" hidden></div>
+    </div>
+    <div class="scheda" id="scheda-registro" role="tabpanel" hidden>
+      <div class="comandi">
+        <button class="filtro" data-filtro="tutto" aria-pressed="true">Tutto</button>
+        <button class="filtro" data-filtro="modelli" aria-pressed="false">Modelli</button>
+        <button class="filtro" data-filtro="risposte" aria-pressed="false">Risposte</button>
+        <button class="filtro" data-filtro="problemi" aria-pressed="false">Problemi</button>
+        <span class="spazio"></span>
+        <button class="icona" id="pausa" aria-pressed="false" title="Metti in pausa" aria-label="Metti in pausa il registro">
+          <svg viewBox="0 0 16 16"><path d="M5.500 3.500v9M10.500 3.500v9"/></svg>
+        </button>
+        <button class="icona" id="copia" title="Copia le righe mostrate" aria-label="Copia le righe mostrate">
+          <svg viewBox="0 0 16 16"><path d="M6 5.500h7.500V14H6zM10.500 5.500V2H3v8.500h3"/></svg>
+        </button>
+      </div>
+      <div id="righe"></div>
+    </div>
+    <div class="scheda" id="scheda-opzioni" role="tabpanel" hidden></div>
+  </main>
+
+  <nav role="tablist">
+    <button role="tab" data-scheda="riassunto" aria-selected="true">Riassunto</button>
+    <button role="tab" data-scheda="modelli" aria-selected="false">Modelli</button>
+    <button role="tab" data-scheda="tweak" aria-selected="false">Tweak</button>
+    <button role="tab" data-scheda="harness" aria-selected="false" hidden>Harness</button>
+    <button role="tab" data-scheda="registro" aria-selected="false">Registro</button>
+    <button role="tab" data-scheda="opzioni" aria-selected="false">Opzioni</button>
+  </nav>
+
+  <div id="velo" hidden></div>
+  <div id="domanda" role="alertdialog" aria-labelledby="domanda-titolo" hidden></div>
+</section>
+<script src="en.js"></script>
+<script src="lingua.js"></script>
+<script src="tweak.js"></script>
+<script src="harness.js"></script>
+<script src="pannello.js"></script>
+</body>
+</html>

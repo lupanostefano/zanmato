@@ -1,0 +1,140 @@
+name: CI
+
+# Builds Zanmato and its setup, then uses that setup on clean Windows machines like a person would:
+# install, download a model, turn it on, ask about text, a photo and a video, remove parts, uninstall.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the app and the setup
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Compile with the compiler inside Windows
+        shell: powershell
+        run: ./compila.ps1
+      - name: Every sentence has its English
+        run: node prova/frasi.mjs
+      - uses: actions/cache@v6
+        with:
+          path: setup/cache
+          key: componenti-${{ hashFiles('setup/componenti.json') }}
+      - name: Parts of the setup (pinned versions and SHA-256)
+        shell: powershell
+        run: ./setup/prepara.ps1
+      - name: Inno Setup
+        shell: powershell
+        run: |
+          curl.exe -fsSL --retry 5 -o "$env:RUNNER_TEMP\inno.exe" https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe
+          if ((Get-FileHash "$env:RUNNER_TEMP\inno.exe").Hash -ne '9C73C3BAE7ED48D44112A0F48E66742C00090BDB5BEF71D9D3C056C66E97B732') { throw 'Inno Setup: wrong SHA-256' }
+          $p = Start-Process "$env:RUNNER_TEMP\inno.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -Wait -PassThru
+          if ($p.ExitCode) { throw "Inno Setup: $($p.ExitCode)" }
+          ./setup/crea.ps1 -Iscc "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: setup
+          path: uscita/*
+          if-no-files-found: error
+
+  install:
+    name: Install and use (${{ matrix.windows }}, ${{ matrix.parts }})
+    needs: build
+    runs-on: ${{ matrix.windows }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { windows: windows-2022, parts: 'ffmpeg,node', model: 'true', language: en }
+          - { windows: windows-2025, parts: 'ffmpeg,node', model: 'true', language: it }
+          - { windows: windows-2022, parts: 'cuda', model: 'false', language: en }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: setup
+          path: uscita
+      - name: Install, use and uninstall
+        shell: powershell
+        run: ./prova/setup.ps1 -Setup (Get-Item uscita\Zanmato-Setup-*.exe).FullName -Componenti '${{ matrix.parts }}' -Lingua ${{ matrix.language }} -Modello:$${{ matrix.model }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: photos-${{ matrix.windows }}-${{ strategy.job-index }}
+          path: foto
+          retention-days: 14
+
+  bare:
+    name: Bare Windows, no Visual C++
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: setup
+          path: uscita
+      - name: Run in an empty Windows container
+        shell: powershell
+        run: |
+          $s = (Get-Item uscita\Zanmato-Setup-*.exe).Name
+          docker run --rm -v "${PWD}:C:\w" mcr.microsoft.com/windows/servercore:ltsc2022 powershell -NoProfile -ExecutionPolicy Bypass -File C:\w\prova\pulito.ps1 -Setup "C:\w\uscita\$s"
+          if ($LASTEXITCODE) { throw "container: $LASTEXITCODE" }
+
+  ollama:
+    name: Models already downloaded with Ollama
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: setup
+          path: uscita
+      - name: Use an Ollama model without copying it
+        shell: powershell
+        run: ./prova/ollama.ps1 -Setup (Get-Item uscita\Zanmato-Setup-*.exe).FullName
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: photos-ollama
+          path: foto
+          retention-days: 14
+
+  commit-hygiene:
+    name: Commit hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: No AI co-author trailers
+        run: |
+          if git log --format='%an %ae%n%cn %ce%n%B' | grep -iE 'co-authored-by:.*(claude|anthropic)|noreply@anthropic\.com|generated with \[?claude'; then
+            echo "::error::A commit names an AI assistant as author or co-author."; exit 1
+          fi
+          echo clean

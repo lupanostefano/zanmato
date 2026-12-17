@@ -1,0 +1,22 @@
+[
+ {
+  "id": "smolvlm2-500m",
+  "nome": "SmolVLM2 500M",
+  "scheda": 1,
+  "per": "Leggero e veloce. Vede le immagini.",
+  "licenza": "Apache 2.0",
+  "pagina": "https://huggingface.co/ggml-org/SmolVLM2-500M-Video-Instruct-GGUF",
+  "file": [
+   {
+    "url": "https://huggingface.co/ggml-org/SmolVLM2-500M-Video-Instruct-GGUF/resolve/ccd7aae53bcb1997355c2f094959e72b3642ce17/SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+    "misura": 436808704,
+    "sha256": "6f67b8036b2469fcd71728702720c6b51aebd759b78137a8120733b4d66438bc"
+   },
+   {
+    "url": "https://huggingface.co/ggml-org/SmolVLM2-500M-Video-Instruct-GGUF/resolve/ccd7aae53bcb1997355c2f094959e72b3642ce17/mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+    "misura": 108785184,
+    "sha256": "921dc7e259f308e5b027111fa185efcbf33db13f6e35749ddf7f5cdb60ef520b"
+   }
+  ]
+ }
+]

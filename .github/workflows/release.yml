@@ -1,0 +1,43 @@
+name: Release
+
+# A tag v1.2.3 runs every test of the CI, then publishes the very setup that passed them.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  tested:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: tested
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: setup
+          path: uscita
+      - name: The tag, the setup and the notes say the same version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          test -f "uscita/Zanmato-Setup-$v.exe" || { echo "::error::The tag is $v, the setup is $(ls uscita)"; exit 1; }
+          (cd uscita && sha256sum -c SHA256SUMS.txt)
+          awk -v v="## $v" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > note.md
+          test -s note.md || { echo "::error::CHANGELOG.md has no section $v"; exit 1; }
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: uscita/*.exe
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: Zanmato ${{ github.ref_name }}
+          body_path: note.md
+          files: uscita/*
+          fail_on_unmatched_files: true
