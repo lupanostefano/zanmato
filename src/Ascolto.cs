@@ -101,7 +101,7 @@ namespace Zanmato
 
         // ---------- accendere e spegnere ----------
 
-        /// modo: "" spenta, "tasto" Ctrl destro tenuto premuto, "sempre" microfono aperto per i soli comandi. Dal filo della finestra.
+        /// modo: "" spenta, "tasto" Ctrl destro tenuto premuto, "sempre" microfono aperto per i comandi (tutti; il testo libero non si scrive). Dal filo della finestra.
         public void Imposta(string modo, string scheda)
         {
             if (modo != "" && modo != "tasto" && modo != "sempre") return;
@@ -297,7 +297,7 @@ namespace Zanmato
             }
         }
 
-        // ---------- microfono sempre aperto: solo i comandi, appena si riconoscono ----------
+        // ---------- microfono sempre aperto: tutti i comandi, niente dettatura ----------
 
         void Sempre(int mio)
         {
@@ -341,7 +341,9 @@ namespace Zanmato
                 string testo = Trascrivi(buf.ToArray());
                 if (testo == null) { lock (chiave) if (mio == giro) Stato("errore", "Il motore della voce non risponde."); break; }
                 var k = Comandi.Trova(testo);
-                if (k == null || !k.Sicuro) { if (fineFrase && testo != "") lock (chiave) { sentito = testo; fatto = ""; ms = (int)t.ElapsedMilliseconds; quando = DateTime.Now; sveglia(); } continue; }
+                // i comandi che non cancellano nulla partono appena si capiscono; gli altri (invio, incolla, scrivi...) a frase finita,
+                // così non parte un pezzo di frase
+                if (k == null || (!k.Sicuro && !fineFrase)) { if (fineFrase && testo != "") lock (chiave) { sentito = testo; fatto = ""; ms = (int)t.ElapsedMilliseconds; quando = DateTime.Now; sveglia(); } continue; }
                 try { Esegui(k); } catch (Win32Exception) { }
                 fatto2 = true;
                 lock (chiave) { sentito = testo; fatto = k.Descrizione; ms = (int)t.ElapsedMilliseconds; quando = DateTime.Now; sveglia(); }

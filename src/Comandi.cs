@@ -16,7 +16,7 @@ namespace Zanmato
         public string Bersaglio = "";      // apri: programma o indirizzo https; scrivi: il testo
         public ushort[] Tasti = new ushort[0];
         public int Scatti;                 // scorri: positivo verso il basso
-        public bool Sicuro;                // si può eseguire anche con il microfono sempre aperto
+        public bool Sicuro;                // non cancella né invia: con il microfono sempre aperto parte senza aspettare la fine della frase
         public string Descrizione = "";    // la frase capita, per il registro e la pagina (resta nella lingua detta)
         public string Sentito = "";        // la frase capita, se diversa da quella detta
     }

@@ -11,5 +11,5 @@ First public version.
 - Tweak: change context, memory and speed settings with plain explanations, see the memory they need before loading, measure the speed.
 - Harness: connects OpenCode to your local models and lets you choose what each one may do.
 - Updates: it tells you, installs them by itself, or never checks. You choose.
-- Voice: hold Right Ctrl to dictate or give commands, or keep the microphone on for commands only. Runs on your card with a local voice model.
+- Voice: hold Right Ctrl to dictate or give commands, or keep the microphone always on to give any command. Runs on your card with a local voice model.
 - English and Italian.

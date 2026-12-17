@@ -122,13 +122,13 @@ For a quick first conversation, open **Options → Chat in the browser**. In a c
 Open **Options → Voice**. The first time, Zanmato offers to download a small voice model: [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF), about 1 GB, Apache 2.0 license, files checked after the download. It runs in its own llama.cpp, on the card with the most free memory or on the processor, separate from your chat model. Turn the voice off and that memory is free again.
 
 - **Hold Right Ctrl.** Speak while you hold it, let go, and the words appear where the cursor is. If what you said is a command, Zanmato runs it instead. Pressing Right Ctrl together with another key, as in a normal shortcut, does not count.
-- **Microphone always on, commands only.** No key to press. Zanmato listens and runs a command as soon as it recognizes it, checking what it hears every 0.3 seconds. To avoid surprises, it only runs commands that do not delete or send anything: open, scroll, tabs, copy, back, volume.
+- **Microphone always on, for commands.** No key to press. Zanmato listens and runs every command it hears; anything else you say is not typed. Commands that delete or send nothing (open, scroll, tabs, copy, back, volume) start as soon as they are recognized, checking every 0.3 seconds. The others (*press enter*, *paste*, *close window*, *type …*) wait for the end of the sentence. When you turn this mode on, Zanmato reminds you that anyone speaking near you, or a video, can give commands too.
 
 Commands work in English and Italian: *open Notepad / YouTube / example dot com*, *scroll down (by three, a lot)*, *new tab*, *close tab*, *copy*, *paste*, *undo*, *save*, *go back*, *volume up*, *mute*, *press enter*, *new line*, *send*, *type …*. Dictation works in the languages the voice model knows (about 30).
 
 The microphone opens only while you hold the key, or while the always-on mode is selected. Sound never leaves your PC. Windows does not let a normal program type into windows opened as administrator, so dictation does not reach them.
 
-Measured on an RTX 5060 Ti with 12 Italian sentences spoken by the Windows voice: 11 understood, 56 to 196 ms to turn a sentence into text, about 2 GB of video memory. With the microphone always on, 8 commands out of 8 ran, about one second after the sentence started. Your voice and microphone will give different numbers: `prova/voce.ps1` measures them on your PC.
+Measured on an RTX 5060 Ti with 12 Italian sentences spoken by the Windows voice: 11 understood, 56 to 196 ms to turn a sentence into text, about 2 GB of video memory. With the microphone always on, 10 commands out of 10 ran, and none of those that wait for the end of the sentence started early. Your voice and microphone will give different numbers: `prova/voce.ps1` measures them on your PC.
 
 ## Already using Ollama, LM Studio or Jan?
 

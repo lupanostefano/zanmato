@@ -243,7 +243,7 @@ function consigliHF(a) {
 // ---------- voce: tieni premuto Ctrl destro, oppure microfono sempre aperto per i comandi ----------
 function opzioniVoce() {
   const v = S.voce; if (!v) return '';
-  const modi = [['', 'Spenta'], ['tasto', 'Tieni premuto Ctrl destro'], ['sempre', 'Microfono sempre aperto, solo comandi']];
+  const modi = [['', 'Spenta'], ['tasto', 'Tieni premuto Ctrl destro'], ['sempre', 'Microfono sempre aperto, per i comandi']];
   const schede = [['', 'La scheda più libera'], ['cpu', 'Processore']].concat(v.schede.map((x) => [x[0], x[1]]));
   if (v.scheda && !schede.some((x) => x[0] === v.scheda)) schede.push([v.scheda, v.scheda]);
   const opz = (l, ora) => l.map((x) => '<option value="' + esc(x[0]) + '"' + (x[0] === ora ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
@@ -258,7 +258,7 @@ function opzioniVoce() {
   if (v.stato === 'errore') h += '<p class="rosso">' + esc(v.errore) + '</p>';
   else if (stato && v.modo) h += '<p' + (v.stato === 'pronta' ? '' : ' class="corso"') + '>' + stato + (v.stato === 'pronta' && v.dove ? ' · <span translate="no">' + esc(v.dove === 'cpu' ? 'CPU' : (v.schede.find((x) => x[0] === v.dove) || [0, v.dove])[1]) + '</span>' : '') + '</p>';
   if (v.sentito && v.modo) h += '<p>«<bdi>' + esc(v.sentito) + '</bdi>» · ' + (v.fatto && v.fatto !== v.sentito ? 'comando eseguito' : v.fatto ? 'scritto' : 'nessun comando') + ' · ' + v.ms + ' ms</p>';
-  h += '<p>Se dici un comando lo esegue: apri…, scorri giù, nuova scheda, copia, indietro, alza il volume, scrivi… Il resto lo scrive dove c’è il cursore, anche in OpenCode. Con il microfono sempre aperto esegue solo i comandi che non cancellano nulla. Tutto resta su questo PC.</p></div>';
+  h += '<p>Se dici un comando lo esegue: apri…, scorri giù, nuova scheda, copia, indietro, alza il volume, scrivi… Il resto lo scrive dove c’è il cursore, anche in OpenCode. Con il microfono sempre aperto esegue tutti i comandi e non scrive il resto. Tutto resta su questo PC.</p></div>';
   return h;
 }
 
@@ -432,6 +432,7 @@ document.addEventListener('change', (e) => {
   else if (n.id === 'motore') manda('motore', { v });
   else if (n.id === 'lingua') manda('lingua', { v });
   else if (n.id === 'aggiorna') manda('aggiorna', { v });
+  else if (n.id === 'voce-modo' && v === 'sempre') chiedi('Microfono sempre aperto?', 'Zanmato eseguirà ogni comando che sente, anche «chiudi finestra», «incolla», «premi invio» e «scrivi…». Se parla qualcun altro vicino a te, o un video, li esegue lo stesso. Il resto di quello che dici non viene scritto.', 'Attiva', () => manda('voce', { modo: v, scheda: S.voce.scheda }));
   else if (n.id === 'voce-modo') manda('voce', { modo: v, scheda: S.voce.scheda });
   else if (n.id === 'voce-scheda') manda('voce', { modo: S.voce.modo, scheda: v });
   else if (n.id === 'voce-modello') manda('voceModello', { file: v });

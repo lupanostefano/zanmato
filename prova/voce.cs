@@ -113,24 +113,27 @@ class ProvaVoce
             Ok(totale > 0 && giusti * 12 >= totale * 10, "almeno 10 frasi su 12 capite");
 
             // microfono sempre aperto: mezzo secondo di silenzio, la frase, un secondo di silenzio
-            Console.WriteLine("Microfono sempre aperto (solo comandi sicuri):");
-            int pericolosi = 0, eseguiti = 0, attesi = 0;
+            Console.WriteLine("Microfono sempre aperto (tutti i comandi):");
+            int presto = 0, eseguiti = 0, attesi = 0;
             foreach (var f in Directory.GetFiles(wav, "*.wav").OrderBy(x => x))
             {
                 var pcm = Leggi(f); string nome = Path.GetFileNameWithoutExtension(f), atteso;
                 var audio = new short[8000 + pcm.Length + 16000]; Array.Copy(pcm, 0, audio, 8000, pcm.Length);
                 var visti = new List<string>(); int quando = -1;
-                v.Esegui = c => { visti.Add(Esito(c)); if (quando < 0) quando = v.Sentiti; if (!c.Sicuro) pericolosi++; };
+                int voceFine = 0;   // dove finisce la voce, a pezzi da 20 ms come la sente Zanmato, più i 350 ms di pausa che chiudono la frase
+                for (int i = 0; i + 320 <= audio.Length; i += 320) { double en = 0; for (int j = i; j < i + 320; j++) en += (double)audio[j] * audio[j]; if (Math.Sqrt(en / 320) > 400) voceFine = i + 320; }
+                voceFine += 5600 - 320;
+                v.Esegui = c => { visti.Add(Esito(c)); if (quando < 0) quando = v.Sentiti; if (!c.Sicuro && v.Sentiti < voceFine) presto++; };
                 v.ProvaSempre(audio);
                 Attesi.TryGetValue(nome, out atteso); var k = Comandi.Trova(Frase(nome));
-                bool deve = k != null && k.Sicuro; if (deve) attesi++;
+                bool deve = k != null; if (deve) attesi++;
                 if (deve && visti.Count == 1 && visti[0] == atteso) eseguiti++;
                 int fine = 8000 + pcm.Length;
                 Console.WriteLine("  " + nome + ": " + (visti.Count == 0 ? "niente" : string.Join(", ", visti) + " a " + (quando - 8000) / 16 + " ms dall'inizio della frase (il file dura " + pcm.Length / 16 + " ms)") + (deve ? "" : " · non doveva eseguire nulla"));
             }
-            Console.WriteLine("Eseguiti " + eseguiti + " comandi sicuri su " + attesi + ".");
-            Ok(pericolosi == 0, "nessun comando che cancella o scrive, con il microfono sempre aperto");
-            Ok(attesi > 0 && eseguiti * 10 >= attesi * 8, "almeno l'80% dei comandi sicuri eseguiti");
+            Console.WriteLine("Eseguiti " + eseguiti + " comandi su " + attesi + ".");
+            Ok(presto == 0, "invio, incolla, scrivi: solo a frase finita");
+            Ok(attesi > 0 && eseguiti * 10 >= attesi * 8, "almeno l'80% dei comandi eseguiti");
         }
         finally { v.Spegni(); }
     }
