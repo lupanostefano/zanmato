@@ -39,13 +39,29 @@ if ($Componenti -match 'ffmpeg') {
     Assert-Vero ($LASTEXITCODE -eq 0 -and (Test-Path $png)) "ffmpeg crea un'immagine (uscita $LASTEXITCODE)"
 }
 
+# Se la pagina non risponde: cosa c'è sullo schermo, quali processi, quale WebView2.
+function Write-Diagnosi {
+    Write-Host '--- diagnosi'
+    Get-Process Zanmato, msedgewebview2, llama-server -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime, Responding -AutoSize | Out-String | Write-Host
+    Write-Host ('porta 9333 in ascolto: ' + [bool](Get-NetTCPConnection -LocalPort 9333 -State Listen -ErrorAction SilentlyContinue))
+    foreach ($k in 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'HKCU:\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}') {
+        Write-Host "WebView2 $k = $((Get-ItemProperty $k -ErrorAction SilentlyContinue).pv)" }
+    Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -Directory -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "cartella WebView2: $($_.Name)" }
+    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-15) } -MaxEvents 8 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "evento: $($_.ProviderName) $($_.Message -replace '\s+', ' ')" }
+    try {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        $b = [Windows.Forms.SystemInformation]::VirtualScreen; $img = New-Object Drawing.Bitmap $b.Width, $b.Height
+        $g = [Drawing.Graphics]::FromImage($img); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $img.Save((Join-Path $Foto 'schermo.png')); Write-Host 'schermata salvata'
+    } catch { Write-Host "schermata non riuscita: $_" }
+}
+
 if ($Modello) {
     [void](New-Item -ItemType Directory -Force $dati)
     $config = @{ Catalogo = (Resolve-Path "$qui\catalogo-prova.json").Path; Lingua = $Lingua } | ConvertTo-Json
     [IO.File]::WriteAllText("$dati\impostazioni.json", $config)
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'; $env:ZANMATO_FFMPEG = if ($Componenti -match 'ffmpeg') { "$dove\ffmpeg\ffmpeg.exe" } else { '' }
     Start-Process "$dove\Zanmato.exe"
-    try { & node "$qui\collaudo.mjs" $Foto $Lingua; if ($LASTEXITCODE) { throw 'Collaudo non riuscito' } }
+    try { & node "$qui\collaudo.mjs" $Foto $Lingua; if ($LASTEXITCODE) { Write-Diagnosi; throw 'Collaudo non riuscito' } }
     finally { foreach ($f in 'errori.txt', 'server.out.log', 'server.err.log', 'models.ini', 'impostazioni.json') { if (Test-Path "$dati\$f") { Copy-Item "$dati\$f" $Foto } } }
     Assert-Vero (-not (Test-Path "$dati\errori.txt")) 'nessun guasto interno'
 }

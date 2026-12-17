@@ -41,6 +41,15 @@ class ProvaHub
             d[campo] = campo == "gated" ? (object)"auto" : campo == "id" ? (object)"../altro" : true;
             Ok(HuggingFace.Descrivi(d) == null && !HuggingFace.Varianti(d, r).Any(), "rifiuto " + campo);
         }
+        foreach (var altro in new[] { "Qwen/Qwen3-Embedding-0.6B-GGUF", "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF", "handy-computer/Qwen3-ASR-0.6B-gguf" })
+        {
+            var d = Json.Ogg(Dati(File(modello))); d["id"] = altro;
+            Ok(HuggingFace.Descrivi(d) == null, "non chatta: " + altro);
+        }
+        var voce = Json.Ogg(Dati(File(modello))); voce["pipeline_tag"] = "automatic-speech-recognition";
+        Ok(HuggingFace.Descrivi(voce) == null, "non chatta: compito dichiarato");
+        var chat = Json.Ogg(Dati(File(modello))); chat["pipeline_tag"] = "text-generation";
+        Ok(HuggingFace.Descrivi(chat) != null, "chat con compito dichiarato");
         var hub = new HuggingFace(delegate {});
         hub.Cerca("test\nerrato", "", "");
         Ok(Json.Testo(Json.Leggi(Json.Scrivi(hub.Pacco())), "errore") != "" && hub.Scegli("0", modello, "") == null, "ricerca non valida e scelta scaduta");
