@@ -123,6 +123,7 @@ namespace Zanmato
         public void Accendi()
         {
             if (P.VoceModo == "" || stato == "scarica") return;
+            if (Scelto() == null) { lock (chiave) Stato("manca", ""); return; }        // la prima volta: la pagina offre di scaricarlo, poi parte da sola
             if (P.VoceModo == "tasto" && tasto == null)
                 try { tasto = new Tasto(Premuto, Lasciato); }
                 catch (Win32Exception e) { lock (chiave) Stato("errore", "Non riesco a leggere la tastiera."); Log.Scrivi("sistema", "errore", "Non riesco a leggere la tastiera.", e.Message); return; }

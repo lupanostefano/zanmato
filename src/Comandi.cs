@@ -108,6 +108,9 @@ namespace Zanmato
                 if (dove == null) return vicino ? Vicino(t) : null;
                 return new Comando { Cosa = "apri", Bersaglio = dove, Sicuro = true, Descrizione = t };
             }
+            // modi più corti di dire "scorri": il modello voce li capisce meglio
+            t = Regex.Replace(t, @"^(?:scendi|vai giu|piu giu|vai in basso)(?=$| di | tanto| poco| un po)", "scorri giu");
+            t = Regex.Replace(t, @"^(?:sali|vai su|piu su|vai in alto)(?=$| di | tanto| poco| un po)", "scorri su");
             m = Regex.Match(t, @"^(?:scorri|scroll)(?: in)? (giu|su|basso|alto|down|up)(?: (?:di|by) (\w+))?(?: (tanto|poco|un po'?|a lot|a little))?$");
             if (m.Success)
             {
@@ -150,7 +153,7 @@ namespace Zanmato
                 var f = new List<string>(Scorciatoie.Keys);
                 foreach (var k in Tasti.Keys) f.Add("premi " + k);
                 foreach (var k in Programmi.Keys) f.Add("apri " + k);
-                f.AddRange(new[] { "scorri giu", "scorri su", "scroll down", "scroll up" });
+                f.AddRange(new[] { "scorri giu", "scorri su", "scroll down", "scroll up", "scendi", "sali" });
                 frasi = f;
             }
             string meglio = null; double punti = 0;
