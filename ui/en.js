@@ -498,6 +498,7 @@ const EN = {
 "spenti": "off",
 "Misuro la velocità di {0}.": "Measuring the speed of {0}.",
 "Misura interrotta.": "Measurement stopped.",
+"Questo PC è lento: accorcio la misura (testo più corto, circa {0} secondi invece di {1}).": "This PC is slow: I am shortening the measurement (shorter text, about {0} seconds instead of {1}).",
 "La misura di {0} non è riuscita.": "Measuring {0} failed.",
 "{0}: scrive {1} token al secondo, ne legge {2}.": "{0}: writes {1} tokens per second, reads {2}.",
 

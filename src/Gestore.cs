@@ -886,12 +886,29 @@ namespace Zanmato
             Fase(passo, m.Id); Log.InMisura = true;
             var v = Log.Scrivi("risposte", "corso", "Misuro la velocità di " + m.Nome + ".");
             double contesto = Json.Num(valori, "c"), legge = 0, scrive = 0; int fatte = 0; string guasto = "";
+            if (contesto <= 0) contesto = 8192;
+            int massimo = 300;
+            // PC lento (per esempio solo processore): una piccola sonda dice quanto durerebbe la misura intera. Se supera circa 4 minuti la accorcio
+            double sondaLegge, sondaScrive;
+            if (Sonda(m, out sondaLegge, out sondaScrive) && !annullato)
+            {
+                double budget = 240; double.TryParse(Environment.GetEnvironmentVariable("ZANMATO_BUDGET_MISURA"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out budget); if (budget <= 0) budget = 240;   // la variabile serve solo alle prove
+                double durata = (Math.Min(140, Math.Max(5, (contesto - 700) / 42)) * 38) / sondaLegge + 2 * massimo / sondaScrive;
+                if (durata > budget)
+                {
+                    massimo = (int)Math.Max(48, Math.Min(300, 50 * sondaScrive));
+                    double righe = Math.Max(5, (budget - 2.0 * massimo / sondaScrive) * sondaLegge / 38);
+                    double ridotto = Math.Min(contesto, righe * 42 + 700);
+                    Log.Scrivi("risposte", "info", "Questo PC è lento: accorcio la misura (testo più corto, circa " + Math.Round(Math.Min(budget, durata)) + " secondi invece di " + Math.Round(durata) + ").");
+                    contesto = ridotto;
+                }
+            }
             for (int i = 0; i < 2 && !annullato; i++)
             {
                 int codice;
                 string r = Chiama("POST", "/v1/chat/completions", Json.Scrivi(new Dictionary<string, object> {
-                    { "model", m.Id }, { "messages", new[] { new Dictionary<string, object> { { "role", "user" }, { "content", Tweak.Domanda(contesto > 0 ? contesto : 8192, i == 1) } } } },
-                    { "max_tokens", 300 }, { "temperature", 0 }, { "seed", 1 }, { "cache_prompt", i > 0 } }), 300000, out codice);
+                    { "model", m.Id }, { "messages", new[] { new Dictionary<string, object> { { "role", "user" }, { "content", Tweak.Domanda(contesto, i == 1) } } } },
+                    { "max_tokens", massimo }, { "temperature", 0 }, { "seed", 1 }, { "cache_prompt", i > 0 } }), 600000, out codice);
                 var t = Json.Val(Json.Leggi(r), "timings");
                 if (codice != 200 || Json.Num(t, "predicted_per_second") <= 0) { guasto = codice == 0 ? "nessuna risposta" : "risposta " + codice + ": " + Spiega(r); break; }
                 if (i == 0) legge = Json.Num(t, "prompt_per_second");
@@ -906,6 +923,20 @@ namespace Zanmato
             if (stima != null && stima.Count > 0 && impegnata > 0) scarto = Math.Max(0.01, Math.Min(8, impegnata - stima.Values.Max()));
             tweak.Segna(m.Id, valori, new Dictionary<string, object> { { "scrive", Math.Round(scrive, 1) }, { "legge", Math.Round(legge) }, { "video", Math.Round(impegnata, 2) }, { "scarto", Math.Round(scarto, 2) } });
             Log.Cambia(v, "ok", m.Nome + ": scrive " + Math.Round(scrive) + " token al secondo, ne legge " + Math.Round(legge) + ".", Json.Scrivi(valori));
+        }
+
+        /// Una richiesta breve e diversa dalla misura vera: dice quanto è veloce questo PC a leggere e a scrivere.
+        bool Sonda(Modello m, out double legge, out double scrive)
+        {
+            legge = 0; scrive = 0; int codice;
+            var t0 = new StringBuilder(); for (int i = 0; i < 40; i++) t0.Append("grano orzo ") ;
+            string r = Chiama("POST", "/v1/chat/completions", Json.Scrivi(new Dictionary<string, object> {
+                { "model", m.Id }, { "messages", new[] { new Dictionary<string, object> { { "role", "user" }, { "content", t0 + "\nDimmi tre colori." } } } },
+                { "max_tokens", 24 }, { "temperature", 0 }, { "seed", 1 }, { "cache_prompt", false } }), 300000, out codice);
+            if (codice != 200) return false;
+            var t = Json.Val(Json.Leggi(r), "timings");
+            legge = Json.Num(t, "prompt_per_second"); scrive = Json.Num(t, "predicted_per_second");
+            return legge > 0 && scrive > 0;
         }
 
         string Cartella() { return cartellaServer != "" ? cartellaServer : Motore.Cartella(P); }
