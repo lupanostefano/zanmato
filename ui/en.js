@@ -793,6 +793,7 @@ const EN = {
 "» · scritto · {0} ms": "» · typed · {0} ms",
 "» · nessun comando · {0} ms": "» · no command · {0} ms",
 "Se dici un comando lo esegue: apri…, scorri giù, nuova scheda, copia, indietro, alza il volume, scrivi… Il resto lo scrive dove c’è il cursore, anche in OpenCode. Con il microfono sempre aperto esegue tutti i comandi e non scrive il resto. Tutto resta su questo PC.": "If you say a command, it runs it: open…, scroll down, new tab, copy, go back, volume up, type… Everything else is typed where the cursor is, OpenCode included. With the microphone always on it runs every command and types nothing else. Everything stays on this PC.",
+"Comandi a voce": "Voice control",
 "Microfono sempre aperto?": "Microphone always on?",
 "Attiva": "Turn on",
 "Zanmato eseguirà ogni comando che sente, anche «chiudi finestra», «incolla», «premi invio» e «scrivi…». Se parla qualcun altro vicino a te, o un video, li esegue lo stesso. Il resto di quello che dici non viene scritto.": "Zanmato will run every command it hears, including “close window”, “paste”, “press enter” and “type…”. If someone else near you, or a video, says them, it runs them too. Anything else you say is not typed.",

@@ -247,7 +247,7 @@ function opzioniVoce() {
   const schede = [['', 'La scheda più libera'], ['cpu', 'Processore']].concat(v.schede.map((x) => [x[0], x[1]]));
   if (v.scheda && !schede.some((x) => x[0] === v.scheda)) schede.push([v.scheda, v.scheda]);
   const opz = (l, ora) => l.map((x) => '<option value="' + esc(x[0]) + '"' + (x[0] === ora ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
-  let h = '<div class="opzione larga" id="voce"><label for="voce-modo">Voce</label><select id="voce-modo">' + opz(modi, v.modo) + '</select>';
+  let h = '<div class="opzione larga" id="voce"><label for="voce-modo">Comandi a voce</label><select id="voce-modo">' + opz(modi, v.modo) + '</select>';
   if (v.scarico) h += '<p class="corso">Scarico il modello voce: ' + gb(v.scarico.fatti / 1e9) + ' GB su ' + gb(v.scarico.totale / 1e9) + '</p><div class="avanza"><i style="width:' + (100 * v.scarico.fatti / (v.scarico.totale || 1)).toFixed(1) + '%"></i></div><button class="collega" data-az="voce-ferma">Ferma</button>';
   else if (!v.modelli.length) h += '<p>Serve un modello voce: Qwen3-ASR 0.6B di Qwen, ' + gb(v.peso / 1e9) + ' GB, licenza Apache 2.0. Capisce l’italiano, l’inglese e altre 28 lingue.</p><button class="tasto" data-az="voce-scarica">Scaricalo</button>';
   else {
@@ -256,7 +256,7 @@ function opzioniVoce() {
   }
   const stato = { avvio: 'Avvio il motore della voce…', pronta: v.modo === 'sempre' ? 'Pronta: di’ un comando.' : 'Pronta: tieni premuto Ctrl destro e parla.', ascolta: 'Ascolto…', capisce: 'Capisco…' }[v.stato];
   if (v.stato === 'errore') h += '<p class="rosso">' + esc(v.errore) + '</p>';
-  else if (stato && v.modo) h += '<p' + (v.stato === 'pronta' ? '' : ' class="corso"') + '>' + stato + (v.stato === 'pronta' && v.dove ? ' · <span translate="no">' + esc(v.dove === 'cpu' ? 'CPU' : (v.schede.find((x) => x[0] === v.dove) || [0, v.dove])[1]) + '</span>' : '') + '</p>';
+  else if (stato && v.modo) h += '<p' + (v.stato === 'pronta' ? '' : ' class="corso"') + '><span>' + stato + '</span>' + (v.stato === 'pronta' && v.dove ? ' · <span translate="no">' + esc(v.dove === 'cpu' ? 'CPU' : (v.schede.find((x) => x[0] === v.dove) || [0, v.dove])[1]) + '</span>' : '') + '</p>';
   if (v.sentito && v.modo) h += '<p>«<bdi>' + esc(v.sentito) + '</bdi>» · ' + (v.fatto && v.fatto !== v.sentito ? 'comando eseguito' : v.fatto ? 'scritto' : 'nessun comando') + ' · ' + v.ms + ' ms</p>';
   h += '<p>Se dici un comando lo esegue: apri…, scorri giù, nuova scheda, copia, indietro, alza il volume, scrivi… Il resto lo scrive dove c’è il cursore, anche in OpenCode. Con il microfono sempre aperto esegue tutti i comandi e non scrive il resto. Tutto resta su questo PC.</p></div>';
   return h;

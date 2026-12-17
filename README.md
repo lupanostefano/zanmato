@@ -119,7 +119,9 @@ For a quick first conversation, open **Options → Chat in the browser**. In a c
 
 ## Talk to your PC
 
-Open **Options → Voice**. The first time, Zanmato offers to download a small voice model: [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF), about 1 GB, Apache 2.0 license, files checked after the download. It runs in its own llama.cpp, on the card with the most free memory or on the processor, separate from your chat model. Turn the voice off and that memory is free again.
+<img src="docs/voice.png" alt="Voice control in Options: hold Right Ctrl, ready on an RTX 5060 Ti" width="280" align="right">
+
+Open **Options → Voice control**. The first time, Zanmato offers to download a small voice model: [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF), about 1 GB, Apache 2.0 license, files checked after the download. It runs in its own llama.cpp, on the card with the most free memory or on the processor, separate from your chat model. Turn the voice off and that memory is free again.
 
 - **Hold Right Ctrl.** Speak while you hold it, let go, and the words appear where the cursor is. If what you said is a command, Zanmato runs it instead. Pressing Right Ctrl together with another key, as in a normal shortcut, does not count.
 - **Microphone always on, for commands.** No key to press. Zanmato listens and runs every command it hears; anything else you say is not typed. Commands that delete or send nothing (open, scroll, tabs, copy, back, volume) start as soon as they are recognized, checking every 0.3 seconds. The others (*press enter*, *paste*, *close window*, *type …*) wait for the end of the sentence. When you turn this mode on, Zanmato reminds you that anyone speaking near you, or a video, can give commands too.
@@ -174,6 +176,6 @@ The code is in C# (`src`), with the window in plain HTML, CSS and JavaScript (`u
 
 ## Credits
 
-Zanmato is made by [Stefano Lupano](https://github.com/lupanostefano), under the [GPLv3 license](LICENSE). It stands on [llama.cpp](https://github.com/ggml-org/llama.cpp), [FFmpeg](https://ffmpeg.org), [Node.js](https://nodejs.org) and [Playwright MCP](https://github.com/microsoft/playwright-mcp): their licenses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Zanmato is made by [Stefano Lupano](https://github.com/lupanostefano), under the [GPLv3 license](LICENSE). It stands on [llama.cpp](https://github.com/ggml-org/llama.cpp), [FFmpeg](https://ffmpeg.org), [Node.js](https://nodejs.org) and [Playwright MCP](https://github.com/microsoft/playwright-mcp): their licenses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Voice control uses [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF) by the Qwen team (Apache 2.0), downloaded only when you ask for it.
 
 If Zanmato is useful to you, a star helps other people find it. You can also [buy me a coffee](https://ko-fi.com/hikari22).
