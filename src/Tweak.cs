@@ -43,6 +43,7 @@ namespace Zanmato
                         if (r.ReadUInt32() == 0x46554747)
                         {
                             r.ReadUInt32(); r.ReadUInt64(); ulong quante = r.ReadUInt64();
+                            if (quante > 100000) throw new InvalidDataException();
                             for (ulong i = 0; i < quante; i++)
                             {
                                 string k = Testo(r); uint tipo = r.ReadUInt32();
@@ -67,6 +68,7 @@ namespace Zanmato
             return Leggi(file).Contesto > 0 && (tipo == "" || tipo == "model") && arte != "clip" && !arte.Contains("bert") && arte != "t5encoder";
         }
 
+        public static bool Proiettore(string f) { return Notizia(f, "general.architecture") == "clip"; }
         public static bool SoloOllama(string file) { return Notizia(file, "dentro") != ""; }
 
         /// Il nome del valore che spegne il ragionamento di questo modello. Vuoto se non si può.
@@ -93,6 +95,7 @@ namespace Zanmato
                 if (r.ReadUInt32() != 0x46554747) return;         // "GGUF"
                 r.ReadUInt32(); r.ReadUInt64();
                 ulong n = r.ReadUInt64();
+                if (n > 100000) throw new InvalidDataException();
                 for (ulong i = 0; i < n && (d.Contesto == 0 || d.Strati == 0); i++)
                 {
                     string k = Testo(r); uint tipo = r.ReadUInt32();
@@ -116,11 +119,17 @@ namespace Zanmato
         }
         static void Salta(BinaryReader r, uint tipo)
         {
-            if (tipo == 8) { r.BaseStream.Seek((long)r.ReadUInt64(), SeekOrigin.Current); return; }
+            if (tipo == 8)
+            {
+                ulong l = r.ReadUInt64();
+                if (l > (ulong)(r.BaseStream.Length - r.BaseStream.Position)) throw new InvalidDataException();
+                r.BaseStream.Seek((long)l, SeekOrigin.Current); return;
+            }
             if (tipo == 9)
             {
                 uint t = r.ReadUInt32(); ulong n = r.ReadUInt64();
-                if (t == 8 || t == 9) for (ulong i = 0; i < n; i++) Salta(r, t);
+                if (t == 9 || (t == 8 && n > 4000000) || n > (ulong)r.BaseStream.Length) throw new InvalidDataException();
+                if (t == 8) for (ulong i = 0; i < n; i++) Salta(r, t);
                 else if (t < 13) r.BaseStream.Seek((long)n * Misure[t], SeekOrigin.Current); else throw new InvalidDataException();
                 return;
             }

@@ -186,12 +186,14 @@ function disegnaModelli() {
     if (m.errore) sotto += '<p class="errore">' + esc(m.errore) + '</p>';
     if (st === 'carica') sotto += '<p class="corso">Si sta caricando…</p>';
     if (st === 'scarica') sotto += '<p class="corso">Si sta scaricando…</p>';
-    const tasto = st === 'pronto' ? '<button class="tasto" data-az="scarica">Scarica</button>'
+    const tasto = st === 'pronto' ? '<button class="tasto" data-az="scarica">Libera memoria</button>'
       : '<button class="tasto" data-az="carica" data-id="' + esc(m.id) + '"' + (occupato ? ' disabled' : '') + '>' + (S.stato === 'spento' || S.stato === 'errore' ? 'Accendi' : 'Carica') + '</button>';
     h += '<div class="voce' + (attivo ? ' attivo' : '') + '"><div><strong title="' + esc(m.id) + '">' + esc(m.nome) + '</strong>' + sotto + '</div>' + tasto +
       (st === 'carica' || st === 'scarica' ? '<div class="scorre"></div>' : '') + '</div>';
   }
-  html($('#scheda-modelli'), h + disegnaAggiungi());
+  if (!h) h = '<p class="nota-h">Nessun modello aggiunto. Scegli una cartella o apri Hugging Face.</p>';
+  html($('#elenco-locale'), h + disegnaAggiungi());
+  disegnaHub();
 }
 
 // ---------- modelli nuovi: quelli già sul PC, una cartella, oppure uno da scaricare ----------
@@ -208,26 +210,34 @@ function motori() {
 }
 function disegnaAggiungi() {
   const a = S.aggiungi; if (!a) return '';
-  const vuoto = !(S.modelli || []).length, s = a.scarico, aperto = vuoto || gestisce || s.fase;
+  const vuoto = !(S.modelli || []).length, aperto = vuoto || gestisce;
   let h = vuoto ? '' : '<button class="altre" data-az="gestisci" aria-expanded="' + !!gestisce + '">Aggiungi o togli modelli</button>';
-  if (!aperto) return s.errore ? h + '<p class="nota-h rosso">' + esc(s.errore) + '</p>' : h;
+  if (!aperto) return h;
   h += '<section class="aggiungi">';
   if (a.posti.length) h += '<h2>Già su questo PC</h2>' + a.posti.map((p) => '<div class="voce"><div><strong>' + esc(p.nome) + '</strong><p>' + quanti(p.quanti) + ', ' + gb(p.gb) + ' GB. Li uso dove sono, senza copiarli.</p></div><button class="tasto pieno" data-az="aggiungi" data-cartella="' + esc(p.cartella) + '">Aggiungi</button></div>').join('');
   h += '<div class="voce"><div><strong>I tuoi file GGUF</strong><p>Scegli la cartella: prendo tutti i modelli che contiene.</p></div><button class="tasto" data-az="scegli-cartella">Scegli</button></div>';
+  if (!vuoto && gestisce) h += '<h2>Togli dall\'elenco</h2>' + S.modelli.map((m) => '<div class="voce"><div><strong>' + esc(m.nome) + '</strong><p>' + esc((m.file || '').split(/[\\/]/).pop()) + '</p></div><button class="tasto" data-az="togli" data-id="' + esc(m.id) + '" data-nome="' + esc(m.nome) + '">Togli</button></div>').join('');
+  return h + '</section>';
+}
+
+function consigliHF(a) {
+  const s = a.scarico;
+  let h = '';
   if (a.catalogo.length) {
     const va = a.catalogo.filter((c) => c.scheda <= Math.ceil(a.scheda)), meglio = va[va.length - 1] || a.catalogo[0];
-    h += '<h2>Scaricane uno</h2>' + (s.errore ? '<p class="nota-h rosso">' + esc(s.errore) + '</p>' : '');
+    h += '<h2>Consigliati per questo PC</h2>' + (s.errore && s.id !== 'hub' ? '<p class="nota-h rosso">' + esc(s.errore) + '</p>' : '');
     for (const c of a.catalogo.slice().sort((x, y) => (y === meglio) - (x === meglio))) {
+      const repo = (c.pagina || '').replace('https://huggingface.co/', '');
+      const versioni = /^[\w.-]+\/[\w.-]+$/.test(repo) ? '<button class="collega" data-varianti="' + esc(repo) + '"' + (a.impegnato ? ' disabled' : '') + '>Vedi quantizzazioni</button>' : '';
       const suo = s.fase && s.id === c.id, peso = c.file.reduce((t, f) => t + f.misura, 0) / 1e9;
       h += '<div class="voce' + (suo ? ' attivo' : '') + '"><div><strong>' + esc(c.nome) + '</strong><p>' + gb(peso) + ' GB. ' + esc(c.per) + '</p>' +
         (suo ? '<p class="corso">' + (s.fase === 'controlla' ? 'Controllo che il file sia integro…' : gb(s.fatti / 1e9) + ' GB su ' + gb(s.totale / 1e9) + (s.velocita ? ', mancano ' + durata((s.totale - s.fatti) / s.velocita * 1000) : '')) + '</p>'
-          : c === meglio ? '<p class="scelto">' + (a.scheda ? 'Consigliato per la tua scheda' : 'Consigliato per questo PC') + '</p>' : c.scheda > Math.ceil(a.scheda) ? '<p>Vuole una scheda da ' + num(c.scheda) + ' GB: qui sarebbe lento.</p>' : '') + '</div>' +
-        (suo ? '<button class="tasto" data-az="ferma">Ferma</button><div class="avanza"><i style="width:' + (100 * s.fatti / (s.totale || 1)).toFixed(1) + '%"></i></div>' : '<button class="tasto' + (c === meglio && !s.fase ? ' pieno' : '') + '" data-az="prendi" data-id="' + esc(c.id) + '"' + (s.fase ? ' disabled' : '') + '>Scaricalo</button>') + '</div>';
+          : c === meglio ? '<p class="scelto">' + (a.scheda ? 'Consigliato per la tua scheda' : 'Consigliato per questo PC') + '</p>' : c.scheda > Math.ceil(a.scheda) ? '<p>Vuole una scheda da ' + num(c.scheda) + ' GB: qui sarebbe lento.</p>' : '') + versioni + '</div>' +
+        (suo ? '<button class="tasto" data-az="ferma">Ferma</button><div class="avanza"><i style="width:' + (100 * s.fatti / (s.totale || 1)).toFixed(1) + '%"></i></div>' : '<button class="tasto' + (c === meglio && !a.impegnato ? ' pieno' : '') + '" data-az="prendi" data-id="' + esc(c.id) + '"' + (a.impegnato ? ' disabled' : '') + '>Scaricalo</button>') + '</div>';
     }
     h += '<p class="nota-h">Vengono da Hugging Face, con licenza libera. Finiscono in ' + esc(a.cartella) + '.</p>';
   }
-  if (!vuoto && gestisce) h += '<h2>Togli dall\'elenco</h2>' + S.modelli.map((m) => '<div class="voce"><div><strong>' + esc(m.nome) + '</strong><p>' + esc((m.file || '').split(/[\\/]/).pop()) + '</p></div><button class="tasto" data-az="togli" data-id="' + esc(m.id) + '" data-nome="' + esc(m.nome) + '">Togli</button></div>').join('');
-  return h + '</section>';
+  return h;
 }
 
 function disegnaOpzioni() {

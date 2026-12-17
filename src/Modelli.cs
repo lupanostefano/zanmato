@@ -99,7 +99,8 @@ namespace Zanmato
         public string Id = "", Fase = "", Errore = "";            // fase: scarica, controlla, vuota = fermo
         public long Fatti, Totale; public double Velocita;
         volatile bool ferma;
-        public void Ferma() { ferma = true; }
+        volatile HttpWebRequest richiesta;
+        public void Ferma() { ferma = true; var q = richiesta; if (q != null) q.Abort(); }
         public bool InCorso { get { return Fase != ""; } }
 
         public Dictionary<string, object> Pacco()
@@ -121,14 +122,26 @@ namespace Zanmato
                 foreach (var f in file)
                 {
                     string url = Json.Testo(f, "url"), dove = Path.Combine(cartella, Path.GetFileName(new Uri(url).LocalPath)); long misura = (long)Json.Num(f, "misura");
-                    if (!File.Exists(dove) || new FileInfo(dove).Length != misura)
+                    if (File.Exists(dove))
                     {
+                        Fase = "controlla";
+                        if (new FileInfo(dove).Length != misura || Impronta(dove) != Json.Testo(f, "sha256"))
+                        {
+                            if (!ferma) Errore = "Esiste già un file diverso con lo stesso nome. Spostalo e riprova.";
+                            return null;
+                        }
+                    }
+                    else
+                    {
+                        Fase = "scarica";
                         if (!Uno(url, dove + ".parte", misura, prima)) return null;
                         Fase = "controlla";
-                        if (Impronta(dove + ".parte") != Json.Testo(f, "sha256")) { File.Delete(dove + ".parte"); if (!ferma) Errore = "Il file scaricato è rovinato. Riprova."; return null; }
-                        if (File.Exists(dove)) File.Delete(dove);
-                        File.Move(dove + ".parte", dove); Fase = "scarica";
+                        string hash = Impronta(dove + ".parte");
+                        if (ferma) return null;
+                        if (hash != Json.Testo(f, "sha256")) { File.Delete(dove + ".parte"); Errore = "Il file scaricato è rovinato. Riprova."; return null; }
+                        File.Move(dove + ".parte", dove);
                     }
+                    if (ferma) return null;
                     prima += misura; Fatti = prima; r.Add(dove);
                 }
                 return r.ToArray();
@@ -153,6 +166,8 @@ namespace Zanmato
                     var q = (HttpWebRequest)WebRequest.Create(url);
                     q.UserAgent = "Zanmato"; q.Timeout = 30000; q.ReadWriteTimeout = 30000; q.AllowAutoRedirect = true;
                     if (gia > 0) q.AddRange(gia);
+                    richiesta = q;
+                    if (ferma) return false;
                     using (var r = (HttpWebResponse)q.GetResponse())
                     using (var da = r.GetResponseStream())
                     using (var a = new FileStream(dove, r.StatusCode == HttpStatusCode.PartialContent ? FileMode.Append : FileMode.Create, FileAccess.Write))
@@ -161,14 +176,17 @@ namespace Zanmato
                         while ((n = da.Read(b, 0, b.Length)) > 0)
                         {
                             if (ferma) return false;
+                            if (n > misura - a.Position) { Errore = "Il file scaricato è rovinato. Riprova."; return false; }
                             a.Write(b, 0, n); Fatti = prima + a.Position;
                             if (t.ElapsedMilliseconds > 1500) { Velocita = (a.Position - segno) / t.Elapsed.TotalSeconds; segno = a.Position; t.Restart(); }
                         }
                     }
                     if (new FileInfo(dove).Length == misura) return true;
                 }
-                catch (WebException) { if (prova >= 4 || ferma) throw; }
-                catch (IOException) { if (prova >= 4 || ferma) throw; }
+                catch (WebException) { if (ferma) return false; if (prova >= 4) throw; }
+                catch (IOException) { if (ferma) return false; if (prova >= 4) throw; }
+                catch (ObjectDisposedException) { if (ferma) return false; throw; }
+                finally { richiesta = null; }
                 if (prova >= 4) throw new IOException();
                 for (int i = 0; i < 20 * (prova + 1) && !ferma; i++) Thread.Sleep(100);      // linea caduta: riprovo da dove ero
                 if (ferma) return false;

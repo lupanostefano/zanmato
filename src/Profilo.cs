@@ -70,7 +70,7 @@ namespace Zanmato
             if (p.Cartella == null) p.Cartella = p.Dati;
             if (p.CartellaGguf == null) p.CartellaGguf = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @"Zanmato\modelli");
             if (p.Catalogo == null) p.Catalogo = Path.Combine(Radice, @"ui\catalogo.json");
-            if (p.Porta == 0) { p.Porta = 8080; while (p.Porta < 8100 && Rete.InAscolto(p.Porta) != 0) p.Porta++; p.Ricorda("Porta", p.Porta); }
+            if (p.Porta == 0) { p.Porta = Rete.Libera(8080); p.Ricorda("Porta", p.Porta); }
             return p;
         }
         void Prendi(object d)
@@ -169,20 +169,27 @@ namespace Zanmato
         }
         static readonly Dictionary<string, string> scritti = new Dictionary<string, string>();   // come ho lasciato ogni file
         /// Salva una copia, poi scrive. Durante le prove una copia sola: ne serve un'altra solo se il file è cambiato da fuori.
-        public static string Scrivi(string file, List<string> righe, Encoding codifica, bool sempre)
+        public static string Scrivi(string file, List<string> righe, Encoding codifica, bool sempre, string atteso = null)
         {
             string copia = "", vecchio = System.IO.File.ReadAllText(file), testo = string.Join("\n", righe.ToArray()), mio;
+            if (atteso != null && atteso != vecchio) throw new InvalidDataException("il file è stato cambiato anche da un altro programma");
             if (vecchio == testo) return "";
             if (sempre || !scritti.TryGetValue(file, out mio) || vecchio != mio)
             {
                 copia = file + ".bak-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-zanmato";
-                if (!System.IO.File.Exists(copia)) System.IO.File.Copy(file, copia, false);      // due modifiche nello stesso secondo: vale la copia più vecchia
+                if (System.IO.File.Exists(copia)) copia += "-" + Guid.NewGuid().ToString("N");
+                System.IO.File.Copy(file, copia, false);
             }
             // un collegamento verso un altro file si riscrive sul posto, altrimenti si spezza
             if ((System.IO.File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) { System.IO.File.WriteAllText(file, testo, codifica); scritti[file] = testo; return copia; }
-            string nuovo = file + ".nuovo";
+            string nuovo = file + "." + Guid.NewGuid().ToString("N");
             System.IO.File.WriteAllText(nuovo, testo, codifica);
-            System.IO.File.Replace(nuovo, file, null);
+            try
+            {
+                if (System.IO.File.ReadAllText(file) != vecchio) throw new InvalidDataException("il file è stato cambiato anche da un altro programma");
+                System.IO.File.Replace(nuovo, file, null);
+            }
+            finally { if (System.IO.File.Exists(nuovo)) System.IO.File.Delete(nuovo); }
             scritti[file] = testo;
             return copia;
         }

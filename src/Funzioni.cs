@@ -21,9 +21,12 @@ namespace Zanmato
         static string Aggancio { get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"agganci\opencode.js"); } }
 
         Dictionary<string, object> funzioni;                           // quello che c'è in funzioni.json, valido come doc
+        string testoFunzioni;
         void ApriFunzioni()
         {
-            funzioni = File.Exists(FileFunzioni) ? Json.Ogg(Json.Leggi(File.ReadAllText(FileFunzioni))) : new Dictionary<string, object>();
+            testoFunzioni = File.Exists(FileFunzioni) ? Testo(FileFunzioni) : null;
+            funzioni = testoFunzioni == null ? new Dictionary<string, object>() : Json.Leggi(testoFunzioni) as Dictionary<string, object>;
+            if (funzioni == null) throw new InvalidDataException("riga 1 di funzioni.json");
         }
         Dictionary<string, object> Ramo(string nome)
         {

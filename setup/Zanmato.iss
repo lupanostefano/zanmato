@@ -68,9 +68,8 @@ Name: "avvio"; Description: "{cm:ConWindows}"; Flags: unchecked
 [InstallDelete]
 ; chi toglie la spunta a un componente lo toglie davvero
 Type: filesandordirs; Name: "{app}\motore\cuda"; Check: TogliCuda
-Type: filesandordirs; Name: "{app}\ffmpeg"
-Type: filesandordirs; Name: "{app}\node"
-Type: filesandordirs; Name: "{app}\motore\vulkan"
+Type: filesandordirs; Name: "{app}\ffmpeg"; Check: not WizardIsComponentSelected('ffmpeg')
+Type: filesandordirs; Name: "{app}\node"; Check: not WizardIsComponentSelected('node')
 
 [Files]
 Source: "..\Zanmato.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -94,7 +93,8 @@ Name: "{autoprograms}\Zanmato"; Filename: "{app}\Zanmato.exe"
 Name: "{autodesktop}\Zanmato"; Filename: "{app}\Zanmato.exe"; Tasks: scrivania
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Zanmato"; ValueData: """{app}\Zanmato.exe"" --silenzioso"; Tasks: avvio
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Zanmato"; ValueData: """{app}\Zanmato.exe"" --silenzioso"; Tasks: avvio; Check: Riapri('no')
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Zanmato"; Tasks: not avvio; Flags: deletevalue dontcreatekey; Check: Riapri('no')
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Zanmato"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
@@ -105,7 +105,9 @@ Filename: "{app}\Zanmato.exe"; Parameters: "--silenzioso"; Flags: nowait; Check:
 Filename: "{app}\Zanmato.exe"; Description: "{cm:LaunchProgram,Zanmato}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{app}\motore"
+Type: files; Name: "{app}\motore\cuda\versione.txt"
+Type: dirifempty; Name: "{app}\motore\cuda"
+Type: dirifempty; Name: "{app}\motore"
 Type: dirifempty; Name: "{app}"
 
 [Messages]
@@ -308,9 +310,21 @@ end;
 procedure CurUninstallStepChanged(Passo: TUninstallStep);
 var Dati, Gguf, Conf: String;
 begin
+  if Passo = usUninstall then begin
+    Conf := GetEnv('XDG_CONFIG_HOME'); if Conf = '' then Conf := GetEnv('USERPROFILE') + '\.config';
+    Conf := Conf + '\opencode\plugins\zanmato';
+    try
+      if FileExists(Conf + '\index.js') and FileExists(ExpandConstant('{app}\agganci\opencode.js')) and
+         (GetSHA256OfFile(Conf + '\index.js') = GetSHA256OfFile(ExpandConstant('{app}\agganci\opencode.js'))) then begin
+        DeleteFile(Conf + '\index.js');
+        DeleteFile(Conf + '\funzioni.json');
+        RemoveDir(Conf);
+      end;
+    except
+      Log(GetExceptionMessage);
+    end;
+  end;
   if Passo <> usPostUninstall then Exit;
-  Conf := GetEnv('XDG_CONFIG_HOME'); if Conf = '' then Conf := GetEnv('USERPROFILE') + '\.config';
-  DelTree(Conf + '\opencode\plugins\zanmato', True, True, True);
   Dati := ExpandConstant('{localappdata}\Zanmato'); Gguf := GetEnv('USERPROFILE') + '\Zanmato\modelli';
   if (DirExists(Dati) or DirExists(Gguf)) and (SuppressibleMsgBox(FmtMessage(CustomMessage('ViaDati'), [Dati, Gguf]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then begin
     DelTree(Dati, True, True, True); DelTree(Gguf, True, True, True); RemoveDir(GetEnv('USERPROFILE') + '\Zanmato');

@@ -10,7 +10,7 @@ using System.Threading;
 
 namespace Zanmato
 {
-    class Gestore
+    partial class Gestore
     {
         public readonly Profilo P;
         public readonly Registro Log;
@@ -46,6 +46,8 @@ namespace Zanmato
         string fase = "", faseId = ""; DateTime faseDa;   // prova in corso: carica, misura
         string cartellaServer = "";
         Process lanciato;
+        int scaricamento;
+        public bool LiberoPerAggiornare { get { return Stato == "spento" && Volatile.Read(ref scaricamento) == 0 && Volatile.Read(ref occupato) == 0; } }
         readonly Scarico scarico = new Scarico();
         List<Dictionary<string, object>> posti = new List<Dictionary<string, object>>(); volatile bool cerca; object[] catalogo = new object[0];
         int mancate; DateTime modelloDa; string modelloPrima = "";
@@ -53,7 +55,7 @@ namespace Zanmato
 
         public Gestore(Profilo p)
         {
-            P = p;
+            P = p; Hub = new HuggingFace(Sveglia);
             Log = new Registro(p.LogErr, p.LogOut);
             ricordi = new Ricordi(p.Dati);
             tweak = new Tweak(p);
@@ -63,7 +65,7 @@ namespace Zanmato
         }
 
         public void Parti() { GuardaPosti(); giro = new Thread(Ciclo) { IsBackground = true, Name = "osservatore" }; giro.Start(); }
-        public void Ferma() { fine = true; scarico.Ferma(); sveglia.Set(); if (giro != null) giro.Join(3000); }
+        public void Ferma() { fine = true; Hub.Ferma(); scarico.Ferma(); sveglia.Set(); if (giro != null) giro.Join(3000); }
         public void Sveglia() { sveglia.Set(); }
 
         void Ciclo()
@@ -93,6 +95,11 @@ namespace Zanmato
 
         // ---------- chi è chi ----------
 
+        bool Mio(Proc x)
+        {
+            // In modalità diretta anche dopo la riapertura riconosco il comando e il preset di questo profilo.
+            return !Diretto || (x.Riga ?? "").EndsWith(" " + Motore.Argomenti(P), StringComparison.OrdinalIgnoreCase);
+        }
         /// Il processo principale è quello in ascolto sulla porta, o quello avviato per quella porta.
         Proc Principale(List<Proc> tutti, out int estraneo)
         {
@@ -101,12 +108,12 @@ namespace Zanmato
             if (pid != 0)
             {
                 var p = tutti.FirstOrDefault(x => x.Pid == pid);
-                if (p != null) return p;
+                if (p != null && Mio(p)) return p;
                 estraneo = pid;
                 return null;
             }
             string porta = "--port " + P.Porta;
-            return tutti.FirstOrDefault(x => (x.Riga + " ").Contains(porta + " ") && !tutti.Any(y => y.Pid == x.Padre));
+            return tutti.FirstOrDefault(x => Mio(x) && (x.Riga + " ").Contains(porta + " ") && !tutti.Any(y => y.Pid == x.Padre));
         }
         static List<Proc> Famiglia(List<Proc> tutti, Proc capo)
         {
@@ -321,7 +328,9 @@ namespace Zanmato
             codice = 0;
             try
             {
+                if (Diretto && FamigliaOra().Count == 0) return "";
                 var q = (HttpWebRequest)WebRequest.Create(P.Indirizzo + via);
+                q.AllowAutoRedirect = false;
                 q.Method = metodo; q.Proxy = null; q.Timeout = attesa; q.ReadWriteTimeout = attesa; q.UserAgent = "zanmato";
                 q.ServicePoint.Expect100Continue = false;
                 if (attesa > 60000) lunga = q;
@@ -392,6 +401,7 @@ namespace Zanmato
         public void Spegni()
         {
             // OFF deve funzionare anche durante un avvio, un caricamento o una prova: prima li interrompo
+            Interlocked.Increment(ref stopHub);
             inSpegnimento = true; Tronca();
             ThreadPool.QueueUserWorkItem(_ =>
             {
@@ -653,7 +663,7 @@ namespace Zanmato
         /// La porta è presa da un altro programma: ne scelgo una libera.
         public void CambiaPorta()
         {
-            int n = P.Porta; do n++; while (n < 65000 && Rete.InAscolto(n) != 0);
+            int n = Rete.Libera(P.Porta + 1);
             P.Ricorda("Porta", n); opencode.Porta = n;
             Log.Scrivi("sistema", "ok", "Da adesso llama.cpp usa la porta " + n + ".", "Se altri programmi usano llama.cpp, il nuovo indirizzo è " + P.Indirizzo + "/v1");
             Imposta("spento"); sveglia.Set();
@@ -662,7 +672,7 @@ namespace Zanmato
         object Aggiunte()
         {
             double grande = Schede.Maggiore;
-            return new Dictionary<string, object> { { "cerca", cerca }, { "posti", posti.ToArray() }, { "scarico", scarico.Pacco() }, { "cartella", P.CartellaGguf },
+            return new Dictionary<string, object> { { "hub", Hub.Pacco() }, { "esitoHub", esitoHub }, { "impegnato", Volatile.Read(ref scaricamento) != 0 }, { "cerca", cerca }, { "posti", posti.ToArray() }, { "scarico", scarico.Pacco() }, { "cartella", P.CartellaGguf },
                 { "catalogo", catalogo.Where(x => !elenco.Any(m => Path.GetFileName(m.File).Equals(Path.GetFileName(Json.Testo(Json.Lista(Json.Val(x, "file"))[0], "url")), StringComparison.OrdinalIgnoreCase) && m.Errore == "")).ToArray() }, { "scheda", Math.Round(grande, 1) } };
         }
         /// Cerca modelli che altri programmi hanno già scaricato.
@@ -730,7 +740,7 @@ namespace Zanmato
         /// Scarica un modello del catalogo. Non blocca gli altri comandi.
         public void ScaricaModello(string id)
         {
-            var voce = catalogo.FirstOrDefault(x => Json.Testo(x, "id") == id); if (voce == null || scarico.InCorso) return;
+            var voce = catalogo.FirstOrDefault(x => Json.Testo(x, "id") == id); if (voce == null || Interlocked.CompareExchange(ref scaricamento, 1, 0) != 0) return;
             string nome = Json.Testo(voce, "nome");
             ThreadPool.QueueUserWorkItem(_ =>
             {
@@ -744,7 +754,7 @@ namespace Zanmato
                     Esegui("L'aggiunta del modello", () => Aggiungi(new List<Modelli.Trovato> { t }, v));
                 }
                 catch (Exception e) { Guasto(P, e); Log.Cambia(v, "errore", nome + " non è stato scaricato.", e.Message); }
-                finally { sveglia.Set(); }
+                finally { Interlocked.Exchange(ref scaricamento, 0); sveglia.Set(); }
             });
             sveglia.Set();
         }
@@ -756,6 +766,7 @@ namespace Zanmato
         public void CambiaHarness(string k, object v)
         {
             string parte = k.Split(':')[0];
+            if (parte == "daHub") return;
             if (parte == "adattatore") { string id = k.Substring(11); Esegui("L'adattatore per le immagini", () => MettiAdattatore(id)); return; }
             string copia; string fatto = opencode.Cambia(k, v, elenco, out copia);
             if (fatto != "" && parte == "browser" && v is bool && (bool)v && !OpenCode.BrowserPronto()) PreparaBrowser();

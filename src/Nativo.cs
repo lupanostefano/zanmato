@@ -138,6 +138,16 @@ namespace Zanmato
     {
         [DllImport("iphlpapi")] static extern uint GetExtendedTcpTable(IntPtr t, ref int size, bool ordina, int af, int classe, uint res);
 
+        public static int Libera(int prima)
+        {
+            prima = Math.Max(1024, prima);
+            for (int i = 0; i < 65535 - 1023; i++)
+            {
+                int n = 1024 + (prima - 1024 + i) % (65535 - 1023);
+                if (InAscolto(n) == 0) return n;
+            }
+            throw new InvalidOperationException("La porta è occupata da un altro programma.");
+        }
         /// Numero del processo in ascolto su una porta locale, oppure 0.
         public static int InAscolto(int porta)
         {
@@ -391,11 +401,12 @@ namespace Zanmato
                         r.Add(new Scheda { Nome = a.Nome, Bus = a.Bus, Integrata = integrata, Totale = a.Dedicata + (integrata ? a.Condivisa : 0), Usata = u.Dentro + (integrata ? u.Condivisa : 0) });
                     }
                 }
-                r.Sort((x, y) => Math.Abs(x.Totale - y.Totale) > 0.5 ? y.Totale.CompareTo(x.Totale) : x.Bus.CompareTo(y.Bus));
+                r.Sort(Confronta);
                 Maggiore = integrata || r.Count == 0 ? 0 : r[0].Totale;
                 return r;
             }
         }
+        internal static int Confronta(Scheda x, Scheda y) { return x.Totale != y.Totale ? y.Totale.CompareTo(x.Totale) : x.Bus.CompareTo(y.Bus); }
         static bool Seria(uint m) { return m == NV || m == AMD || m == AMD2 || m == INTEL || m == QUALCOMM; }
 
         [DllImport("dxgi")] static extern int CreateDXGIFactory1(ref Guid id, out IntPtr f);

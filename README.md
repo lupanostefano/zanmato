@@ -12,7 +12,7 @@
 [![GPLv3 license](https://img.shields.io/badge/license-GPLv3-1b1f20)](LICENSE)
 
 **Run AI models on your own PC without learning how.**<br>
-Install Zanmato, pick a model, press ON. Your questions, files and photos stay on your computer.
+Install Zanmato, pick a model, press ON. The model runs locally. What your chat app and its tools send elsewhere depends on their settings.
 
 </div>
 
@@ -21,13 +21,13 @@ Install Zanmato, pick a model, press ON. Your questions, files and photos stay o
 <table>
 <tr>
 <td width="33%"><img src="docs/on.png" alt="Summary: the model is on, with the memory used on each card"></td>
-<td width="33%"><img src="docs/models.png" alt="Models: your own files and models that suit your card"></td>
+<td width="33%"><img src="docs/models.png" alt="Models showing Hugging Face quantizations and their file sizes"></td>
 <td width="33%"><img src="docs/tweak.png" alt="Tweak: settings with plain explanations and a memory estimate"></td>
 </tr>
 <tr>
 <td align="center"><b>One switch</b><br>What is running, and how much memory it takes</td>
-<td align="center"><b>Your models</b><br>The ones you have, and ones that fit your card</td>
-<td align="center"><b>Tweak</b><br>Every setting explained, with its real cost</td>
+<td align="center"><b>Your models</b><br>Local files and the Hugging Face catalog</td>
+<td align="center"><b>Tweak</b><br>Plain explanations and memory estimates</td>
 </tr>
 </table>
 
@@ -39,11 +39,11 @@ Install Zanmato, pick a model, press ON. Your questions, files and photos stay o
 
 **You see what is going on.** How much memory the model takes on each card, how much other programs take, how fast it is writing, and what went wrong in plain words when something does.
 
-**No second copy of your models.** Zanmato finds what you already downloaded with Ollama, LM Studio, Jan or Hugging Face and uses the files where they are.
+**No second copy of your models.** Zanmato looks in common Ollama, LM Studio, Jan and Hugging Face folders and can use compatible GGUF files in place. Some Ollama formats cannot be opened by llama.cpp.
 
-**It tells you before it breaks.** Change a setting and you see how many gigabytes the model will need, before loading it. Then measure the real speed with one button.
+**Check memory before loading.** Change a setting to see an estimate when your engine and card support it. Actual usage can differ. Then measure the real speed with one button.
 
-**Works with your other programs.** Anything that speaks the OpenAI API can use your local model, and [OpenCode](https://opencode.ai) connects with one click.
+**Works with your other programs.** Apps that support a custom OpenAI-compatible chat endpoint can use your local model, and [OpenCode](https://opencode.ai) connects with one click.
 
 **Free, private, no account.** No ads, no subscription, no data collection. The code is here.
 
@@ -55,7 +55,7 @@ Install Zanmato, pick a model, press ON. Your questions, files and photos stay o
 
 | Optional part | What it is for | Without it |
 |---|---|---|
-| **Faster NVIDIA engine** (660 MB download) | The fastest choice for GeForce GTX 16, RTX 20, 30, 40, 50 and later | The engine already included works with NVIDIA, AMD and Intel |
+| **Faster NVIDIA engine** (660 MB download) | An optional acceleration path for GeForce GTX 16, RTX 20, 30, 40, 50 and later | The engine already included works with NVIDIA, AMD and Intel |
 | **ffmpeg** | Lets models watch video clips | They still see photos and screenshots |
 | **Node.js** | Lets models open and use web pages from OpenCode | Everything else works the same |
 
@@ -91,7 +91,17 @@ Windows 10 (version 1809 or later) or Windows 11, 64 bit. A graphics card makes 
 | 12 GB or more | [Gemma 4 12B](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf), 7.2 GB to download |
 | 24 GB or more | [Qwen3.8 27B](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF), 17.5 GB to download |
 
-All of them can see images and have a free license (Apache 2.0). You can use any other GGUF model too. Without a graphics card Zanmato runs on the processor: it works, only slower.
+All of them can see images and have a free license (Apache 2.0). Other chat models must be in a GGUF format supported by the bundled llama.cpp build. Images require a compatible projector. Without a graphics card Zanmato runs on the processor: it works, only slower.
+
+## Find a model on Hugging Face
+
+Open **Models → On this PC** for local files. Under **Hugging Face**, pick a suggestion or search by name or author. Search without a name to explore. Sort by downloads, likes or last update. Category, minimum likes and declared language narrow the first 40 results. Categories are estimates based on names, tags and available files.
+
+Expand a result to compare **quantizations**. More bits generally preserve more detail and take more space. Pick one version and, for images, a matching projector. The size filter includes both files. The free video memory option uses the card with the most free memory when the list opens. Allow extra room for context and the engine.
+
+Search supports public GGUF files at the repository root with verifiable sizes and SHA-256 checksums. Split models and gated repositories are excluded. Check the publisher and license before downloading. Checksums verify the files against the selected revision. They do not guarantee safety or compatibility.
+
+**Test the model locally** starts the engine if necessary and leaves it on. Zanmato checks chat, an image if supported, and a sample tool call without executing a tool. **Add to OpenCode after testing** requires a chat response. It backs up an existing configuration before editing, preserves the default model and permissions, and adds only the selected model. Existing entries are left alone. Check **Harness** if a model is hidden or needs changes.
 
 ## Use it from your other programs
 
@@ -101,7 +111,7 @@ When it is ON, Zanmato answers at this address, only from your PC:
 http://127.0.0.1:8080/v1
 ```
 
-It is the same format as OpenAI's, so most AI programs accept it. If port 8080 is already taken, Zanmato picks another one: you find it, with a button to copy it, under Options.
+For a quick first conversation, open **Options → Chat in the browser**. In a compatible chat app, set this as the base URL and select the model ID returned by `/v1/models`. Zanmato itself is a control panel. Closing its window can leave the server running. Press **OFF** to release the model. Other programs on this PC can access the local API without a password. If port 8080 is already taken, Zanmato picks another one: you find it, with a button to copy it, under Options. Update existing clients if you change ports.
 
 **OpenCode.** The Harness tab connects it to your models and lets you decide, with switches, what each model may do: see images, watch videos, browse the web, change files, run commands. Each switch says what it does and what to watch out for.
 
@@ -111,23 +121,24 @@ Keep them. Zanmato runs its own llama.cpp next to them and reuses the models the
 
 ## Updates
 
-Zanmato tells you when a new version is out. You can also let it install updates by itself, when the model is off and the window is closed, or tell it never to check. Before installing, it checks that the file is the one published here. After the update your model comes back as it was.
+Zanmato tells you when a new version is out. You can also let it install updates by itself, when the model is off and the window is closed, or tell it never to check. Before installing, it checks that the file is the one published here. After a successful update Zanmato tries to reload the model it was running. If an installation is interrupted, run the setup again.
 
 ## What goes over the internet
 
-Your conversations never do, unless you give a model web tools. Zanmato connects only for these reasons:
+Local inference does not require an internet connection. External clients, plugins and tools may send data outside your PC. These are the main network connections.
 
 | When | Where |
 |---|---|
 | You choose the NVIDIA engine in the setup | GitHub |
 | Windows does not have WebView2, needed to draw the window | Microsoft |
-| You download a model | Hugging Face |
+| You search, expand a result or download files | Hugging Face receives the query, repository or requested file |
 | Once a day, to know the latest version number (you can turn it off) | GitHub |
 | You turn on web browsing for OpenCode | npm, then the sites the model opens |
+| You enable documentation lookup in OpenCode | Context7 or your configured documentation service |
 
 ## How it is tested
 
-Every change is [tested by GitHub](https://github.com/lupanostefano/zanmato/actions/workflows/ci.yml) on clean Windows Server 2022 and 2025 machines. The test installs Zanmato, downloads a small model, turns it on, asks about a text, a photo and a video, measures the speed, removes the optional parts and uninstalls. Another test runs the engine on a bare Windows without Visual C++, and another uses models downloaded with Ollama.
+Pushes to main and pull requests trigger [tests on GitHub](https://github.com/lupanostefano/zanmato/actions/workflows/ci.yml) on clean Windows Server 2022 and 2025 machines. Check the run result before relying on it. The suite is designed to install Zanmato, download a small model, turn it on, ask about text, a photo and a video, measure speed, remove the optional parts and uninstall. Another test runs the engine on a bare Windows without Visual C++, and another uses models downloaded with Ollama.
 
 Those machines have no graphics card. On real cards, Zanmato has been tested with an RTX 3090 Ti and an RTX 5060 Ti, with both engines. **AMD and Intel cards are supported by the engine, but I have not tried them myself.** If you have one, [tell me how it goes](https://github.com/lupanostefano/zanmato/issues/new): it helps a lot.
 

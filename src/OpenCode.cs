@@ -133,20 +133,20 @@ namespace Zanmato
         static long Contesto(Modello m) { return m.Contesto > 0 ? m.Contesto : Gguf.Leggi(m.File).Contesto; }
         static long Uscita(long contesto) { return Math.Max(1024, Math.Min(32768, contesto / 4)); }
 
-        static Dictionary<string, object> Nuovo(Modello m, bool nativa)
+        static Dictionary<string, object> Nuovo(Modello m, bool nativa, bool strumenti = true, bool immagini = true)
         {
-            var entra = m.Vista ? new object[] { "text", "image" } : new object[] { "text" }; var esce = new object[] { "text" };
+            var entra = m.Vista && immagini ? new object[] { "text", "image" } : new object[] { "text" }; var esce = new object[] { "text" };
             var r = new Dictionary<string, object> { { "name", m.Nome } };
-            if (nativa) r["capabilities"] = new Dictionary<string, object> { { "tools", true }, { "input", entra }, { "output", esce } };
-            else { r["tool_call"] = true; r["modalities"] = new Dictionary<string, object> { { "input", entra }, { "output", esce } }; }
+            if (nativa) r["capabilities"] = new Dictionary<string, object> { { "tools", strumenti }, { "input", entra }, { "output", esce } };
+            else { r["tool_call"] = strumenti; r["modalities"] = new Dictionary<string, object> { { "input", entra }, { "output", esce } }; }
             long c = Contesto(m);
             if (c > 0) r["limit"] = new Dictionary<string, object> { { "context", c }, { "output", Uscita(c) } };
             return r;
         }
 
-        public string ChiaveDi(string id, List<Modello> elenco)
+        public string ChiaveDi(string id, List<Modello> elenco, bool soloAttivo = false)
         {
-            lock (chiave) { Cerca(); Apri(File.Exists(FileConf) ? Testo(FileConf) : "{}", elenco); var x = DiQui().FirstOrDefault(y => y.Id == id); return x == null ? "" : Chiave(x) + ":"; }
+            lock (chiave) { Cerca(); Apri(File.Exists(FileConf) ? Testo(FileConf) : "{}", elenco); var x = DiQui().FirstOrDefault(y => y.Id == id && (!soloAttivo || !y.Spento)); return x == null ? "" : Chiave(x) + ":"; }
         }
 
         // ---------- controlli: cose che non tornano, con il rimedio ----------
@@ -223,12 +223,13 @@ namespace Zanmato
             for (int i = 0; i < n.Voci.Count; i++) Doppioni(n.Voci[i], via.Concat(new[] { i.ToString() }).ToArray(), r);
         }
 
-        void Collega()
+        void Collega() { CollegaElenco(modelli, true, true); }
+        void CollegaElenco(IEnumerable<Modello> scelti, bool strumenti, bool immagini)
         {
             string via = "http://127.0.0.1:" + porta + "/v1", dove = due ? "providers" : "provider", nome = "llamacpp";
             while (doc.Radice.Vai(dove, nome) != null) nome += "-locale";
             var dati = new Dictionary<string, object> { { "name", "llama.cpp" }, { due ? "package" : "npm", (due ? "aisdk:" : "") + "@ai-sdk/openai-compatible" },
-                { due ? "settings" : "options", new Dictionary<string, object> { { "baseURL", via } } }, { "models", modelli.ToDictionary(m => m.Id, m => (object)Nuovo(m, due)) } };
+                { due ? "settings" : "options", new Dictionary<string, object> { { "baseURL", via } } }, { "models", scelti.ToDictionary(m => m.Id, m => (object)Nuovo(m, due, strumenti, immagini)) } };
             if (doc.Radice["$schema"] == null) doc.Aggiungi(new string[0], "$schema", "https://opencode.ai/config.json", true);
             doc.Metti(dati, dove, nome);
         }
@@ -396,17 +397,34 @@ namespace Zanmato
                     string prima = esiste ? Testo(f) : "{}";
                     Apri(prima, elenco);
                     string funz = Json.Scrivi(funzioni), cosa = Applica(k, valore), nuove = Json.Scrivi(funzioni); var fatta = new Fatta { Cosa = cosa };
-                    if (nuove != funz)
+                    try
                     {
-                        string vecchie = File.Exists(FileFunzioni) ? File.ReadAllText(FileFunzioni) : null;
-                        Directory.CreateDirectory(CartellaAggancio);
-                        File.Copy(Aggancio, Path.Combine(CartellaAggancio, "index.js"), true);
-                        Sostituisci(FileFunzioni, nuove); fatta.File.Add(new[] { FileFunzioni, vecchie, nuove });
+                        if (nuove != funz)
+                        {
+                            Directory.CreateDirectory(CartellaAggancio);
+                            string js = Path.Combine(CartellaAggancio, "index.js"), plugin = Testo(Aggancio);
+                            string vecchio = File.Exists(js) ? Testo(js) : null;
+                            if (vecchio != null && vecchio != plugin)
+                                throw new InvalidDataException("index.js appartiene a un altro programma");
+                            if (vecchio != plugin)
+                            {
+                                Sostituisci(js, plugin, vecchio);
+                                fatta.File.Add(new[] { js, vecchio, plugin });
+                            }
+                            Sostituisci(FileFunzioni, nuove, testoFunzioni);
+                            fatta.File.Add(new[] { FileFunzioni, testoFunzioni, nuove });
+                        }
+                        if (doc.Testo != prima)
+                        {
+                            if (!esiste) { Directory.CreateDirectory(cartella); Sostituisci(f, doc.Testo, null); }
+                            else copia = Scrivi(f, doc.Testo, prima);
+                            fatta.File.Add(new[] { f, esiste ? prima : null, doc.Testo });
+                        }
                     }
-                    if (doc.Testo != prima)
+                    catch
                     {
-                        if (!esiste) { Directory.CreateDirectory(cartella); File.WriteAllText(f, prima, new UTF8Encoding(false)); }
-                        copia = Scrivi(f, doc.Testo); fatta.File.Add(new[] { f, prima, doc.Testo });
+                        Ripristina(fatta);
+                        throw;
                     }
                     if (fatta.File.Count == 0) return "";
                     fatte.Push(fatta); return cosa;
@@ -414,26 +432,45 @@ namespace Zanmato
                 catch (Exception e)
                 {
                     if (!(e is IOException || e is InvalidDataException || e is UnauthorizedAccessException || e is DecoderFallbackException)) throw;
-                    guasto = "Non ho cambiato nulla: " + e.Message.TrimEnd('.') + ".";
+                    guasto = "Modifica non riuscita: " + e.Message.TrimEnd('.') + ".";
                     return "";
                 }
             }
         }
-        static string Scrivi(string f, string testo) { Encoding c; Configurazione.Righe(f, out c); return Configurazione.Scrivi(f, new List<string> { testo }, c, false); }
+        static string Scrivi(string f, string testo, string atteso) { Encoding c; Configurazione.Righe(f, out c); return Configurazione.Scrivi(f, new List<string> { testo }, c, false, atteso); }
 
         string Annulla(string f)
         {
             if (fatte.Count == 0) return "";
             var u = fatte.Peek();
             if (u.File.Any(x => !File.Exists(x[0]) || Testo(x[0]) != x[2])) { fatte.Clear(); throw new InvalidDataException("il file è stato cambiato anche da un altro programma, quindi non torno indietro"); }
-            foreach (var x in u.File)
-                if (x[0] != FileFunzioni) Scrivi(x[0], x[1]); else if (x[1] == null) File.Delete(x[0]); else Sostituisci(x[0], x[1]);
+            Ripristina(u);
             fatte.Pop(); return "annullato «" + u.Cosa + "»";
         }
-        static void Sostituisci(string f, string testo)
+        void Ripristina(Fatta u)
         {
-            File.WriteAllText(f + ".nuovo", testo, new UTF8Encoding(false));
-            if (File.Exists(f)) File.Replace(f + ".nuovo", f, null); else File.Move(f + ".nuovo", f);
+            foreach (var x in u.File.AsEnumerable().Reverse())
+            {
+                if (!File.Exists(x[0]) || Testo(x[0]) != x[2]) throw new InvalidDataException("il file è stato cambiato anche da un altro programma, quindi non torno indietro");
+                if (x[1] == null) File.Delete(x[0]);
+                else if (Path.GetDirectoryName(x[0]) == CartellaAggancio) Sostituisci(x[0], x[1], x[2]);
+                else Scrivi(x[0], x[1], x[2]);
+            }
+        }
+        static void Sostituisci(string f, string testo, string atteso)
+        {
+            string nuovo = f + "." + Guid.NewGuid().ToString("N");
+            try
+            {
+                File.WriteAllText(nuovo, testo, new UTF8Encoding(false));
+                if (atteso == null) File.Move(nuovo, f);
+                else
+                {
+                    if (Testo(f) != atteso) throw new InvalidDataException("il file è stato cambiato anche da un altro programma");
+                    File.Replace(nuovo, f, null);
+                }
+            }
+            finally { if (File.Exists(nuovo)) File.Delete(nuovo); }
         }
 
         string Applica(string k, object v)
@@ -443,6 +480,18 @@ namespace Zanmato
             switch (cosa)
             {
                 case "immagini": case "video": case "browser": case "ricerca": case "manuali": case "ragiona": case "aiutanti": return Funzione(cosa, chi, si);
+                case "daHub":
+                    var scelto = modelli.FirstOrDefault(z => z.Id == chi);
+                    if ((eseguibile == "" && !File.Exists(FileConf)) || scelto == null || DiQui().Any(x => x.Id == chi)) return "";
+                    bool strumenti = Json.Si(v, "strumenti"), immagini = Json.Si(v, "immagini");
+                    var link = Collegati().FirstOrDefault();
+                    if (link == null) CollegaElenco(new[] { scelto }, strumenti, immagini);
+                    else
+                    {
+                        if (doc.Radice.Vai(link[0], link[1], "models", chi) != null) return "";
+                        doc.Metti(Nuovo(scelto, link[0] == "providers", strumenti, immagini), link[0], link[1], "models", chi);
+                    }
+                    return "aggiunto " + scelto.Nome;
                 case "copia": return Copia(chi);
                 case "rimedio":
                     var c = Controlli().FirstOrDefault(x => x.K == chi);

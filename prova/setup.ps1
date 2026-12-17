@@ -8,7 +8,10 @@ function Assert-Vero($v, $t) { if (-not $v) { throw "Non va: $t" }; Write-Host "
 function Invoke-Setup([string[]]$altro) { $p = Start-Process $Setup (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LANG=$Lingua", "/LOG=`"$log`"") + $altro) -PassThru -Wait; Assert-Vero ($p.ExitCode -eq 0) "setup $altro (uscita $($p.ExitCode))" }
 
 Write-Host "Windows: $((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version), utente $env:USERNAME"
-Invoke-Setup "/COMPONENTS=`"$Componenti`""
+$env:XDG_CONFIG_HOME = Join-Path $env:TEMP ('config-test-' + [guid]::NewGuid())
+$run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+Invoke-Setup @('/TASKS="avvio"', "/COMPONENTS=`"$Componenti`"")
+Assert-Vero ((Get-ItemProperty $run).Zanmato -like '*Zanmato.exe*') 'avvio automatico attivo'
 Get-Content $log | Select-String 'Scheda:' | ForEach-Object { Write-Host "      $($_.Line)" }
 foreach ($f in 'Zanmato.exe', 'lib\WebView2Loader.dll', 'ui\index.html', 'motore\vulkan\llama-server.exe', 'THIRD-PARTY-NOTICES.txt', 'unins000.exe') { Assert-Vero (Test-Path "$dove\$f") "c'è $f" }
 Assert-Vero ((Test-Path "$dove\ffmpeg\ffmpeg.exe") -eq ($Componenti -match 'ffmpeg')) 'ffmpeg come scelto'
@@ -17,27 +20,51 @@ Assert-Vero ((Test-Path "$dove\motore\cuda\ggml-cuda.dll") -eq ($Componenti -mat
 
 # il motore parte da solo, senza niente di installato oltre al setup
 $env:PATH = "$env:windir\System32;$env:windir;$env:windir\System32\WindowsPowerShell\v1.0;" + (($env:PATH -split ';' | Where-Object { $_ -match 'node' -and (Test-Path "$_\node.exe") }) -join ';')
+# Windows PowerShell trasforma stderr in NativeCommandError con 2>&1, anche per --version.
+function Invoke-Motore([string]$Exe, [string]$Opzione) {
+    $out = Join-Path $Foto 'motore.out'
+    $err = Join-Path $Foto 'motore.err'
+    $p = Start-Process $Exe $Opzione -NoNewWindow -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+    Get-Content $out, $err | Write-Host
+    Assert-Vero ($p.ExitCode -eq 0) "$Exe $Opzione (uscita $($p.ExitCode))"
+}
 foreach ($m in Get-ChildItem "$dove\motore" -Directory) {
-    $esito = & "$($m.FullName)\llama-server.exe" --version 2>&1 | Out-String; Assert-Vero ($LASTEXITCODE -eq 0) "motore $($m.Name): $(($esito -split "`n" | Select-String 'version').Line)"
-    & "$($m.FullName)\llama-fit-params.exe" --list-devices 2>&1 | Out-String | Write-Host
+    Invoke-Motore "$($m.FullName)\llama-server.exe" '--version'
+    Invoke-Motore "$($m.FullName)\llama-fit-params.exe" '--list-devices'
+}
+
+if ($Componenti -match 'ffmpeg') {
+    $png = Join-Path $Foto 'ffmpeg.png'
+    & "$dove\ffmpeg\ffmpeg.exe" -v error -y -f lavfi -i color=red:s=64x64 -frames:v 1 $png
+    Assert-Vero ($LASTEXITCODE -eq 0 -and (Test-Path $png)) "ffmpeg crea un'immagine (uscita $LASTEXITCODE)"
 }
 
 if ($Modello) {
-    '{"Catalogo":"' + ((Resolve-Path "$qui\catalogo-prova.json").Path -replace '\\', '\\') + '"}' | ForEach-Object { [void](New-Item -ItemType Directory -Force $dati); [IO.File]::WriteAllText("$dati\impostazioni.json", $_) }
+    [void](New-Item -ItemType Directory -Force $dati)
+    $config = @{ Catalogo = (Resolve-Path "$qui\catalogo-prova.json").Path; Lingua = $Lingua } | ConvertTo-Json
+    [IO.File]::WriteAllText("$dati\impostazioni.json", $config)
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'; $env:ZANMATO_FFMPEG = if ($Componenti -match 'ffmpeg') { "$dove\ffmpeg\ffmpeg.exe" } else { '' }
     Start-Process "$dove\Zanmato.exe"
-    try { & node "$qui\collaudo.mjs" $Foto; if ($LASTEXITCODE) { throw 'Collaudo non riuscito' } }
+    try { & node "$qui\collaudo.mjs" $Foto $Lingua; if ($LASTEXITCODE) { throw 'Collaudo non riuscito' } }
     finally { foreach ($f in 'errori.txt', 'server.out.log', 'server.err.log', 'models.ini', 'impostazioni.json') { if (Test-Path "$dati\$f") { Copy-Item "$dati\$f" $Foto } } }
     Assert-Vero (-not (Test-Path "$dati\errori.txt")) 'nessun guasto interno'
 }
 
 # il setup riaperto toglie quello che non vuoi più, anche con Zanmato aperto
 if (-not $Modello) { Start-Process "$dove\Zanmato.exe" '--silenzioso'; Start-Sleep 4; Assert-Vero (Get-Process Zanmato -ErrorAction SilentlyContinue) 'Zanmato si apre' }
-Invoke-Setup '/COMPONENTS=""'
+Invoke-Setup @('/TASKS="!avvio,!scrivania"', '/COMPONENTS="!ffmpeg,!node,!cuda"')
+Assert-Vero (-not (Get-ItemProperty $run).Zanmato) 'avvio automatico disattivato'
+
 Assert-Vero (-not (Test-Path "$dove\ffmpeg") -and -not (Test-Path "$dove\node") -and -not (Test-Path "$dove\motore\cuda")) 'i componenti tolti non ci sono più'
 
+$plugin = Join-Path $env:XDG_CONFIG_HOME 'opencode\plugins\zanmato'
+[void](New-Item -ItemType Directory -Force $plugin)
+Copy-Item "$dove\agganci\opencode.js" "$plugin\index.js"
+Set-Content "$plugin\funzioni.json" '{}'
+Set-Content "$plugin\nota.txt" 'utente'
 $p = Start-Process "$dove\unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait; Start-Sleep 5
 Assert-Vero ($p.ExitCode -eq 0 -and -not (Test-Path "$dove\Zanmato.exe")) 'si disinstalla'
+Assert-Vero ((Test-Path "$plugin\nota.txt") -and -not (Test-Path "$plugin\index.js") -and -not (Test-Path "$plugin\funzioni.json")) 'rimossi solo i file del plugin'
 Assert-Vero (-not (Test-Path $dove)) 'la cartella del programma non c''è più'
 Assert-Vero (-not (Get-Process Zanmato, llama-server -ErrorAction SilentlyContinue)) 'nessun programma rimasto aperto'
 if ($Modello) { Assert-Vero ((Get-ChildItem "$env:USERPROFILE\Zanmato\modelli\*.gguf").Count -ge 1) 'i modelli scaricati restano, se non chiedi di cancellarli' }

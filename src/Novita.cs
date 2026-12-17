@@ -32,7 +32,7 @@ namespace Zanmato
             string prima = Json.Testo(ricordi, "versione"); if (prima != "" && Piu(Ora, prima)) g.Log.Scrivi("sistema", "ok", "Zanmato è aggiornato alla versione " + Ora + ".", Casa + "/tag/v" + Ora);
             if (prima != Ora) Segna("versione", Ora);
             string vecchi = Path.Combine(p.Dati, "aggiornamento");         // il setup già usato non serve più
-            if (Directory.Exists(vecchi)) foreach (var f in Directory.GetFiles(vecchi, "*.exe")) try { File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            if (Directory.Exists(vecchi)) foreach (var f in Directory.GetFiles(vecchi, "Zanmato-Setup-*.exe")) try { File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             orologio = new Timer(_ => Giro(), null, 20000, 60000);
         }
         void Segna(string k, object v) { lock (ricordi) { ricordi[k] = v; try { File.WriteAllText(FileRicordi, Json.Scrivi(ricordi)); } catch (IOException) { } } }
@@ -63,8 +63,7 @@ namespace Zanmato
                 if (DateTime.UtcNow >= prossimo) Cerca(false);
                 if (nuova == "" || p.Aggiorna != "solo" || !Installato || Guardato()) return;
                 // mai mentre llama.cpp lavora, e non più di due volte la stessa versione
-                int volte = Json.Testo(ricordi, "provata") == nuova ? (int)Json.Num(ricordi, "volte") : 0;
-                if (volte < 2 && g.Stato == "spento") { Segna("provata", nuova); Segna("volte", volte + 1); FaiInstalla(true); }
+                if (g.LiberoPerAggiornare) FaiInstalla(true);
             }
             catch (Exception e) { Gestore.Guasto(p, e); }
         }
@@ -73,20 +72,25 @@ namespace Zanmato
         void Cerca(bool mano)
         {
             if (Interlocked.CompareExchange(ref occupato, 1, 0) != 0) return;
+            nuova = url = impronta = ""; pagina = Casa; misura = 0;
             fase = mano ? "cerca" : ""; prossimo = DateTime.UtcNow.AddHours(1); if (mano) errore = ""; cambia();
             try
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)12288;
-                string finta = Environment.GetEnvironmentVariable("ZANMATO_PROVA_NOVITA") ?? ""; bool prova = finta.StartsWith("http://127.0.0.1:");      // solo per il collaudo, solo da questo PC
+                string finta = Environment.GetEnvironmentVariable("ZANMATO_PROVA_NOVITA") ?? ""; Uri locale; bool prova = Uri.TryCreate(finta, UriKind.Absolute, out locale) && locale.Scheme == "http" && locale.Host == "127.0.0.1" && locale.UserInfo == "";      // solo per il collaudo, solo da questo PC
                 var q = (HttpWebRequest)WebRequest.Create(prova ? finta : Fonte); q.UserAgent = "Zanmato"; q.Accept = "application/vnd.github+json"; q.Timeout = 20000;
                 object d; using (var r = q.GetResponse()) using (var s = new StreamReader(r.GetResponseStream())) d = Json.Leggi(s.ReadToEnd());
                 prossimo = DateTime.UtcNow.AddHours(24); controllata = true; errore = "";
-                string v = Json.Testo(d, "tag_name").TrimStart('v'); if (!Piu(v, Ora)) { nuova = ""; return; }
+                string tag = Json.Testo(d, "tag_name");
+                if (!Regex.IsMatch(tag, @"\Av[0-9]+\.[0-9]+\.[0-9]+\z")) return;
+                string v = tag.Substring(1); if (!Piu(v, Ora)) return;
+                string nome = "Zanmato-Setup-" + v + ".exe";
+                string atteso = (prova ? locale.GetLeftPart(UriPartial.Authority) : Casa + "/download/" + tag) + "/" + nome;
                 foreach (var a in Json.Lista(Json.Val(d, "assets")))
                 {
-                    string link = Json.Testo(a, "browser_download_url"), hash = Json.Testo(a, "digest");
-                    if (Json.Testo(a, "name") != "Zanmato-Setup-" + v + ".exe" || !Regex.IsMatch(hash, "^sha256:[0-9a-f]{64}$") || !link.StartsWith(prova ? "http://127.0.0.1:" : Casa + "/download/")) continue;
-                    url = link; impronta = hash.Substring(7); misura = (long)Json.Num(a, "size"); pagina = prova ? Casa : Casa + "/tag/v" + v; nuova = v;
+                    string hash = Json.Testo(a, "digest"); long byteAttesi = (long)Json.Num(a, "size");
+                    if (Json.Testo(a, "name") != nome || !Regex.IsMatch(hash, @"\Asha256:[0-9a-f]{64}\z") || Json.Testo(a, "browser_download_url") != atteso || byteAttesi <= 0) continue;
+                    url = atteso; impronta = hash.Substring(7); misura = byteAttesi; pagina = prova ? Casa : Casa + "/tag/" + tag; nuova = v;
                     if (Json.Testo(ricordi, "avvisata") != v) { Segna("avvisata", v); g.Log.Scrivi("sistema", "ok", "È pronta la versione " + v + " di Zanmato.", pagina); Avvisa(v); }
                 }
             }
@@ -104,14 +108,21 @@ namespace Zanmato
             if (Interlocked.CompareExchange(ref occupato, 1, 0) != 0) return;
             try
             {
+                if (nuova == "") return;
+                if (daSolo)
+                {
+                    int volte = Json.Testo(ricordi, "provata") == nuova ? (int)Json.Num(ricordi, "volte") : 0;
+                    if (volte >= 2 || !g.LiberoPerAggiornare || Guardato() || p.Aggiorna != "solo") return;
+                    Segna("provata", nuova); Segna("volte", volte + 1);
+                }
                 fase = "scarica"; errore = ""; cambia();
                 var uno = new Dictionary<string, object> { { "url", url }, { "misura", misura }, { "sha256", impronta } };
-                string d = Path.Combine(p.Dati, "aggiornamento"); if (Directory.Exists(d)) foreach (var f in Directory.GetFiles(d, "*.exe")) if (Path.GetFileName(f) != "Zanmato-Setup-" + nuova + ".exe") File.Delete(f);
-                // un setup già scaricato si ricontrolla: la misura da sola non basta per un programma
+                string d = Path.Combine(p.Dati, "aggiornamento"); if (Directory.Exists(d)) foreach (var f in Directory.GetFiles(d, "Zanmato-Setup-*.exe")) if (Path.GetFileName(f) != "Zanmato-Setup-" + nuova + ".exe") File.Delete(f);
+                // Riparto dal file parziale o scarico di nuovo, senza fidarmi di un vecchio eseguibile.
                 string gia = Path.Combine(d, "Zanmato-Setup-" + nuova + ".exe"); if (File.Exists(gia)) File.Delete(gia);
                 var r = scarico.Prendi(new Dictionary<string, object> { { "id", "zanmato" }, { "file", new object[] { uno } } }, d);
                 if (r == null) { errore = scarico.Errore.Replace("nella cartella dei modelli", "nella cartella dei dati"); return; }
-                if (daSolo && (g.Stato != "spento" || Guardato())) return;                       // nel frattempo è cambiato qualcosa: riprovo più tardi
+                if (daSolo && (!g.LiberoPerAggiornare || Guardato() || p.Aggiorna != "solo")) return;                       // nel frattempo è cambiato qualcosa: riprovo più tardi
                 if (g.AvviatoDaQui && g.Stato == "acceso") File.WriteAllText(FileRiprendi, g.IdOra);
                 fase = "installa"; cambia();
                 using (var x = Process.Start(new ProcessStartInfo(r[0], (daSolo ? "/VERYSILENT" : "/SILENT") + " /SUPPRESSMSGBOXES /NORESTART /NOCANCEL /RIAPRI=" + (daSolo ? "muto" : "si") + " /DIR=\"" + Profilo.Radice + "\" /LOG=\"" + Path.Combine(d, "setup.log") + "\"") { UseShellExecute = false }))

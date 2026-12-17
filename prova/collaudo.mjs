@@ -1,5 +1,5 @@
 // Collaudo da capo a fondo su un PC vero o su una macchina pulita di GitHub: primo avvio, modello scaricato, ON, testo, foto, video, misura, OFF.
-// node prova/collaudo.mjs <cartella delle foto> [solo-avvio]
+// node prova/collaudo.mjs <cartella delle foto> [en|it]
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -10,11 +10,15 @@ const p = await apri(), ok = (t) => console.log('  OK  ' + t);
 const deve = (v, t) => { if (!v) throw new Error('Non va: ' + t); ok(t); };
 const foto = (n) => p.foto(path.join(dove, n + '.png'));
 
+if (process.argv[3]) deve(await p.js('document.documentElement.lang') === process.argv[3], 'lingua ' + process.argv[3]);
 console.log('PC:', await p.js('JSON.stringify({schede:S.schede.map(s=>s.nome+" "+s.totale+" GB"),motore:S.motore,ram:S.ram,lingua:document.documentElement.lang})'));
 deve(await p.js('S.stato') === 'spento', 'al primo avvio è spento');
 await foto('1-primo-avvio');
+await p.vai('tweak');
+deve(await p.js("document.querySelector('#t-esito').hidden && !!document.querySelector('#t-valori [data-az=modelli]')"), 'senza modelli Tweak invita alla scelta');
 
-await p.vai('modelli'); await p.aspetta('!S.aggiungi.cerca', 30000, 'ricerca dei modelli'); await foto('2-modelli');
+await p.vai('modelli'); await p.aspetta('!S.aggiungi.cerca', 30000, 'ricerca dei modelli'); await p.premi('#hf-apri'); await foto('2-modelli');
+deve(await p.js("document.querySelector('#hf-home').hidden && !document.querySelector('#hf').hidden && !S.aggiungi.hub.giro"), 'il catalogo è separato e si apre senza mandare ricerche');
 const id = await p.js('S.aggiungi.catalogo[0].id');
 await p.premi(`[data-az="prendi"][data-id="${id}"]`);
 await p.aspetta('S.aggiungi.scarico.fase !== ""', 10000, 'inizio dello scaricamento');

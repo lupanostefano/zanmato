@@ -41,7 +41,30 @@
       <div id="libera"></div>
       <div id="ultime"></div>
     </div>
-    <div class="scheda" id="scheda-modelli" role="tabpanel" hidden></div>
+    <div class="scheda" id="scheda-modelli" role="tabpanel" hidden>
+      <div id="hf-viste" role="group" aria-label="Origine dei modelli">
+        <button id="hf-indietro" aria-pressed="true" aria-controls="hf-home">Sul PC</button>
+        <button id="hf-apri" aria-pressed="false" aria-controls="hf">Hugging Face</button>
+      </div>
+      <div id="hf-home"><div id="elenco-locale"></div></div>
+      <section id="hf" hidden>
+        <form id="hf-form">
+          <div class="hf-riga"><input id="hf-q" aria-label="Nome o autore" placeholder="Nome o autore" maxlength="193" autocomplete="off" spellcheck="false"><button class="tasto pieno" type="submit">Cerca</button></div>
+          <details id="hf-filtri">
+            <summary>Filtri e ordine</summary>
+            <div class="hf-limiti"><label>Ordine<select id="hf-ordine"><option value="popolari">Più scaricati</option><option value="piace">Più apprezzati</option><option value="recenti">Ultime modifiche</option></select></label>
+            <label>Mi piace da<select id="hf-min"><option value="0">Tutti</option><option>10</option><option>50</option><option>100</option><option>500</option><option>1000</option></select></label>
+            <label>Categoria<select id="hf-uso"><option value="">Tutti</option><option value="chat">Chat</option><option value="ragionamento">Ragionamento</option><option value="immagini">Immagini</option><option value="codice">Programmazione</option></select></label>
+            <label>Lingua dichiarata<select id="hf-lingua"><option value="">Tutte</option><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="zh">中文</option></select></label>
+            </div>
+            <label>Peso massimo dei file<select id="hf-max"><option value="">Qualsiasi</option><option value="gpu">Memoria video libera</option><option>2 GB</option><option>4 GB</option><option>8 GB</option><option>16 GB</option><option>32 GB</option></select></label>
+            <p>Categoria, lingua e Mi piace filtrano i primi 40 risultati. Il peso filtra le versioni. Per cambiare ordine ripeti la ricerca.</p>
+          </details>
+        </form>
+        <div id="hf-lista"></div>
+        <div id="hf-consigli" class="aggiungi"></div>
+      </section>
+    </div>
     <div class="scheda" id="scheda-tweak" role="tabpanel" hidden>
       <div id="t-valori"></div>
       <div id="t-esito">
@@ -90,6 +113,7 @@
 <script src="lingua.js"></script>
 <script src="tweak.js"></script>
 <script src="harness.js"></script>
+<script src="hub.js"></script>
 <script src="pannello.js"></script>
 </body>
 </html>

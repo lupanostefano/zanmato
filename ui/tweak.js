@@ -78,7 +78,13 @@ function costruisci(m) {
 
 function disegnaTweak() {
   if (scheda !== 'tweak' || !S.modelli) return;
-  if (!modelloT()) { const p = S.modello || S.modelli.find((m) => m.avvio) || S.modelli[0]; if (!p) return; T.id = p.id; T.v = null; }
+  $('#t-esito').hidden = !S.modelli.length;
+  if (!S.modelli.length) {
+    clearTimeout(T.attesa); T.attesa = T.id = T.v = null; T.struttura = '';
+    if (!$('#t-valori [data-az="modelli"]')) $('#t-valori').innerHTML = '<button class="tasto pieno" data-az="modelli">Scegli il primo modello</button>';
+    return;
+  }
+  if (!modelloT()) { const p = S.modelli.find((m) => S.modello && m.id === S.modello.id) || S.modelli.find((m) => m.avvio) || S.modelli[0]; if (!p) return; T.id = p.id; T.v = null; }
   const m = modelloT(), t = m.tweak; if (!t) return;
 
   const p = S.prova || { fase: '' };
@@ -209,6 +215,7 @@ document.addEventListener('focusin', (e) => { if (e.target.classList.contains('v
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('valore')) e.target.blur(); });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('#scheda-tweak button'); if (!b) return;
+  if (!modelloT()) return;
   if (b.dataset.perche) return spiega(b.dataset.perche);
   if (b.dataset.kv) return muovi('kv', b.dataset.kv);
   if (b.id === 't-prova') return provaT();

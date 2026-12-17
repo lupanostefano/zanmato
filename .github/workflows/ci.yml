@@ -29,6 +29,9 @@ jobs:
       - name: Compile with the compiler inside Windows
         shell: powershell
         run: ./compila.ps1
+      - name: Check catalog metadata offline
+        shell: powershell
+        run: ./prova/hub.ps1
       - name: Every sentence has its English
         run: node prova/frasi.mjs
       - uses: actions/cache@v6

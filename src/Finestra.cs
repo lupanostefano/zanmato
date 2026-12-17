@@ -355,6 +355,9 @@ namespace Zanmato
                 case "scegliModelli": { string d = ScegliCartella("Scegli la cartella con i tuoi modelli GGUF"); if (d != "") g.AggiungiCartella(d); break; }
                 case "aggiungiModelli": g.AggiungiCartella(Json.Testo(m, "cartella")); break;
                 case "togliModello": g.TogliModello(Json.Testo(m, "id")); break;
+                case "hfCerca": g.CercaHub(Json.Testo(m, "q"), Json.Testo(m, "repo"), Json.Testo(m, "ordine")); break;
+                case "hfFerma": g.Hub.Ferma(); g.Sveglia(); break;
+                case "hfScarica": g.DaHub(m); break;
                 case "scaricaModello": g.ScaricaModello(Json.Testo(m, "id")); break;
                 case "fermaScarico": g.FermaScarico(); break;
                 case "motore": { string d = Json.Testo(m, "v"); if (d == "?") d = ScegliCartella("Scegli la cartella con llama-server.exe"); if (d != "") g.CambiaMotore(d); MandaStato(); break; }

@@ -416,6 +416,7 @@ select option { background: var(--vetro); color: var(--testo); }
   border-top: 1px solid var(--spento);
   animation: sale .22s var(--calma);
 }
+#domanda { overflow-wrap: anywhere; max-height: 90%; overflow-y: auto; }
 #domanda strong { display: block; font-size: 18px; font-weight: 400; color: var(--luce); }
 #domanda p { margin: 6px 0 14px; font-size: 14px; color: var(--testo); }
 #domanda div { display: flex; gap: 8px; }
@@ -437,8 +438,8 @@ nav button mark { display: inline-block; width: 6px; height: 6px; margin-left: 5
 }
 
 /* ---------- aggiungere modelli ---------- */
-#scheda-modelli > .altre { width: calc(100% - 40px); margin: 12px 20px 0; }
-#scheda-modelli > .voce:has(+ .altre) { border-bottom: 0; }
+#elenco-locale > .altre { width: calc(100% - 40px); margin: 12px 20px 0; }
+#elenco-locale > .voce:has(+ .altre) { border-bottom: 0; }
 .aggiungi h2 { margin: 16px 20px 2px; color: var(--luce); }
 .aggiungi .nota-h { margin: 12px 20px 4px; overflow-wrap: anywhere; }
 .voce .scelto { color: var(--luce); }
@@ -455,3 +456,66 @@ nav button mark { display: inline-block; width: 6px; height: 6px; margin-left: 5
 #novita .rosso, .opzione .rosso { color: var(--rosso); }
 .collega { font-size: 13px; color: var(--testo); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--muto); }
 .collega:hover { color: var(--luce); }
+
+/* Ricerca Hugging Face, dentro la scheda Modelli */
+#hf-viste { position: sticky; top: -4px; z-index: 1; padding: 8px 20px; display: grid; grid-template-columns: 1fr 1fr; background: var(--nero); }
+#hf-viste button { height: 32px; color: var(--muto); background: var(--vetro); border-radius: 4px; }
+#hf-viste button[aria-pressed=true] { color: var(--luce); box-shadow: inset 0 0 0 1px var(--luce); }
+#hf-viste button.hf-attesa { color: var(--ambra); }
+#hf-viste button:hover { color: var(--luce); }
+#hf { overflow-wrap: anywhere; }
+#hf .hf-riga { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 20px 12px; }
+#hf strong { font-size: 15px; font-weight: 400; color: var(--luce); }
+#hf-q { flex: 1; min-width: 0; height: 32px; border: 0; border-radius: 4px; background: var(--vetro); box-shadow: inset 0 0 0 1px var(--spento); padding: 0 12px; font: inherit; color: var(--luce); user-select: text; }
+#hf-q::placeholder { color: var(--muto); }
+#hf-filtri { margin: 0 20px 8px; }
+#hf summary { color: var(--testo); cursor: pointer; font-size: 13px; padding: 4px 0; }
+#hf label { display: grid; gap: 4px; font-size: 13px; color: var(--muto); margin: 8px 0; }
+#hf select { color: var(--testo); min-width: 0; }
+#hf p { font-size: 13px; color: var(--muto); }
+#hf .hf-sezione { padding: 12px 20px; border-top: 1px solid var(--riga); }
+#hf .hf-sezione p + p { margin-top: 4px; }
+#hf .hf-sezione .tasto { margin-top: 12px; }
+#hf .hf-sezione .hf-peso { font-size: 15px; color: var(--luce); }
+#hf .hf-sezione .hf-attesa { color: var(--ambra); }
+#hf .hf-sezione .rosso { color: var(--rosso); }
+#hf .hf-riga select { flex: 1; min-width: 0; }
+#hf .hf-limiti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#hf .hf-limiti label { min-width: 0; }
+#hf .hf-riga button { flex-shrink: 0; }
+#hf .hf-riga strong { min-width: 0; }
+#hf .hf-sezione .avanza { margin-top: 8px; }
+
+#hf .hf-riga .tasto { height: 32px; }
+#hf .hf-limiti label { margin: 4px 0; }
+#hf .hf-mode { width: 100%; padding: 12px 20px; text-align: left; border-top: 1px solid var(--riga); scroll-margin-top: 48px; }
+#hf .hf-mode:hover, #hf .hf-mode[aria-expanded=true] { background: var(--vetro); }
+#hf .hf-mode span { display: block; font-size: 13px; color: var(--muto); }
+#hf .hf-mode .hf-quant { color: var(--testo); margin-top: 4px; }
+#hf .hf-mode em { font-style: normal; color: var(--luce); }
+#hf .hf-mode small { float: right; font-size: 13px; }
+#hf .hf-mode .hf-quant::before { content: ''; display: inline-block; border: solid currentColor; border-width: 0 1px 1px 0; padding: 3px; margin: 0 10px 2px 2px; transform: rotate(-45deg); }
+#hf .hf-mode[aria-expanded=true] .hf-quant::before { transform: rotate(45deg); }
+#hf label.hf-check, #hf label.hf-radio { display: flex; align-items: center; color: var(--testo); min-height: 32px; gap: 8px; margin: 0; cursor: pointer; }
+#hf input { accent-color: var(--luce); }
+#hf .hf-radio span { margin-left: auto; flex-shrink: 0; color: var(--muto); }
+#hf .hf-radio:has(:checked), #hf .hf-radio:hover { color: var(--luce); }
+#hf .hf-versioni { max-height: 160px; overflow-y: auto; margin: 4px 0 8px; }
+#hf .hf-file { user-select: text; margin-bottom: 8px; }
+#hf .hf-sezione .tasto { width: 100%; }
+#hf .hf-stato:not(:empty) { padding-top: 12px; }
+
+#hf .hf-sezione .collega + .collega { margin-left: 20px; }
+#hf .hf-sezione > strong + p { margin-top: 4px; }
+#hf .hf-mode:focus-visible { outline-offset: -3px; }
+#hf input[type=radio], #hf input[type=checkbox] { flex-shrink: 0; }
+#hf-consigli .voce p { overflow-wrap: anywhere; }
+#hf-lista button, #hf-form input, #hf-form select, #hf label { scroll-margin-top: 52px; }
+
+#elenco-locale > .nota-h { margin: 12px 20px; }
+#hf-consigli .collega { margin-top: 4px; }
+#hf .hf-versioni::-webkit-scrollbar { width: 8px; }
+#hf .hf-versioni::-webkit-scrollbar-thumb { background: var(--spento); border: 2px solid var(--nero); border-radius: 4px; }
+#hf label.hf-radio { padding: 0 8px; }
+#hf label.hf-radio:has(:checked) { background: var(--vetro); border-radius: 4px; }
+#hf .hf-radio:has(:checked) span { color: var(--luce); }
