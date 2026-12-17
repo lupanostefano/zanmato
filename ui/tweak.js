@@ -81,7 +81,7 @@ function disegnaTweak() {
   $('#t-esito').hidden = !S.modelli.length;
   if (!S.modelli.length) {
     clearTimeout(T.attesa); T.attesa = T.id = T.v = null; T.struttura = '';
-    if (!$('#t-valori [data-az="modelli"]')) $('#t-valori').innerHTML = '<button class="tasto pieno" data-az="modelli">Scegli il primo modello</button>';
+    if (!$('#t-valori [data-az="comincia"]')) $('#t-valori').innerHTML = '<p class="vuoto-t">Qui regoli il modello: quanto testo ricorda, quanta memoria usa, quanto va veloce. Vedi la memoria che serve prima di caricarlo, poi misuri la velocità vera con un pulsante.</p><button class="tasto pieno" data-az="comincia">Scegli il primo modello</button>';
     return;
   }
   if (!modelloT()) { const p = S.modelli.find((m) => S.modello && m.id === S.modello.id) || S.modelli.find((m) => m.avvio) || S.modelli[0]; if (!p) return; T.id = p.id; T.v = null; }

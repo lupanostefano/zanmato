@@ -442,6 +442,8 @@ nav button mark { display: inline-block; width: 6px; height: 6px; margin-left: 5
 #elenco-locale > .voce:has(+ .altre) { border-bottom: 0; }
 .aggiungi h2 { margin: 16px 20px 2px; color: var(--luce); }
 .aggiungi .nota-h { margin: 12px 20px 4px; overflow-wrap: anywhere; }
+.vuoto-t { margin: 0 0 12px; font-size: 14px; color: var(--muto); }
+.tasto.largo { display: block; width: calc(100% - 40px); margin: 8px 20px 12px; }
 .voce .scelto { color: var(--luce); }
 .avanza { grid-column: 1 / -1; height: 10px; margin-top: 8px; background: repeating-linear-gradient(to right, var(--riga) 0 2px, transparent 2px 5px); }
 .avanza i { display: block; height: 100%; background: repeating-linear-gradient(to right, var(--ambra) 0 2px, transparent 2px 5px); }

@@ -133,7 +133,7 @@ function disegnaModello() {
     return;
   }
   if (!m && !(S.modelli || []).length && (S.stato === 'spento' || S.stato === 'acceso')) {
-    html(n, '<strong>Scegli il primo modello</strong><button class="tasto pieno" data-az="modelli">Comincia</button><p>' + (trovati() ? 'Ne ho trovati ' + num(trovati()) + ' già su questo PC.' : 'Ne scarichi uno adatto al tuo PC, oppure usi i tuoi.') + '</p>');
+    html(n, '<strong>Scegli il primo modello</strong><button class="tasto pieno" data-az="comincia">Comincia</button><p>' + (trovati() ? 'Ne ho trovati ' + num(trovati()) + ' già su questo PC.' : 'Ne scarichi uno adatto al tuo PC, oppure usi i tuoi.') + '</p>');
     return;
   }
   if (!m) {
@@ -191,7 +191,7 @@ function disegnaModelli() {
     h += '<div class="voce' + (attivo ? ' attivo' : '') + '"><div><strong title="' + esc(m.id) + '">' + esc(m.nome) + '</strong>' + sotto + '</div>' + tasto +
       (st === 'carica' || st === 'scarica' ? '<div class="scorre"></div>' : '') + '</div>';
   }
-  if (!h) h = '<p class="nota-h">Nessun modello aggiunto. Scegli una cartella o apri Hugging Face.</p>';
+  if (!h) h = '<p class="nota-h">Nessun modello aggiunto. Scegli una cartella o apri Hugging Face.</p>' + ((S.aggiungi.catalogo || []).length && !trovati() ? '<button class="tasto pieno largo" data-az="consigliati">Vedi i modelli adatti al tuo PC</button>' : '');
   html($('#elenco-locale'), h + disegnaAggiungi());
   disegnaHub();
 }
@@ -224,7 +224,12 @@ function consigliHF(a) {
   const s = a.scarico;
   let h = '';
   if (a.catalogo.length) {
-    const va = a.catalogo.filter((c) => c.scheda <= Math.ceil(a.scheda)), meglio = va[va.length - 1] || a.catalogo[0];
+    // la memoria libera conta: se un'altra IA o un gioco occupa la scheda grande, consiglio quello che ci sta adesso
+    // (1,5 GB di margine: browser e altri programmi di solito ne liberano tanto quando serve)
+    const libera = Math.max(0, ...(S.schede || []).map((x) => x.totale - x.usata + (x.llama || 0)));
+    const per = (lim) => a.catalogo.filter((c) => c.scheda <= lim);
+    const ora = (S.schede || []).length ? per(libera + 1.5) : [], tutte = per(Math.ceil(a.scheda));
+    const meglio = ora[ora.length - 1] || tutte[tutte.length - 1] || a.catalogo[0], occupata = ora.length && ora[ora.length - 1] !== tutte[tutte.length - 1];
     h += '<h2>Consigliati per questo PC</h2>' + (s.errore && s.id !== 'hub' ? '<p class="nota-h rosso">' + esc(s.errore) + '</p>' : '');
     for (const c of a.catalogo.slice().sort((x, y) => (y === meglio) - (x === meglio))) {
       const repo = (c.pagina || '').replace('https://huggingface.co/', '');
@@ -232,7 +237,7 @@ function consigliHF(a) {
       const suo = s.fase && s.id === c.id, peso = c.file.reduce((t, f) => t + f.misura, 0) / 1e9;
       h += '<div class="voce' + (suo ? ' attivo' : '') + '"><div><strong>' + esc(c.nome) + '</strong><p>' + gb(peso) + ' GB. ' + esc(c.per) + '</p>' +
         (suo ? '<p class="corso">' + (s.fase === 'controlla' ? 'Controllo che il file sia integro…' : gb(s.fatti / 1e9) + ' GB su ' + gb(s.totale / 1e9) + (s.velocita ? ', mancano ' + durata((s.totale - s.fatti) / s.velocita * 1000) : '')) + '</p>'
-          : c === meglio ? '<p class="scelto">' + (a.scheda ? 'Consigliato per la tua scheda' : 'Consigliato per questo PC') + '</p>' : c.scheda > Math.ceil(a.scheda) ? '<p>Vuole una scheda da ' + num(c.scheda) + ' GB: qui sarebbe lento.</p>' : '') + versioni + '</div>' +
+          : c === meglio ? '<p class="scelto">' + (occupata ? 'Consigliato per la memoria libera adesso' : a.scheda ? 'Consigliato per la tua scheda' : 'Consigliato per questo PC') + '</p>' : c.scheda > Math.ceil(a.scheda) ? '<p>Vuole una scheda da ' + num(c.scheda) + ' GB: qui sarebbe lento.</p>' : '') + versioni + '</div>' +
         (suo ? '<button class="tasto" data-az="ferma">Ferma</button><div class="avanza"><i style="width:' + (100 * s.fatti / (s.totale || 1)).toFixed(1) + '%"></i></div>' : '<button class="tasto' + (c === meglio && !a.impegnato ? ' pieno' : '') + '" data-az="prendi" data-id="' + esc(c.id) + '"' + (a.impegnato ? ' disabled' : '') + '>Scaricalo</button>') + '</div>';
     }
     h += '<p class="nota-h">Vengono da Hugging Face, con licenza libera. Finiscono in ' + esc(a.cartella) + '.</p>';
@@ -325,6 +330,11 @@ function copia(testo, nodo) {
 
 // ---------- domande ----------
 let seSi = null;
+/// Hugging Face, aperto sui modelli consigliati per questa scheda.
+function consigliati() {
+  vistaHF(true);
+  requestAnimationFrame(() => { const c = $('#hf-consigli'), p = $('#scheda-modelli'); if (!c || c.hidden) return; const barra = $('#hf-viste').getBoundingClientRect().bottom; p.scrollTop += c.getBoundingClientRect().top - barra - 4; });
+}
 function chiedi(titolo, testo, si, azione, grave) {
   seSi = azione;
   $('#domanda').innerHTML = '<strong id="domanda-titolo">' + esc(titolo) + '</strong><p>' + esc(testo) + '</p><div><button class="tasto ' + (grave ? 'allerta' : 'pieno') + '" id="si">' + esc(si) + '</button><button class="tasto" id="no">Annulla</button></div>';
@@ -403,6 +413,9 @@ document.addEventListener('click', (e) => {
   }
   switch (b.dataset.az) {
     case 'modelli': return vai('modelli');
+    // il primo passo: se ci sono già modelli sul PC si parte da quelli, altrimenti dai consigliati per questa scheda
+    case 'comincia': vai('modelli'); if (!trovati() && (S.aggiungi.catalogo || []).length) return consigliati(); $('#scheda-modelli').scrollTop = 0; return;
+    case 'consigliati': return consigliati();
     case 'vedi': filtro = 'problemi'; for (const x of document.querySelectorAll('.filtro')) x.setAttribute('aria-pressed', x.dataset.filtro === 'problemi'); return vai('registro');
     case 'carica': return carica(b.dataset.id);
     case 'scarica': return scarica();
