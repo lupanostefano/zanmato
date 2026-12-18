@@ -52,7 +52,8 @@ if (ff) {
   console.log('       «' + b + '»'); deve(/blue/i.test(b), 'video: ffmpeg lo apre e il modello vede il blu');
 }
 
-await p.vai('tweak'); await p.premi('#t-prova'); await p.aspetta('S.prova.fase === "" && [...voci.values()].some((v) => /: scrive /.test(v.testo))', 600000, 'misura della velocità');
+// finché Zanmato vede ancora la risposta di prima, «Misura» chiede conferma invece di partire
+await p.vai('tweak'); await p.aspetta('S.attivita === "ferma"', 15000, 'fine della risposta'); await p.premi('#t-prova'); deve(await p.js("document.querySelector('#domanda').hidden"), 'Misura parte senza domande'); await p.aspetta('S.prova.fase === "" && [...voci.values()].some((v) => /: scrive /.test(v.testo))', 600000, 'misura della velocità');
 console.log('       ' + await p.js('[...voci.values()].filter((v) => /: scrive /.test(v.testo)).pop().testo')); await foto('4-tweak'); ok('Tweak: misura la velocità');
 await p.vai('opzioni'); await foto('5-opzioni'); await p.vai('registro'); await foto('6-registro');
 
