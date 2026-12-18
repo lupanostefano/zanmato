@@ -15,7 +15,10 @@ console.log('PC:', await p.js('JSON.stringify({schede:S.schede.map(s=>s.nome+" "
 deve(await p.js('S.stato') === 'spento', 'al primo avvio è spento');
 await foto('1-primo-avvio');
 await p.vai('tweak');
-deve(await p.js("document.querySelector('#t-esito').hidden && !!document.querySelector('#t-valori [data-az=modelli]')"), 'senza modelli Tweak invita alla scelta');
+deve(await p.js("document.querySelector('#t-esito').hidden && !!document.querySelector('#t-valori [data-az=comincia]')"), 'senza modelli Tweak invita alla scelta');
+// il primo passo deve mostrare subito un modello consigliato, non una pagina vuota da capire
+await p.premi('#t-valori [data-az="comincia"]');
+await p.aspetta(`(() => { const c = document.querySelector('#hf-consigli .scelto'); if (!c || document.querySelector('#hf').hidden) return false; const r = c.getBoundingClientRect(); return r.height > 0 && r.top >= document.querySelector('#hf-viste').getBoundingClientRect().bottom && r.bottom <= document.querySelector('nav').getBoundingClientRect().top; })()`, 10000, 'il modello consigliato in vista'); ok('«Comincia» mostra subito il modello consigliato');
 
 await p.vai('modelli'); await p.aspetta('!S.aggiungi.cerca', 30000, 'ricerca dei modelli'); await p.premi('#hf-apri'); await foto('2-modelli');
 deve(await p.js("document.querySelector('#hf-home').hidden && !document.querySelector('#hf').hidden && !S.aggiungi.hub.giro"), 'il catalogo è separato e si apre senza mandare ricerche');
