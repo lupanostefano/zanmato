@@ -3,7 +3,7 @@
    con i suoi dati. L'anello fa da avanzamento: prende la forma del nome della scheda video e cresce di una parte a ogni passo.
    Il programma ricorda una parola sola: '' = mai visto, 'visto' = giro mostrato, aspetto il primo modello, 'fatto' = non compare più da solo. */
 
-const G = { passo: -1, tappe: [], da: null, deciso: null, cambio: 0, inizio: 0, partenza: 0, arrivo: 0 };
+const G = { passo: -1, tappe: [], da: null, deciso: null, cambio: 0, inizio: 0, partenza: 0, arrivo: 0, apre: 0 };
 const inGiro = () => G.passo >= 0;
 const ricordato = () => (G.deciso === null ? S.giro : G.deciso);
 function ricorda(v) { G.deciso = v; manda('giro', { v }); }
@@ -24,6 +24,25 @@ function benvenuto() {
     testo: '<p class="nota-g">Questo è Zanmato</p>', sotto: (s.length > 1 ? '<p translate="no">' + s.map((x) => esc(x.nome) + ', ' + num(x.totale) + ' GB').join(' · ') + '</p>' : '') +
       '<p>' + vale + '</p><p>L’IA gira qui dentro. Niente account, e le conversazioni restano su questo PC.</p>',
   };
+}
+
+// ---------- apertura: l'impronta della scheda si disegna, i GB salgono con lei, poi l'anello si svuota e diventa l'avanzamento ----------
+const APRE = { da: 250, disegna: 1250, svuota: 2050, dura: 750 };   // millesimi; i tempi del testo sono in stile.css, «si-accende»
+function accendiGiro() {
+  if (calmo) return;
+  const s = schedeVere(), nomi = [...new Set(s.map((x) => x.nome))].map((n) => { const q = s.filter((x) => x.nome === n).length; return (q > 1 ? q + ' × ' : '') + n; });
+  G.gb = s.length ? s.reduce((t, x) => t + x.totale, 0) : S.ram.totale; G.sotto = s.length > 1 ? 'GB in tutto' : s.length ? 'GB' : 'GB di RAM';
+  html($('#giro-nome'), (nomi.length ? nomi : ['Questo PC']).map((n) => '<span' + (s.length ? ' translate="no"' : '') + '>' + esc(n) + '</span>').join(''));
+  $('#giro-nome').classList.toggle('tanti', nomi.length > 2);
+  G.apre = performance.now(); lung.fill(0); luce.fill(0); $('#giro').classList.add('si-accende');
+}
+function fineApertura() { G.apre = 0; $('#giro').classList.remove('si-accende'); disegnaCentro(); }
+/// A che punto è l'apertura: le tacche accese vanno da «vuoto» a «pieno». null = finita o mai cominciata.
+function apertura() {
+  if (!G.apre) return null;
+  const t = performance.now() - G.apre, a = Math.min(1, Math.max(0, (t - APRE.da) / APRE.disegna)), b = Math.min(1, Math.max(0, (t - APRE.svuota) / APRE.dura));
+  if (b === 1) { fineApertura(); return null; }
+  return { pieno: a < 0.5 ? 2 * a * a : 1 - 2 * (1 - a) * (1 - a), vuoto: b * b * (3 - 2 * b) };
 }
 function finale() {
   const s = schedeVere(), m = S.modello, pronto = m && m.stato === 'pronto', vuoto = !S.modelli.length;
@@ -87,9 +106,11 @@ function apriGiro(tappe) {
   G.tappe = tappe; G.da = { scheda, fuoco: document.activeElement, online: !$('#hf').hidden }; G.partenza = G.arrivo = 0; G.passo = -1;
   sfondoInerte(true); $('#giro').hidden = false; pannello.classList.add('in-giro');
   $('#giro-luce').classList.add('subito'); passa_a(0, true); void $('#giro-luce').offsetWidth; $('#giro-luce').classList.remove('subito');
+  if (tappe === TAPPE) accendiGiro();
 }
 function passa_a(n, subito) {
   const t = G.tappe[n]; if (!t) return;
+  if (G.apre) fineApertura();
   G.passo = n;
   if (scheda !== t.scheda) vai(t.scheda); if (t.prima) t.prima();
   G.partenza = fino(); G.inizio = performance.now(); G.arrivo = Math.min(1, n / (G.tappe.length - 2));
@@ -104,7 +125,8 @@ function scriviGiro() {
   const t = G.tappe[G.passo], d = t.dice(), ultimo = G.passo === G.tappe.length - 1;
   G.fai = d.fai;
   $('#giro-testo').classList.toggle('pieno', !!t.pieno);
-  html($('#giro-dice'), (d.testo || '') + '<h2 id="giro-titolo">' + esc(d.titolo) + '</h2>' + d.sotto + (t.pieno || t.proprio ? '' : '<span class="sr">Passo ' + G.passo + ' di ' + (G.tappe.length - 2) + '</span>'));
+  $('#giro-dice').setAttribute('aria-live', G.passo ? 'polite' : 'off');   // il primo titolo lo legge già il riquadro che si apre: così si sente una volta sola
+  html($('#giro-dice'), (d.testo || '') + '<h2 id="giro-titolo"' + (d.titolo.length > 34 ? ' class="lungo"' : '') + '>' + esc(d.titolo) + '</h2><div id="giro-sotto">' + d.sotto + '</div>' + (t.pieno || t.proprio ? '' : '<span class="sr">Passo ' + G.passo + ' di ' + (G.tappe.length - 2) + '</span>'));
   $('#giro-si').textContent = d.si || 'Avanti';
   $('#giro-no').hidden = G.passo === 0;
   $('#giro-basta').textContent = d.no || (ultimo ? 'Chiudi' : 'Salta');
@@ -140,7 +162,7 @@ function posaGiro() {
 function chiudiGiro() {
   if (!inGiro()) return;
   clearTimeout(G.cambio); const { scheda: era, fuoco, online } = G.da;
-  G.passo = -1; $('#giro').hidden = true; pannello.classList.remove('in-giro', 'con-esempio', 'giro-pieno'); sfondoInerte(false);
+  G.passo = -1; if (G.apre) fineApertura(); $('#giro').hidden = true; pannello.classList.remove('in-giro', 'con-esempio', 'giro-pieno'); sfondoInerte(false);
   if (!$('#hf').hidden !== online) vistaHF(online);
   vai(era); battito();
   if (fuoco && document.contains(fuoco) && fuoco !== document.body) fuoco.focus();

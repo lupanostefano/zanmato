@@ -119,7 +119,10 @@ function frase() {
 function disegnaCentro() {
   const b = $('#centro b'), s = $('#centro span'), m = S.modello;
   let grande = '', piccolo = '';
-  if (anelloGiro()) { const n = G.tappe.length - 2; if (G.passo && G.passo <= n) { grande = num(G.passo); piccolo = 'di ' + n; } b.textContent = grande; s.textContent = piccolo; return; }
+  if (anelloGiro()) {
+    const n = G.tappe.length - 2, a = apertura();
+    if (a && a.vuoto < 0.5) { grande = num(G.gb * a.pieno); piccolo = G.sotto; } else if (G.passo && G.passo <= n) { grande = num(G.passo); piccolo = 'di ' + n; }
+  } else
   if (S.stato === 'acceso' && m && m.stato === 'pronto') {
     if (S.attivita === 'scrive' && S.velocita) { grande = num(S.velocita); piccolo = 'token al secondo'; }
     else if (m.contesto) {
@@ -540,18 +543,22 @@ function battito() { if (!inCorso && visibile) { inCorso = true; requestAnimatio
 
 function fotogramma(t) {
   if (!visibile || !S) { inCorso = false; return; }
-  if (t - ultimo < 40) { requestAnimationFrame(fotogramma); return; }   // al massimo 25 al secondo
+  const g = anelloGiro(), apre = g ? apertura() : null;
+  if (t - ultimo < (apre ? 15 : 40)) { requestAnimationFrame(fotogramma); return; }   // al massimo 25 al secondo, 60 solo mentre il giro si apre
+  const passo = 1 - Math.pow(0.78, Math.min(120, t - ultimo) / 40);   // stessa velocità con qualunque numero di fotogrammi
   ultimo = t;
-  const g = anelloGiro(), pieno = g ? fino() : 0;                // nel giro guidato l'anello segna i passi
+  if (apre) disegnaCentro();
+  const pieno = g ? fino() : 0;                // nel giro guidato l'anello segna i passi
   const m = S.modello, f = g ? impronta(nomeGiro()) : m ? impronta(m.id) : null, anima = !g && vivo() && !calmo;
   const transito = !g && (S.stato === 'avvio' || S.stato === 'arresto' || (m && m.stato !== 'pronto'));
   const usato = m && m.contesto ? Math.max(0.01, (m.usato || 0) / m.contesto) : 0;
   if (anima) gira = (gira + (transito ? 0.011 : 0.017)) % 1;
-  let muove = anima || (g && pieno !== G.arrivo);
+  let muove = anima || !!apre || (g && pieno !== G.arrivo);
   for (let i = 0; i < N; i++) {
     const p = i / N;
     let L = 0.04, A = 0.25;
-    if (g) { if (p < pieno) { L = f[i]; A = 1; } }
+    if (apre) { if (p < apre.pieno && p >= apre.vuoto) { L = f[i] + 0.3 * Math.exp((p - apre.pieno) * 14) * (apre.pieno < 1 ? 1 : 0); A = 1; } }   // la tacca nasce più lunga e si assesta
+    else if (g) { if (p < pieno) { L = f[i]; A = 1; } }
     else if (f && S.stato === 'acceso') { L = f[i]; A = p < usato ? 1 : 0.42; }
     if (transito) {
       const d = (gira - p + 1) % 1, coda = Math.max(0, 1 - d * 2.4);
@@ -560,7 +567,7 @@ function fotogramma(t) {
       const o = Math.sin((p * 6 - gira * 6) * 6.283);
       L = Math.min(1, f[i] * (0.8 + 0.28 * o)); A = 0.6 + 0.4 * o;
     }
-    lung[i] += (L - lung[i]) * 0.22; luce[i] += (A - luce[i]) * 0.22;
+    lung[i] += (L - lung[i]) * passo; luce[i] += (A - luce[i]) * passo;
     if (Math.abs(L - lung[i]) > 0.004 || Math.abs(A - luce[i]) > 0.01) muove = true;
   }
   g2.clearRect(0, 0, 304, 304);

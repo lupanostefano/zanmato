@@ -891,5 +891,8 @@ const EN = {
 "Passo {0} di {1}": "Step {0} of {1}",
 "di {0}": "of {0}",
 "Giro guidato": "Guided tour",
-"Rifai il giro guidato": "Take the tour again"
+"Rifai il giro guidato": "Take the tour again",
+"GB in tutto": "GB in all",
+"GB di RAM": "GB of RAM",
+"Questo PC": "This PC"
 };

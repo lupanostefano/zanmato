@@ -15,6 +15,10 @@ console.log('PC:', await p.js('JSON.stringify({schede:S.schede.map(s=>s.nome+" "
 deve(await p.js('S.stato') === 'spento', 'al primo avvio è spento');
 // il giro guidato parte da solo, una volta. Lo percorro tutto: il testo sta nella finestra e non copre mai il pezzo acceso né l'anello
 deve(await p.js('inGiro() && G.passo === 0'), 'al primo avvio parte il giro guidato');
+// l'apertura: i pulsanti valgono dal primo istante; poi l'anello torna vuoto e restano titolo e testo
+deve(await p.js(`!document.querySelector('#giro-si').disabled && document.activeElement === document.querySelector('#giro-si')`), 'durante l\'apertura il pulsante è già pronto');
+await p.aspetta('!G.apre', 6000, 'fine dell\'apertura');
+deve(await p.js(`!document.querySelector('#giro').classList.contains('si-accende') && document.querySelector('#centro').innerText.trim() === '' && ['#giro-titolo', '#giro-sotto'].every((x) => getComputedStyle(document.querySelector(x)).opacity === '1')`), 'l\'apertura finisce da sola e lascia titolo e testo');
 const quante = await p.js('G.tappe.length'), visti = [];
 for (let i = 0; i < quante; i++) {
   if (i) await p.js(`document.querySelector('#giro-si').click()`);

@@ -550,6 +550,18 @@ nav button mark { display: inline-block; width: 6px; height: 6px; margin-left: 5
 #giro-dice p.nota-g { margin: 0 0 6px; font-size: 13px; color: var(--muto); }
 #giro-testo.pieno h2 { margin-bottom: 12px; font-size: 33px; font-weight: 300; line-height: 1.1; text-wrap: balance; }
 #giro-testo.pieno p + p { margin-top: 10px; }
+#giro-testo.pieno h2.lungo { font-size: 25px; line-height: 1.15; }
+/* apertura: il nome accanto all'anello che si disegna, poi lascia il posto al titolo. I pulsanti funzionano dal primo istante. */
+#giro-nome { display: none; position: absolute; z-index: 3; top: 40px; left: 192px; right: 20px; height: 162px; flex-direction: column; justify-content: center; gap: 4px; font-size: 25px; font-weight: 300; line-height: 1.1; color: var(--luce); overflow-wrap: anywhere; }
+#giro-nome.tanti { font-size: 18px; }
+.si-accende #giro-nome { display: flex; animation: compare .4s .35s var(--calma) both, sparisce .3s 1.95s ease-out forwards; }
+.si-accende #giro-tasti { animation: compare .4s .35s var(--calma) both; }
+.si-accende #giro-dice p.nota-g { animation: compare .4s .35s var(--calma) both; }
+.si-accende #giro-titolo { animation: arriva .5s 2.05s var(--calma) both; }
+.si-accende #giro-sotto { animation: arriva .5s 2.3s var(--calma) both; }
+@keyframes compare { from { opacity: 0; } }
+@keyframes sparisce { to { opacity: 0; } }
+@keyframes arriva { from { opacity: 0; transform: translateY(12px); } }
 #giro-tasti { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 #giro-testo.pieno #giro-tasti { margin-top: 20px; }
 #giro-basta { height: 32px; margin-left: auto; padding: 0 4px; }
@@ -561,6 +573,7 @@ nav button mark { display: inline-block; width: 6px; height: 6px; margin-left: 5
 #giro-esempio b { font-size: 44px; font-weight: 300; line-height: 1; color: var(--luce); }
 #pannello.buio > * { visibility: hidden; }
 @media (max-height: 559px) {
+  #giro-testo.pieno h2 { font-size: 25px; }
   #giro-testo:not(.pieno) { padding: 10px 16px 12px; }
   #giro-testo:not(.pieno) #giro-dice p { font-size: 13px; line-height: 18px; }
   #giro-testo:not(.pieno) #giro-tasti { margin-top: 10px; }
