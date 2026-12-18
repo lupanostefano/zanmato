@@ -63,7 +63,7 @@ namespace Zanmato
                 foreach (Match m in Regex.Matches(Chiedi(cartella, "--list-devices", prepara, 30000) ?? "", @"^\s*([A-Za-z]+\d+):\s+(.+?)\s+\((\d+) MiB", RegexOptions.Multiline))
                 {
                     string nome = Nvidia.Corto(m.Groups[2].Value);
-                    var s = schede.Find(x => (x.Nome == nome || x.Nome.StartsWith(nome + " #") || nome.StartsWith(x.Nome)) && !r.Exists(y => y.Nome == x.Nome));
+                    var s = schede.Find(x => x.Nome == nome && !r.Exists(y => y.Nome == x.Nome)) ?? schede.Find(x => (x.Nome == nome || x.Nome.StartsWith(nome + " #") || nome.StartsWith(x.Nome)) && !r.Exists(y => y.Nome == x.Nome));
                     r.Add(new Dispositivo { Sigla = m.Groups[1].Value, Nome = s != null ? s.Nome : nome, Totale = double.Parse(m.Groups[3].Value) / 1024 });
                 }
                 return visti[cartella] = r;

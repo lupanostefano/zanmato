@@ -38,6 +38,11 @@ jobs:
       - name: The voice model is still on Hugging Face, same size and checksum
         shell: powershell
         run: ./prova/voce-link.ps1
+      - name: Rare engine failures, with a fake engine
+        shell: powershell
+        run: ./prova/banco.ps1
+      - name: The page in rare states and small windows
+        run: node prova/pezzi.mjs
       - name: Every sentence has its English
         run: node prova/frasi.mjs
       - uses: actions/cache@v6

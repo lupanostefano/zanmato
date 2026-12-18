@@ -43,11 +43,12 @@ namespace Zanmato
         int occupato;                                // 1 mentre un comando è in corso
         volatile bool annullato, inSpegnimento;      // OFF e Interrompi valgono anche durante un comando lungo
         volatile HttpWebRequest lunga;               // la richiesta della misura, per poterla troncare
-        string fase = "", faseId = ""; DateTime faseDa;   // prova in corso: carica, misura
+        string fase = "", faseId = "", guastoProva = ""; DateTime faseDa;   // prova in corso: carica, misura
         string cartellaServer = "";
         Process lanciato;
         int scaricamento;
         public bool LiberoPerAggiornare { get { return Stato == "spento" && Volatile.Read(ref scaricamento) == 0 && Volatile.Read(ref occupato) == 0; } }
+        internal bool Quieto { get { return Volatile.Read(ref occupato) == 0 && !inSpegnimento; } }      // serve alle prove
         readonly Scarico scarico = new Scarico();
         List<Dictionary<string, object>> posti = new List<Dictionary<string, object>>(); volatile bool cerca; object[] catalogo = new object[0];
         int mancate; DateTime modelloDa; string modelloPrima = "";
@@ -209,14 +210,14 @@ namespace Zanmato
             int codice;
             var r = Json.Leggi(Chiama("GET", "/models", null, 4000, out codice));
             if (codice != 200) return;
-            object scelto = null; string stato = "";
+            object scelto = null; string stato = "", valore = "";
             foreach (var m in Json.Lista(Json.Val(r, "data")))
             {
                 var s = Json.Val(m, "status"); string id = Json.Testo(m, "id"), v = Json.Testo(s, "value");
                 if (s == null) v = "loaded";                                           // server senza modalità router: un solo modello fisso
                 if (v == "loading" || v == "loaded" || v == "sleeping")
                 {
-                    if (scelto == null || v == "loading") { scelto = m; stato = v == "loading" ? "carica" : "pronto"; }
+                    if (scelto == null || v == "loading") { scelto = m; valore = v; stato = v == "loading" ? "carica" : "pronto"; }
                     errori.Remove(id);
                 }
             }
@@ -224,15 +225,16 @@ namespace Zanmato
 
             string nome = Json.Testo(scelto, "id");
             if (inScarico == nome) stato = "scarica";
-            if (modelloPrima != nome + stato) { modelloPrima = nome + stato; modelloDa = DateTime.Now; }
+            bool stesso = modelloPrima == nome + "pronto"; if (modelloPrima != nome + stato) { modelloPrima = nome + stato; modelloDa = DateTime.Now; }
             var noto = elenco.FirstOrDefault(x => x.Id == nome);
             long contesto = noto != null ? noto.Contesto : 0, usato = 0;
             var figli = famiglia.Skip(1).ToList();
             if (figli.Count == 0) figli = famiglia;
 
-            attivita = "ferma"; double v2 = 0;
-            if (stato == "pronto" && Visibile) LeggiLavoro(nome, ref contesto, ref usato, out v2);
-            velocita = v2;
+            // senza notizie (lettura scaduta) vale quello che si sapeva: «non so» non vuol dire che ha finito. Un modello addormentato invece è fermo
+            string lavora = "ferma"; double v2 = 0;
+            if (stato == "pronto" && Visibile && !LeggiLavoro(nome, ref contesto, ref usato, out v2, out lavora) && stesso && valore == "loaded") lavora = attivita;
+            attivita = lavora; velocita = v2;
 
             // dove sta davvero la memoria del modello
             var dove = new List<object>(); double fuori = 0;
@@ -261,12 +263,12 @@ namespace Zanmato
         readonly Dictionary<string, double> usoPerScheda = new Dictionary<string, double>();
         double impegnata;                            // memoria video del modello sulla scheda principale, anche se Windows ne ha spostata una parte
 
-        void LeggiLavoro(string nome, ref long contesto, ref long usato, out double v)
+        bool LeggiLavoro(string nome, ref long contesto, ref long usato, out double v, out string lavora)
         {
-            v = 0; int codice;
+            v = 0; lavora = "ferma"; int codice;
             // autoload=false: guardare non deve mai far caricare un modello
             var posti = Json.Lista(Json.Leggi(Chiama("GET", "/slots?autoload=false&model=" + Uri.EscapeDataString(nome), null, 2500, out codice)));
-            if (codice != 200 || posti.Length == 0) return;
+            if (codice != 200) return false;
             foreach (var s in posti)
             {
                 contesto = Math.Max(contesto, (long)Json.Num(s, "n_ctx"));
@@ -276,11 +278,12 @@ namespace Zanmato
                 usato = Math.Max(usato, (long)Json.Num(s, "n_prompt_tokens"));
                 if (!Json.Si(s, "is_processing")) continue;
                 double lavoro = Json.Num(s, "id_task"); DateTime ora = DateTime.Now;
-                attivita = scritti > 0 ? "scrive" : "legge";
+                lavora = scritti > 0 ? "scrive" : "legge";
                 if (lavoro == ultimoLavoro && scritti > ultimoToken && (ora - ultimoQuando).TotalSeconds > 0.2)
                     v = (scritti - ultimoToken) / (ora - ultimoQuando).TotalSeconds;
                 ultimoLavoro = lavoro; ultimoToken = scritti; ultimoQuando = ora;
             }
+            return true;
         }
 
         void LeggiMemoria(List<Proc> famiglia)
@@ -313,7 +316,7 @@ namespace Zanmato
                     { "schede", schede }, { "ram", ram }, { "riservata", riservata }, { "liberati", liberati },
                     { "avvioNome", avvio == null ? "" : avvio.Nome },
                     { "harness", opencode.Pacco(elenco) }, { "aggiungi", Aggiunte() }, { "motore", MotorePacco() },
-                    { "prova", new Dictionary<string, object> { { "fase", fase }, { "id", faseId }, { "da", Tempo.Ms(faseDa) } } },
+                    { "prova", new Dictionary<string, object> { { "fase", fase }, { "id", faseId }, { "da", Tempo.Ms(faseDa) }, { "errore", guastoProva } } },
                     { "modelli", elenco.Select(m => {
                         string guasto; errori.TryGetValue(m.Id, out guasto);
                         return new Dictionary<string, object> { { "id", m.Id }, { "file", m.File }, { "nome", m.Nome }, { "gb", Math.Round(m.Gb, 1) }, { "contesto", m.Contesto }, { "vista", m.Vista }, { "avvio", m.Avvio }, { "occupa", ricordi.Occupa(m.Id) }, { "errore", guasto ?? m.Errore }, { "tweak", tweak.Pacco(m) } };
@@ -333,7 +336,7 @@ namespace Zanmato
                 q.AllowAutoRedirect = false;
                 q.Method = metodo; q.Proxy = null; q.Timeout = attesa; q.ReadWriteTimeout = attesa; q.UserAgent = "zanmato";
                 q.ServicePoint.Expect100Continue = false;
-                if (attesa > 60000) lunga = q;
+                if (attesa > 60000) { lunga = q; if (annullato) return ""; }      // Interrompi premuto un attimo prima che partisse
                 if (corpo != null)
                 {
                     var b = Encoding.UTF8.GetBytes(corpo);
@@ -427,7 +430,7 @@ namespace Zanmato
             if (StatoModello != "pronto" || modello == null) return false;
             int codice;
             var posti = Json.Lista(Json.Leggi(Chiama("GET", "/slots?autoload=false&model=" + Uri.EscapeDataString(Json.Testo(modello, "id")), null, 1500, out codice)));
-            return codice == 200 && posti.Any(s => Json.Si(s, "is_processing"));
+            return codice == 200 ? posti.Any(s => Json.Si(s, "is_processing")) : attivita != "ferma";
         }
 
         public void Riavvia()
@@ -718,6 +721,7 @@ namespace Zanmato
                 if (nuovi.Count > 1) Log.Cambia(v, "corso", "Preparo " + m.Nome + ".");
                 d["c"] = tweak.ContestoAdatto(m, motore).ToString(); righe.Add(new KeyValuePair<string, Dictionary<string, string>>(id, d));
             }
+            foreach (var x in righe) { tweak.Dimentica(x.Key); ricordi.Dimentica(x.Key); }      // un modello tolto può aver lasciato misure sotto lo stesso nome: non sono sue
             bool primi = elenco.Count == 0; string copia = Configurazione.Aggiungi(P.Modelli, righe);
             if (primi) Configurazione.ScegliAvvio(P.Modelli, righe[0].Key);
             Rileggi(); GuardaPosti();
@@ -804,7 +808,7 @@ namespace Zanmato
             if (!acceso) copia = scrivi(f)(); else if (!Metti(m, scrivi(f), out copia)) return;
             if (acceso && !FaiCarica(id))
             {
-                string dopo; annullato = false; Metti(m, scrivi(null), out dopo);
+                string dopo; annullato = false; Metti(m, scrivi(null), out dopo, true);
                 Log.Scrivi("modelli", "errore", m.Nome + " non parte con l'adattatore per le immagini: ho rimesso tutto com'era."); return;
             }
             Trova(id); string altra; opencode.Cambia("immagini:" + opencode.ChiaveDi(id, elenco), true, elenco, out altra);
@@ -823,13 +827,14 @@ namespace Zanmato
 
         Modello Trova(string id) { elencoDel = DateTime.MinValue; LeggiElenco(); return elenco.FirstOrDefault(x => x.Id == id); }
 
-        /// Scarica il modello, scrive i valori e li fa rileggere a llama.cpp, che resta acceso.
-        bool Metti(Modello m, Func<string> scrivi, out string copia)
+        /// Scarica il modello, scrive i valori e li fa rileggere a llama.cpp, che resta acceso. Se non li rilegge, il file torna com'era.
+        bool Metti(Modello m, Func<string> scrivi, out string copia, bool tieni = false)
         {
             copia = "";
             if (IdCaricato() == m.Id && !FaiScarica(m.Id)) return false;
-            copia = scrivi();
-            int codice; Chiama("GET", "/models?reload=1", null, 10000, out codice);
+            var prima = File.ReadAllBytes(P.Modelli); copia = scrivi();
+            int codice, poi; Chiama("GET", "/models?reload=1", null, 10000, out codice);
+            if (codice != 200 && !tieni) { File.WriteAllBytes(P.Modelli, prima); elencoDel = DateTime.MinValue; Chiama("GET", "/models?reload=1", null, 10000, out poi); }
             if (codice != 200) throw new InvalidOperationException("llama.cpp non ha riletto la configurazione (risposta " + codice + ").");
             return true;
         }
@@ -837,7 +842,7 @@ namespace Zanmato
         void FaiProva(string id, Dictionary<string, object> chiesti)
         {
             var m = Trova(id); if (m == null) return;
-            Fase("carica", id);
+            guastoProva = ""; Fase("carica", id);
             if (FamigliaOra().Count == 0) { FaiAccendi(id); if (annullato || Stato == "errore") return; }
             var prima = tweak.Valori(m); var righe = tweak.Scritte(m); var nuovi = tweak.Controlla(m, chiesti);
             bool cambia = !Tweak.Uguali(prima, nuovi);
@@ -850,7 +855,13 @@ namespace Zanmato
             string copia = "";
             if (cambia)
             {
-                if (!Metti(m, () => tweak.Applica(m, nuovi), out copia)) return;
+                try { if (!Metti(m, () => tweak.Applica(m, nuovi), out copia)) return; }
+                catch (InvalidOperationException)
+                {
+                    guastoProva = "llama.cpp non ha riletto la configurazione. Ho rimesso i valori di prima.";
+                    if (!annullato) FaiCarica(id);
+                    throw;
+                }
                 Log.Scrivi("modelli", "info", m.Nome + ": provo " + Racconta(prima, nuovi) + ".", copia == "" ? "" : "Copia della configurazione di prima: " + copia);
                 m = Trova(id);
             }
@@ -864,7 +875,7 @@ namespace Zanmato
 
             // valori che non funzionano: rimetto quelli di prima
             annullato = false;
-            if (!Metti(m, () => tweak.Rimetti(m, righe), out copia)) return;
+            if (!Metti(m, () => tweak.Rimetti(m, righe), out copia, true)) return;
             lock (chiaveStato) errori.Remove(id);
             Log.Scrivi("modelli", "ok", m.Nome + ": ho rimesso i valori di prima.");
             if (!inSpegnimento) FaiCarica(id);
@@ -884,7 +895,7 @@ namespace Zanmato
         /// Una richiesta di codice e una di prosa: dalla prima si ricava la lettura, dalla media delle due la scrittura.
         void Misura(Modello m, Dictionary<string, object> valori, string passo = "misura")
         {
-            Fase(passo, m.Id); Log.InMisura = true;
+            guastoProva = ""; Fase(passo, m.Id); Log.InMisura = true;
             var v = Log.Scrivi("risposte", "corso", "Misuro la velocità di " + m.Nome + ".");
             double contesto = Json.Num(valori, "c"), legge = 0, secondi = 0; int fatte = 0, scritti = 0, letti = 0; string guasto = "";
             int righe = Tweak.Righe(contesto > 0 ? contesto : 8192), risposta = 300;
@@ -927,7 +938,7 @@ namespace Zanmato
             lunga = null;
             Thread.Sleep(300); Log.Leggi(null); Log.InMisura = false;
             if (annullato) { Log.Cambia(v, "info", "Misura interrotta."); return; }
-            if (fatte < 2) { Log.Cambia(v, "errore", "La misura di " + m.Nome + " non è riuscita.", guasto); return; }
+            if (fatte < 2) { guastoProva = "La misura non è riuscita. Il motivo è nel Registro."; Log.Cambia(v, "errore", "La misura di " + m.Nome + " non è riuscita.", guasto); return; }
             if (fatte == 3) { secondi = giri[0]; fatte = 2; }          // secondo giro a metà: non conta
             double scrive = fatte / secondi;                           // media sui tempi, non sulle velocità
             double oscilla = giri.Count < 2 ? 0 : 100 * Math.Abs(giri[0] - giri[1]) / Math.Min(giri[0], giri[1]);

@@ -545,6 +545,8 @@ nav button mark { display: inline-block; width: 6px; height: 6px; margin-left: 5
 #giro-testo.sopra { box-shadow: inset 0 -1px 0 var(--luce); }
 #giro-testo.pieno { padding: 0; background: none; box-shadow: none; }
 #giro-testo.cambia { opacity: 0; }
+.giro-stretto #impronta { visibility: hidden; }
+#giro-testo.pieno { max-height: calc(100% - 16px); overflow-y: auto; }
 #giro-dice h2 { font-size: 18px; line-height: 1.2; color: var(--luce); }
 #giro-dice p { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--testo); }
 #giro-dice p.nota-g { margin: 0 0 6px; font-size: 13px; color: var(--muto); }

@@ -304,6 +304,8 @@ namespace Zanmato
             return buone.OrderByDescending(x => Uguali(inizio, Json.Val(x, "valori")) ? 1 : 0).ToList();
         }
         public Dictionary<string, object> DiPartenza(Modello m) { var i = Iniziali(m.Id); return i == null ? Valori(m) : Valori(m, i); }
+        /// Un modello appena aggiunto parte da zero, anche se un altro con lo stesso nome c'era già stato.
+        public void Dimentica(string id) { lock (chiave) { if (iniziali.Remove(id)) Salva(fileIniziali, iniziali); if (prove.Remove(id)) Salva(fileProve, prove); } }
         public bool HaMisure(string id) { object o; lock (chiave) prove.TryGetValue(id, out o); return Json.Lista(o).Any(x => Json.Testo(x, "errore") == ""); }
 
         public int QuanteSchede(string cartella) { return cartella == "" ? 0 : Motore.Dispositivi(cartella, StesseSchede).Count; }

@@ -294,6 +294,7 @@ namespace Zanmato
             misure = System.IO.File.Exists(file) ? Json.Ogg(Json.Leggi(System.IO.File.ReadAllText(file))) : new Dictionary<string, object>();
         }
         public double Occupa(string id) { return Json.Num(misure, id); }
+        public void Dimentica(string id) { if (misure.Remove(id)) try { System.IO.File.WriteAllText(file, Json.Scrivi(misure)); } catch (IOException) { } }
         public void Segna(string id, double gb)
         {
             double prima = Occupa(id);

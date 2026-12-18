@@ -29,7 +29,7 @@ function benvenuto() {
 // ---------- apertura: l'impronta della scheda si disegna, i GB salgono con lei, poi l'anello si svuota e diventa l'avanzamento ----------
 const APRE = { da: 250, disegna: 1250, svuota: 2050, dura: 750 };   // millesimi; i tempi del testo sono in stile.css, «si-accende»
 function accendiGiro() {
-  if (calmo) return;
+  if (calmo || pannello.classList.contains('giro-stretto')) return;
   const s = schedeVere(), nomi = [...new Set(s.map((x) => x.nome))].map((n) => { const q = s.filter((x) => x.nome === n).length; return (q > 1 ? q + ' × ' : '') + n; });
   G.gb = s.length ? s.reduce((t, x) => t + x.totale, 0) : S.ram.totale; G.sotto = s.length > 1 ? 'GB in tutto' : s.length ? 'GB' : 'GB di RAM';
   html($('#giro-nome'), (nomi.length ? nomi : ['Questo PC']).map((n) => '<span' + (s.length ? ' translate="no"' : '') + '>' + esc(n) + '</span>').join(''));
@@ -80,7 +80,8 @@ const PRIMO = [{ scheda: 'riassunto', filo: true, dove: () => $('#testa'), propr
 
 // ---------- quando compare ----------
 function forseGiro() {
-  if (!S || inGiro() || !visibile || !$('#domanda').hidden) return;
+  if (S && inGiro()) return seguiGiro();
+  if (!S || !visibile || !$('#domanda').hidden) return;
   const r = ricordato(), m = S.modello;
   if (r !== '') buioPrima(false);
   if (r === '') {
@@ -91,6 +92,12 @@ function forseGiro() {
   } else if (r === 'visto' && S.stato === 'acceso' && m && m.stato === 'pronto' && S.attivita === 'ferma' && !(S.prova && S.prova.fase) && !S.aggiungi.impegnato && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) {
     ricorda('fatto'); apriGiro(PRIMO);
   }
+}
+/// Il giro è aperto e qualcosa è cambiato: il testo resta vero. Se il primo modello non è più pronto, l'annuncio si chiude e tornerà.
+function seguiGiro() {
+  const m = S.modello;
+  if (G.tappe === PRIMO && !(S.stato === 'acceso' && m && m.stato === 'pronto')) { ricorda('visto'); return chiudiGiro(); }
+  if (!$('#giro-testo').classList.contains('cambia')) { scriviGiro(); posaGiro(); }
 }
 /// La pagina nasce nera e si mostra quando arrivano i dati: così non si vede mai vuota, e al primo avvio il benvenuto è la prima cosa. Dopo tre secondi si mostra comunque.
 let nero = 0;
@@ -127,7 +134,7 @@ function scriviGiro() {
   $('#giro-testo').classList.toggle('pieno', !!t.pieno);
   $('#giro-dice').setAttribute('aria-live', G.passo ? 'polite' : 'off');   // il primo titolo lo legge già il riquadro che si apre: così si sente una volta sola
   html($('#giro-dice'), (d.testo || '') + '<h2 id="giro-titolo"' + (d.titolo.length > 34 ? ' class="lungo"' : '') + '>' + esc(d.titolo) + '</h2><div id="giro-sotto">' + d.sotto + '</div>' + (t.pieno || t.proprio ? '' : '<span class="sr">Passo ' + G.passo + ' di ' + (G.tappe.length - 2) + '</span>'));
-  $('#giro-si').textContent = d.si || 'Avanti';
+  if ($('#giro-si').textContent !== (d.si || 'Avanti')) $('#giro-si').textContent = d.si || 'Avanti';
   $('#giro-no').hidden = G.passo === 0;
   $('#giro-basta').textContent = d.no || (ultimo ? 'Chiudi' : 'Salta');
   if (!$('#giro').contains(document.activeElement)) $('#giro-si').focus({ preventScroll: true });
@@ -149,7 +156,8 @@ function posaGiro() {
   if (dentro) { su = Math.max(su, corpo.top + 2); giu = Math.min(giu, corpo.bottom); }
   const testo = $('#giro-testo'), alto = testo.offsetHeight, spazio = bassa ? 8 : 12, linguette = $('nav').getBoundingClientRect().top, testa = $('#testa').getBoundingClientRect().bottom;
   let dove = giu + spazio, sopra = false;
-  if (t.pieno) dove = giu + 20;
+  const stretto = !!t.pieno && giu + 20 + alto > H - 8; pannello.classList.toggle('giro-stretto', stretto);      // non ci stanno tutti e due: il testo prende il posto dell'anello
+  if (t.pieno) dove = stretto ? Math.max(8, (H - alto) / 2) : giu + 20;
   else if (dove + alto > linguette - 8) {
     if (su - spazio - alto >= testa + 8) { dove = su - spazio - alto; sopra = true; }
     else if (dove + alto > H - 8) { dove = H - 8 - alto; giu = Math.max(su + 24, dove - spazio); }   // finestra bassa: del pezzo si vede la parte alta
@@ -162,12 +170,13 @@ function posaGiro() {
 function chiudiGiro() {
   if (!inGiro()) return;
   clearTimeout(G.cambio); const { scheda: era, fuoco, online } = G.da;
-  G.passo = -1; if (G.apre) fineApertura(); $('#giro').hidden = true; pannello.classList.remove('in-giro', 'con-esempio', 'giro-pieno'); sfondoInerte(false);
+  G.passo = -1; if (G.apre) fineApertura(); $('#giro').hidden = true; pannello.classList.remove('in-giro', 'con-esempio', 'giro-pieno', 'giro-stretto'); sfondoInerte(false);
   if (!$('#hf').hidden !== online) vistaHF(online);
   vai(era); battito();
   if (fuoco && document.contains(fuoco) && fuoco !== document.body) fuoco.focus();
 }
 function avantiGiro() {
+  if (G.passo > 0 && performance.now() - G.inizio < 300) return;      // il secondo colpo di un doppio clic: il pulsante ha ancora la scritta di prima
   if (G.passo < G.tappe.length - 1) return passa_a(G.passo + 1);
   const f = G.fai; chiudiGiro(); if (f) f();
 }

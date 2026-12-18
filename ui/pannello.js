@@ -463,7 +463,10 @@ document.addEventListener('click', (e) => {
     case 'aggiungi': return manda('aggiungiModelli', { cartella: b.dataset.cartella });
     case 'prendi': return manda('scaricaModello', { id: b.dataset.id });
     case 'ferma': return manda('fermaScarico');
-    case 'togli': return chiedi('Togliere ' + b.dataset.nome + ' dall\'elenco?', 'Il file resta sul disco: puoi aggiungerlo di nuovo quando vuoi.', 'Togli', () => manda('togliModello', { id: b.dataset.id }));
+    case 'togli': {
+      const id = b.dataset.id, resta = 'Il file resta sul disco: puoi aggiungerlo di nuovo quando vuoi.', fai = () => manda('togliModello', { id });
+      return alLavoro() && S.modello && S.modello.id === id ? chiediAlLavoro('Se lo togli adesso, la risposta in corso si perde.', 'Togli lo stesso', resta, 'Togli', fai) : chiedi('Togliere ' + b.dataset.nome + ' dall\'elenco?', resta, 'Togli', fai);
+    }
     case 'cartella': return manda('cartella');
     case 'esci': return manda('esci');
   }

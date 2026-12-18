@@ -57,9 +57,9 @@ function capisci(k, t, testo) {
   return Math.round(Math.min(max, Math.max(min, n)));
 }
 function racconta(t, v) {
-  const d = visibili(t).filter((k) => String(v[k]) !== String(t.iniziali[k])).map((k) => ({
-    c: 'contesto ' + num(v.c), kv: 'memoria ' + dillo('kv', t, v.kv).toLowerCase(), strati: v.strati < 0 ? 'strati automatici' : v.strati >= t.maxStrati ? 'tutti gli strati' : v.strati + ' strati',
-    anticipo: v.anticipo ? v.anticipo + (v.anticipo === 1 ? ' anticipato' : ' anticipati') : 'anticipo spento', blocco: 'blocco ' + num(v.blocco) }[k]));
+  const d = visibili(t).filter((k) => v[k] != null && String(v[k]) !== String(t.iniziali[k])).map((k) => ({
+    c: () => 'contesto ' + num(v.c), kv: () => 'memoria ' + dillo('kv', t, v.kv).toLowerCase(), strati: () => v.strati < 0 ? 'strati automatici' : v.strati >= t.maxStrati ? 'tutti gli strati' : v.strati + ' strati',
+    anticipo: () => v.anticipo ? v.anticipo + (v.anticipo === 1 ? ' anticipato' : ' anticipati') : 'anticipo spento', blocco: () => 'blocco ' + num(v.blocco) }[k]()));
   return d.length ? d.join(', ') : 'valori iniziali';
 }
 
@@ -94,7 +94,7 @@ function disegnaTweak() {
   const p = S.prova || { fase: '' };
   if (T.faseVista && !p.fase) {                                // prova appena finita: i cursori tornano ai valori in uso
     const ultima = t.prove[0];
-    T.errore = ultima && ultima.errore && ultima.t >= T.inizio ? ultima.errore + ' Ho rimesso i valori di prima.' : '';
+    T.errore = ultima && ultima.errore && ultima.t >= T.inizio ? ultima.errore + ' Ho rimesso i valori di prima.' : p.errore || '';
     T.v = null;
   }
   if (!T.faseVista && p.fase) T.inizio = p.da - 1000;
@@ -154,7 +154,7 @@ function salto(p) {
 function disegnaEsito(m, t, p) {
   const s = T.stime.get(chiaveStima()), n = $('#t-stima'); let h = '', nota = '';
   for (const x of s || []) {
-    const g = (S.schede || []).find((y) => y.nome.includes(x.nome)); if (!g) continue;
+    const g = (S.schede || []).find((y) => y.nome === x.nome) || (S.schede || []).find((y) => y.nome.includes(x.nome)); if (!g) continue;
     const altri = Math.max(0, g.usata - g.llama);
     if (x.gb > g.totale) nota = 'Non ci sta nella scheda: può rallentare molto o non partire.';
     else if (x.gb + altri > g.totale && !nota) nota = 'Altri programmi ora usano ' + gb(altri) + ' GB della scheda: la misura verrebbe più lenta del normale.';
@@ -165,7 +165,7 @@ function disegnaEsito(m, t, p) {
   html($('#t-nota'), T.errore ? '<span class="rosso">' + esc(T.errore) + '</span>' : nota);
 
   const adesso = misuraDi(t, T.v), mosso = !uguali(t.ora, T.v);
-  const ultima = !p.fase && !mosso && adesso && adesso === t.prove[0] ? adesso : null;   // il numero grande vale solo per la misura appena fatta
+  const ultima = !p.fase && !mosso && !T.errore && adesso && adesso === t.prove[0] ? adesso : null;   // il numero grande vale solo per la misura appena fatta
   html($('#t-salto'), ultima ? salto(ultima) : '');
   const inUso = misuraDi(t, t.ora);
   const confronto = mosso ? (!adesso || inUso && pari(adesso, inUso) ? inUso : null) : ultima ? ultima.confronto : adesso && t.prove.find((x) => !x.errore && !uguali(t.ora, x.valori) && pari(adesso, x));
@@ -240,7 +240,7 @@ document.addEventListener('click', (e) => {
   if (b.dataset.kv) return muovi('kv', b.dataset.kv);
   if (b.id === 't-prova') return provaT();
   const t = modelloT().tweak;
-  if (b.dataset.prova) { T.v = Object.assign({}, t.ora, t.prove[+b.dataset.prova].valori); T.errore = ''; disegnaTweak(); }
+  if (b.dataset.prova) { const v = t.prove[+b.dataset.prova].valori; T.v = Object.assign({}, t.ora); for (const k of visibili(t)) if (v[k] != null) T.v[k] = v[k]; T.errore = ''; disegnaTweak(); }
   if (b.dataset.az === 't-iniziali') { T.v = Object.assign({}, t.iniziali); T.errore = ''; disegnaTweak(); }
 });
 setInterval(() => { if (visibile && scheda === 'tweak' && S && S.prova && S.prova.fase) disegnaTweak(); }, 1000);
