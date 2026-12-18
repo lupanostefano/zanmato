@@ -293,14 +293,41 @@ namespace Zanmato
             lock (chiave) if (!prove.TryGetValue(id, out o)) return null;
             return Json.Lista(o).FirstOrDefault(x => Json.Testo(x, "errore") == "" && Uguali(v, Json.Val(x, "valori")));
         }
-        public void Segna(string id, Dictionary<string, object> v, Dictionary<string, object> esito)
+        /// Le misure con cui si può confrontare la prossima, in ordine: prima i valori iniziali, poi la misura precedente.
+        /// Conta solo chi ha girato nello stesso posto (motore e scheda). Le misure vecchie, senza posto e lunghezza, restano fuori.
+        public List<object> Riferimenti(Modello m, Dictionary<string, object> v, string posto)
+        {
+            object o; lock (chiave) prove.TryGetValue(m.Id, out o);
+            var buone = Json.Lista(o).Where(x => Json.Testo(x, "errore") == "" && Json.Num(x, "scrive") > 0 && Json.Num(x, "righe") > 0 && posto != "" && Json.Testo(x, "posto") == posto).OrderByDescending(x => Json.Num(x, "t")).ToList();
+            var inizio = DiPartenza(m);
+            if (Uguali(inizio, v)) return buone;                    // sono già i valori iniziali: conta la misura precedente
+            return buone.OrderByDescending(x => Uguali(inizio, Json.Val(x, "valori")) ? 1 : 0).ToList();
+        }
+        public Dictionary<string, object> DiPartenza(Modello m) { var i = Iniziali(m.Id); return i == null ? Valori(m) : Valori(m, i); }
+        public bool HaMisure(string id) { object o; lock (chiave) prove.TryGetValue(id, out o); return Json.Lista(o).Any(x => Json.Testo(x, "errore") == ""); }
+
+        public int QuanteSchede(string cartella) { return cartella == "" ? 0 : Motore.Dispositivi(cartella, StesseSchede).Count; }
+
+        /// Dove gira il modello: motore, la sua versione (data del file) e schede che può usare. Se cambia, due velocità non si confrontano.
+        public string Posto(string cartella, string scheda)
+        {
+            string exe = Path.Combine(cartella, "llama-server.exe"); if (cartella == "" || !File.Exists(exe)) return "";
+            return Path.GetFileName(cartella.TrimEnd('\\', '/')) + " " + File.GetLastWriteTimeUtc(exe).ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture)
+                + " | " + string.Join(", ", Motore.Dispositivi(cartella, StesseSchede).Select(x => x.Nome).ToArray()) + " | " + scheda;
+        }
+
+        public void Segna(string id, Dictionary<string, object> v, Dictionary<string, object> esito, Dictionary<string, object> inizio = null)
         {
             esito["t"] = Tempo.Ms(DateTime.Now); esito["valori"] = v;
             lock (chiave)
             {
                 object o; prove.TryGetValue(id, out o);
                 // la stessa combinazione compare una volta sola, con l'ultimo risultato
-                prove[id] = new object[] { esito }.Concat(Json.Lista(o).Where(x => !Uguali(v, Json.Val(x, "valori")))).Take(8).ToArray();
+                var altre = Json.Lista(o).Where(x => !Uguali(v, Json.Val(x, "valori"))).ToList();
+                // la misura dei valori iniziali è il punto di partenza dei confronti: non esce mai dall'elenco
+                var base0 = inizio == null ? null : altre.Skip(7).FirstOrDefault(x => Json.Testo(x, "errore") == "" && Uguali(inizio, Json.Val(x, "valori")));
+                var restano = altre.Take(base0 == null ? 7 : 6).ToList(); if (base0 != null) restano.Add(base0);
+                prove[id] = new object[] { esito }.Concat(restano).ToArray();
                 Salva(fileProve, prove);
             }
         }
@@ -372,11 +399,11 @@ namespace Zanmato
         // ---------- testo della misura: sempre uguale, così le prove si confrontano ----------
 
         /// Due compiti diversi sulle stesse note: il guadagno dei token anticipati cambia molto fra codice e prosa.
-        public static string Domanda(double contesto, bool prosa)
+        public static int Righe(double contesto) { return (int)Math.Max(5, Math.Min(140, (contesto - 700) / 42)); }
+        public static string Domanda(int righe, bool prosa)
         {
             string[] citta = { "Torino", "Bari", "Genova", "Lecce", "Trento", "Pisa", "Cagliari" }, cose = { "viti", "lampade", "libri", "tele", "motori", "semi", "piastrelle", "corde" }, verbi = { "ha ricevuto", "ha spedito", "ha perso", "ha ordinato", "ha contato" };
             uint h = 7; Func<int, int> caso = n => { unchecked { h = h * 1664525 + 1013904223; } return (int)(h / 4294967296.0 * n); };
-            int righe = (int)Math.Max(5, Math.Min(140, (contesto - 700) / 42));
             var t = new StringBuilder();
             for (int i = 1; i <= righe; i++) t.Append("Nota " + i + ": il magazzino di " + citta[caso(7)] + " " + verbi[caso(5)] + " " + (caso(900) + 20) + " casse di " + cose[caso(8)] + ", pratica " + caso(90000) + ".\n");
             return t + (prosa ? "\nIgnora le note. Spiega a una persona non tecnica come funziona una centrale idroelettrica, dalla diga alla presa di casa." : "\nIgnora le note. Scrivi una funzione Python che ordina un elenco di fatture per data e spiega ogni passaggio in italiano.");

@@ -8,7 +8,7 @@ First public version.
 - Setup with everything inside: llama.cpp for NVIDIA, AMD and Intel cards, plus optional parts (faster NVIDIA engine, ffmpeg for videos, Node.js for web browsing).
 - Finds the models you already downloaded with Ollama, LM Studio, Jan or Hugging Face and uses them where they are.
 - Offers models that fit your card, with files checked after the download.
-- Tweak: change context, memory and speed settings with plain explanations, see the memory they need before loading, measure the speed.
+- Tweak: change context, memory and speed settings with plain explanations, see the memory they need before loading, then measure. A big number says how much faster or slower the model writes, comparing only real measurements made the same way on the same card.
 - Harness: connects OpenCode to your local models and lets you choose what each one may do.
 - Updates: it tells you, installs them by itself, or never checks. You choose.
 - Voice: hold Right Ctrl to dictate or give commands, or keep the microphone always on to give any command. Runs on your card with a local voice model.

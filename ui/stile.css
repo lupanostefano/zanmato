@@ -345,6 +345,13 @@ input[type="range"]:disabled { cursor: default; opacity: .45; }
 #t-nota { font-size: 12px; color: var(--ambra); }
 #t-nota:not(:empty) { margin-top: 4px; }
 #t-nota .rosso { color: var(--rosso); }
+/* il numero grande dopo una misura: porcellana anche quando peggiora, il colore resta per gli errori */
+#t-salto:not(:empty) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--riga); }
+#t-salto > b { font-size: 44px; font-weight: 300; line-height: 1; color: var(--luce); }
+#t-salto p { font-size: 13px; line-height: 17px; color: var(--testo); }
+#t-salto p:only-child { grid-column: 1 / -1; font-size: 12px; color: var(--muto); }
+#t-salto p span, #t-salto p small { display: block; }
+#t-salto p small { font-size: 12px; color: var(--muto); }
 .fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 8px; min-height: 60px; }
 #t-numeri { display: flex; gap: 14px; }
 #t-numeri .corso { font-size: 13px; color: var(--ambra); }

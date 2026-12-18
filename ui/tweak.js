@@ -20,6 +20,8 @@ const SPIEGA = {
 const modelloT = () => (S && S.modelli || []).find((m) => m.id === T.id);
 const visibili = (t) => Object.keys(NOMI).filter((k) => t.ora[k] != null);
 const uguali = (a, b) => Object.keys(NOMI).every((k) => a[k] == null || b[k] == null || String(a[k]) === String(b[k]));
+const NORMALE = 5;                                             // sotto il 5% è solo oscillazione: lo stesso modello, ricaricato, cambia fino al 3-4%
+const velo = (n) => num(n, n < 10 ? 1 : 0);                    // una velocità: sotto 10 anche il decimale conta
 const misuraDi = (t, v) => t.prove.find((p) => !p.errore && uguali(v, p.valori));
 
 function scala(k, t) {
@@ -123,15 +125,28 @@ function disegnaValori(t, fermo) {
 
 function disegnaProve(t, fermo) {
   const buone = t.prove.filter((p) => !p.errore), punta = buone.slice().sort((a, b) => b.scrive - a.scrive);
-  const prima = punta.length > 1 && punta[0].scrive > punta[1].scrive * 1.03 ? punta[0] : null;   // sotto il 3% è solo oscillazione
+  const prima = punta.length > 1 && punta[0].scrive > punta[1].scrive * (1 + NORMALE / 100) ? punta[0] : null;
   let h = '';
   if (t.prove.length) {
-    h = '<h2>Prove fatte</h2>' + t.prove.map((p, i) => '<button class="prova" data-prova="' + i + '"' + (fermo ? ' disabled' : '') + '><b>' + (p.errore ? '<i>no</i>' : num(p.scrive)) + '</b><span class="sr">' + (p.errore ? 'prova non riuscita' : 'token al secondo scrivendo') + '</span><span>' + esc(racconta(t, p.valori)) +
+    h = '<h2>Prove fatte</h2>' + t.prove.map((p, i) => '<button class="prova" data-prova="' + i + '"' + (fermo ? ' disabled' : '') + '><b>' + (p.errore ? '<i>no</i>' : velo(p.scrive)) + '</b><span class="sr">' + (p.errore ? 'prova non riuscita' : 'token al secondo scrivendo') + '</span><span>' + esc(racconta(t, p.valori)) +
       '<small>' + (p.errore ? esc(p.errore) : 'legge ' + num(p.legge) + (p.video ? ', ' + gb(p.video) + ' GB sulla scheda' : '')) + '</small></span><em>' + (uguali(t.ora, p.valori) ? 'in uso' : p === prima ? 'la più veloce' : '') + '</em></button>').join('');
   }
   const diversi = !uguali(t.iniziali, T.v);
   h += '<div class="inizio"><p>I valori provati restano in uso. Prima di cambiare salvo una copia della configurazione.</p><button class="tasto" data-az="t-iniziali"' + (diversi && !fermo ? '' : ' disabled') + '>Valori iniziali</button></div>';
   html($('#t-prove'), h);
+}
+
+/* Il numero grande: quanto è cambiata la velocità di scrittura nell'ultima misura.
+   Il programma dà il confronto solo fra misure vere dello stesso modello, con la stessa lunghezza, lo stesso motore e la stessa scheda. */
+function salto(p) {
+  const c = p.confronto;
+  if (!c) return p.altre ? '<p>Nessun confronto con le prove di prima: hanno lunghezza, motore o scheda diversi.</p>' : '';
+  const d = 100 * (p.scrive / c.scrive - 1), soglia = Math.ceil(Math.max(NORMALE, p.oscilla || 0, c.oscilla || 0));
+  const chi = { iniziali: 'che con i valori iniziali', stessi: 'della misura di prima, con gli stessi valori', precedente: 'della misura precedente' }[c.con];
+  const da = '<small>Da ' + velo(c.scrive) + ' a ' + velo(p.scrive) + ' token al secondo</small>';
+  if (Math.abs(d) < soglia) return '<b>Uguale</b><p><span>Scrive come prima</span><small>' + (c.con === 'iniziali' ? 'Rispetto ai valori iniziali' : 'Rispetto alla misura precedente') + '. Sotto il ' + soglia + '% è oscillazione</small></p>';
+  const grande = d >= 200 ? '×' + num(p.scrive / c.scrive, p.scrive / c.scrive < 10 ? 1 : 0) : (d > 0 ? '+' : '−') + num(Math.abs(d)) + '%';   // «+1.071%» non si legge: meglio «×12»
+  return '<b>' + grande + '</b><p><span>Scrive più ' + (d > 0 ? 'veloce ' : 'piano ') + chi + '</span>' + da + '</p>';
 }
 
 function disegnaEsito(m, t, p) {
@@ -148,13 +163,15 @@ function disegnaEsito(m, t, p) {
   html($('#t-nota'), T.errore ? '<span class="rosso">' + esc(T.errore) + '</span>' : nota);
 
   const adesso = misuraDi(t, T.v), mosso = !uguali(t.ora, T.v);
-  const confronto = mosso ? misuraDi(t, t.ora) : t.prove.find((x) => !x.errore && !uguali(t.ora, x.valori));
+  const ultima = !p.fase && !mosso && adesso && adesso === t.prove[0] ? adesso : null;   // il numero grande vale solo per la misura appena fatta
+  html($('#t-salto'), ultima ? salto(ultima) : '');
+  const confronto = mosso ? misuraDi(t, t.ora) : ultima && ultima.confronto || t.prove.find((x) => !x.errore && !uguali(t.ora, x.valori));
   let sx;
   if (p.fase) {
     const passati = durata(Date.now() - p.da);
     sx = '<p class="corso">' + (p.fase === 'carica' ? 'Carico il modello' : p.fase === 'base' ? 'Misuro prima com\'è adesso' : 'Misuro la velocità') + ', ' + passati + '</p>';
   } else {
-    const cifra = (k, nome) => '<div class="misura"><b>' + (adesso ? num(adesso[k]) : '–') + '</b><span>' + nome + '</span>' + perche(k) + '<small>' + (confronto ? (mosso ? 'ora ' : 'prima ') + num(confronto[k]) : '') + '</small></div>';
+    const cifra = (k, nome) => '<div class="misura"><b>' + (adesso ? velo(adesso[k]) : '–') + '</b><span>' + nome + '</span>' + perche(k) + '<small>' + (confronto ? (mosso ? 'ora ' : 'prima ') + velo(confronto[k]) : '') + '</small></div>';
     sx = cifra('scrive', 'scritti/s') + cifra('legge', 'letti/s');
   }
   html($('#t-numeri'), sx);

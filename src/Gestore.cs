@@ -843,7 +843,8 @@ namespace Zanmato
             bool cambia = !Tweak.Uguali(prima, nuovi);
 
             // senza una misura di partenza non c'è niente con cui confrontare
-            if (cambia && tweak.Misura(id, prima) == null && FaiCarica(id)) { Misura(m, prima, "base"); Fase("carica", id); }
+            var gia = cambia ? tweak.Misura(id, prima) : null;
+            if (cambia && (gia == null || Json.Num(gia, "righe") <= 0) && FaiCarica(id)) { Misura(m, prima, "base"); Fase("carica", id); }
             if (annullato) return;
 
             string copia = "";
@@ -885,44 +886,75 @@ namespace Zanmato
         {
             Fase(passo, m.Id); Log.InMisura = true;
             var v = Log.Scrivi("risposte", "corso", "Misuro la velocità di " + m.Nome + ".");
-            double contesto = Json.Num(valori, "c"), legge = 0, scrive = 0; int fatte = 0; string guasto = "";
-            if (contesto <= 0) contesto = 8192;
-            int massimo = 300;
-            // PC lento (per esempio solo processore): una piccola sonda dice quanto durerebbe la misura intera. Se supera circa 4 minuti la accorcio
-            double sondaLegge, sondaScrive;
+            double contesto = Json.Num(valori, "c"), legge = 0, secondi = 0; int fatte = 0, scritti = 0, letti = 0; string guasto = "";
+            int righe = Tweak.Righe(contesto > 0 ? contesto : 8192), risposta = 300;
+            string posto = PostoOra(m.Id); bool giaMisurato = tweak.HaMisure(m.Id);
+            var confronti = tweak.Riferimenti(m, valori, posto);
+
+            // Una piccola sonda dice quanto durerebbe la misura. Se supera circa 4 minuti (per esempio col solo processore) la accorcio
+            double sondaLegge, sondaScrive, budget; bool due = false;
+            double.TryParse(Environment.GetEnvironmentVariable("ZANMATO_BUDGET_MISURA"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out budget); if (budget <= 0) budget = 240;   // la variabile serve solo alle prove
             if (Sonda(m, out sondaLegge, out sondaScrive) && !annullato)
             {
-                double budget = 240; double.TryParse(Environment.GetEnvironmentVariable("ZANMATO_BUDGET_MISURA"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out budget); if (budget <= 0) budget = 240;   // la variabile serve solo alle prove
-                double durata = (Math.Min(140, Math.Max(5, (contesto - 700) / 42)) * 38) / sondaLegge + 2 * massimo / sondaScrive;
-                if (durata > budget)
+                Func<double, double, double> durata = (r, n) => r * 38 / sondaLegge + 2 * n / sondaScrive;
+                double intera = durata(righe, risposta);
+                // due velocità si confrontano solo a parità di lunghezza: se si può, uso quella della misura di confronto
+                var pari = confronti.FirstOrDefault(x => Json.Num(x, "righe") <= righe && durata(Json.Num(x, "righe"), Json.Num(x, "risposta")) <= budget * 1.5);
+                if (pari != null) { righe = (int)Json.Num(pari, "righe"); risposta = (int)Json.Num(pari, "risposta"); }
+                else if (intera > budget)
                 {
-                    massimo = (int)Math.Max(48, Math.Min(300, 50 * sondaScrive));
-                    double righe = Math.Max(5, (budget - 2.0 * massimo / sondaScrive) * sondaLegge / 38);
-                    double ridotto = Math.Min(contesto, righe * 42 + 700);
-                    Log.Scrivi("risposte", "info", "Questo PC è lento: accorcio la misura (testo più corto, circa " + Math.Round(Math.Min(budget, durata)) + " secondi invece di " + Math.Round(durata) + ").");
-                    contesto = ridotto;
+                    risposta = (int)Math.Max(48, Math.Min(300, 50 * sondaScrive));
+                    righe = (int)Math.Max(5, Math.Min(righe, (budget - 2.0 * risposta / sondaScrive) * sondaLegge / 38));
+                    Log.Scrivi("risposte", "info", "Questo PC è lento: accorcio la misura (testo più corto, circa " + Math.Round(durata(righe, risposta)) + " secondi invece di " + Math.Round(intera) + ").");
                 }
+                // il secondo giro serve a vedere quanto la velocità oscilla da sola. Con "ngram" no: il testo già scritto sembrerebbe più veloce
+                due = durata(righe, risposta) * 2 <= budget && !Tweak.Riga(m, "spec-type", null).Contains("ngram");
             }
-            for (int i = 0; i < 2 && !annullato; i++)
+            var giri = new List<double>();
+            for (int i = 0; i < (due ? 4 : 2) && !annullato; i++)
             {
                 int codice;
                 string r = Chiama("POST", "/v1/chat/completions", Json.Scrivi(new Dictionary<string, object> {
-                    { "model", m.Id }, { "messages", new[] { new Dictionary<string, object> { { "role", "user" }, { "content", Tweak.Domanda(contesto, i == 1) } } } },
-                    { "max_tokens", massimo }, { "temperature", 0 }, { "seed", 1 }, { "cache_prompt", i > 0 } }), 600000, out codice);
-                var t = Json.Val(Json.Leggi(r), "timings");
-                if (codice != 200 || Json.Num(t, "predicted_per_second") <= 0) { guasto = codice == 0 ? "nessuna risposta" : "risposta " + codice + ": " + Spiega(r); break; }
-                if (i == 0) legge = Json.Num(t, "prompt_per_second");
-                scrive += 1 / Json.Num(t, "predicted_per_second"); fatte++;
+                    { "model", m.Id }, { "messages", new[] { new Dictionary<string, object> { { "role", "user" }, { "content", Tweak.Domanda(righe, i % 2 == 1) } } } },
+                    { "max_tokens", risposta }, { "ignore_eos", true }, { "temperature", 0 }, { "seed", 1 }, { "cache_prompt", i > 0 } }), 600000, out codice);
+                var t = Json.Val(Json.Leggi(r), "timings"); double v1 = Json.Num(t, "predicted_per_second");
+                if (codice != 200 || v1 <= 0) { guasto = codice == 0 ? "nessuna risposta" : "risposta " + codice + ": " + Spiega(r); break; }
+                if (i == 0) { legge = Json.Num(t, "prompt_per_second"); letti = (int)Json.Num(t, "prompt_n"); }
+                if (i < 2) scritti += (int)Json.Num(t, "predicted_n");
+                secondi += 1 / v1; fatte++;
+                if (i % 2 == 1) giri.Add(fatte == 2 ? secondi : secondi - giri[0]);
             }
             lunga = null;
             Thread.Sleep(300); Log.Leggi(null); Log.InMisura = false;
             if (annullato) { Log.Cambia(v, "info", "Misura interrotta."); return; }
-            if (fatte == 0) { Log.Cambia(v, "errore", "La misura di " + m.Nome + " non è riuscita.", guasto); return; }
-            scrive = fatte / scrive;   // media sui tempi, non sulle velocità
+            if (fatte < 2) { Log.Cambia(v, "errore", "La misura di " + m.Nome + " non è riuscita.", guasto); return; }
+            if (fatte == 3) { secondi = giri[0]; fatte = 2; }          // secondo giro a metà: non conta
+            double scrive = fatte / secondi;                           // media sui tempi, non sulle velocità
+            double oscilla = giri.Count < 2 ? 0 : 100 * Math.Abs(giri[0] - giri[1]) / Math.Min(giri[0], giri[1]);
+            if (posto != PostoOra(m.Id)) posto = "";                   // scheda cambiata durante la misura: niente confronti
+            var rif = posto == "" ? null : confronti.FirstOrDefault(x => Json.Num(x, "righe") == righe && Json.Num(x, "risposta") == risposta && Json.Num(x, "letti") == letti && Json.Num(x, "scritti") == scritti);
+            object confronto = rif == null ? null : new Dictionary<string, object> { { "con", Tweak.Uguali(valori, Json.Val(rif, "valori")) ? "stessi" : Tweak.Uguali(tweak.DiPartenza(m), Json.Val(rif, "valori")) ? "iniziali" : "precedente" },
+                { "scrive", Json.Num(rif, "scrive") }, { "legge", Json.Num(rif, "legge") }, { "oscilla", Json.Num(rif, "oscilla") }, { "valori", Json.Val(rif, "valori") } };
             double scarto = 0; var stima = tweak.Stima(m, valori, Cartella());
             if (stima != null && stima.Count > 0 && impegnata > 0) scarto = Math.Max(0.01, Math.Min(8, impegnata - stima.Values.Max()));
-            tweak.Segna(m.Id, valori, new Dictionary<string, object> { { "scrive", Math.Round(scrive, 1) }, { "legge", Math.Round(legge) }, { "video", Math.Round(impegnata, 2) }, { "scarto", Math.Round(scarto, 2) } });
+            tweak.Segna(m.Id, valori, new Dictionary<string, object> { { "scrive", Math.Round(scrive, 3) }, { "legge", Math.Round(legge) }, { "righe", righe }, { "risposta", risposta }, { "letti", letti }, { "scritti", scritti }, { "posto", posto }, { "oscilla", Math.Round(oscilla, 1) }, { "confronto", confronto }, { "altre", giaMisurato }, { "video", Math.Round(impegnata, 2) }, { "scarto", Math.Round(scarto, 2) } }, tweak.DiPartenza(m));
             Log.Cambia(v, "ok", m.Nome + ": scrive " + Math.Round(scrive) + " token al secondo, ne legge " + Math.Round(legge) + ".", Json.Scrivi(valori));
+        }
+
+        /// Motore e scheda su cui gira adesso questo modello. "" se non si sa.
+        string PostoOra(string id)
+        {
+            string dir = Cartella(); var vecchio = modello; Dictionary<string, object> ora = null;
+            if (tweak.QuanteSchede(dir) < 2) return tweak.Posto(dir, "");
+            // con più schede guardo su quale sta davvero, in un'osservazione fatta da adesso in poi
+            sveglia.Set();
+            for (int i = 0; i < 50 && !annullato; i++)
+            {
+                ora = modello; if (ora != vecchio && ora != null && Json.Testo(ora, "id") == id && Json.Testo(ora, "stato") == "pronto") break;
+                ora = null; Thread.Sleep(100);
+            }
+            var dove = ora == null ? null : Json.Val(ora, "schede") as List<object>;
+            return dove == null || dove.Count == 0 ? "" : tweak.Posto(dir, Json.Testo(dove[0], "nome"));
         }
 
         /// Una richiesta breve e diversa dalla misura vera: dice quanto è veloce questo PC a leggere e a scrivere.
