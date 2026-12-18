@@ -43,7 +43,7 @@ Install Zanmato, pick a model, press ON. The model runs locally. What your chat 
 
 **Check memory before loading.** Change a setting to see an estimate when your engine and card support it. Actual usage can differ. Then measure the real speed with one button.
 
-**Works with your other programs.** Apps that support a custom OpenAI-compatible chat endpoint can use your local model, and [OpenCode](https://opencode.ai) connects with one click.
+**Works with your other programs.** Apps that support a custom OpenAI-compatible chat endpoint can use your local model, and [OpenCode](https://opencode.ai) connects with one click. Claude Code, Codex, GitHub Copilot CLI and Pi are coming with the next version.
 
 **Talk to your PC.** Hold Right Ctrl and speak: Zanmato types what you say where the cursor is, in OpenCode too, or runs the command you said ("open YouTube", "scroll down", "new tab"). The voice is understood on your card, not in the cloud.
 
@@ -120,6 +120,17 @@ For a quick first conversation, open **Options → Chat in the browser**. In a c
 
 **OpenCode.** The Harness tab connects it to your models and lets you decide, with switches, what each model may do: see images, watch videos, browse the web, change files, run commands. Each switch says what it does and what to watch out for.
 
+**Claude Code, Codex, GitHub Copilot CLI and Pi: coming with the next version.** They are in the code here, not yet in the version you get from the Microsoft Store, which connects OpenCode only. The Harness tab will find the ones on your PC and offer the same kind of switches.
+
+OpenCode is connected in its own configuration file. These four are opened from Zanmato with **Open in a folder**: Zanmato writes its own files and passes them to the program, so the same program opened the usual way keeps its account, its models and its settings. Codex also needs one extra profile next to its configuration, `zanmato.config.toml`; **Disconnect** removes it. A small bridge inside Zanmato, reachable only from this PC, translates what each program sends into what llama.cpp accepts, and removes the tools you turned off. **Test** opens the real program and has it read a file.
+
+What to know:
+
+- It covers the terminal programs. Desktop apps and VS Code extensions stay as they are.
+- These programs fill part of the context before your first question, Claude Code and Copilot CLI more than Pi. Zanmato warns you when a model's context is too small.
+- Codex has no command-by-command approval: it runs commands in its own sandbox and asks when one has to leave it. The sandbox stops writing outside the project, not reading.
+- Tested with Claude Code 2.1.352, Codex 0.179.0, Copilot CLI 1.0.128 and Pi 1.10.0. Later versions may change something: press **Test** after an update.
+
 ## Talk to your PC
 
 <img src="docs/voice.png" alt="Voice control in Options: hold Right Ctrl, ready on an RTX 5060 Ti" width="280" align="right">
@@ -154,8 +165,9 @@ Local inference does not require an internet connection. External clients, plugi
 | You search, expand a result or download files | Hugging Face receives the query, repository or requested file |
 | You download the voice model | Hugging Face |
 | Once a day, to know the latest version number (you can turn it off) | GitHub |
-| You turn on web browsing for OpenCode | npm, then the sites the model opens |
-| You enable documentation lookup in OpenCode | Context7 or your configured documentation service |
+| You turn on web browsing for OpenCode, or for another connected agent | npm, then the sites the model opens |
+| You enable documentation lookup in OpenCode, or in another connected agent | Context7 or your configured documentation service |
+| From the next version: a model searches the web or reads a page from Claude Code, Codex, Copilot CLI or Pi (you can turn it off) | Exa, then the pages the model reads |
 
 ## How it is tested
 

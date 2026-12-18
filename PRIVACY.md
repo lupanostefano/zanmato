@@ -14,12 +14,13 @@ Zanmato collects no data. It has no account, no ads, no analytics, and I receive
 | The check for a new version, once a day. You can turn it off. The Microsoft Store version does not do it | GitHub |
 | You choose the NVIDIA engine in the setup | GitHub |
 | Windows does not have WebView2, needed to draw the window | Microsoft |
-| You turn on web browsing for OpenCode | npm, then the sites the model opens |
-| You turn on documentation lookup for OpenCode | Context7, or the service you configured |
+| You turn on web browsing for OpenCode, or for another connected agent | npm, then the sites the model opens |
+| You turn on documentation lookup for OpenCode, or for another connected agent | Context7, or the service you configured |
+| From the next version: a model searches the web or reads a page from Claude Code, Codex, GitHub Copilot CLI or Pi. You can turn it off | Exa, then the pages the model reads |
 
 Like any website, these services see your IP address and follow their own privacy rules. Chat programs you connect to Zanmato follow theirs.
 
-**Removing everything.** Uninstalling removes Zanmato. The setup version asks about models and settings. With the Microsoft Store version Windows also removes settings and logs; models stay in your user folder, and you can delete them. If you connected OpenCode, the Store version cannot undo it: delete `plugins\zanmato` in the OpenCode configuration folder.
+**Removing everything.** Uninstalling removes Zanmato. The setup version asks about models and settings. With the Microsoft Store version Windows also removes settings and logs; models stay in your user folder, and you can delete them. If you connected OpenCode, the Store version cannot undo it: delete `plugins\zanmato` in the OpenCode configuration folder. From the next version, if you connected Codex, also delete `zanmato.config.toml` in the Codex configuration folder.
 
 **Questions or reports:** [open an issue](https://github.com/lupanostefano/zanmato/issues). Issues are public: do not write personal data there.
 
@@ -41,11 +42,12 @@ Zanmato non raccoglie dati. Non ha account, pubblicità o statistiche, e a me no
 | Il controllo della versione nuova, una volta al giorno. Si può spegnere. La versione del Microsoft Store non lo fa | GitHub |
 | Scegli il motore NVIDIA nel setup | GitHub |
 | A Windows manca WebView2, che disegna la finestra | Microsoft |
-| Accendi l'uso del browser per OpenCode | npm, poi i siti che il modello apre |
-| Accendi la lettura dei manuali per OpenCode | Context7, o il servizio che hai configurato |
+| Accendi l'uso del browser per OpenCode, o per un altro programma collegato | npm, poi i siti che il modello apre |
+| Accendi la lettura dei manuali per OpenCode, o per un altro programma collegato | Context7, o il servizio che hai configurato |
+| Dalla prossima versione: un modello cerca sul web o legge una pagina da Claude Code, Codex, GitHub Copilot CLI o Pi. Si può spegnere | Exa, poi le pagine che il modello legge |
 
 Come ogni sito, questi servizi vedono il tuo indirizzo IP e seguono le loro regole. I programmi di chat che colleghi a Zanmato seguono le proprie.
 
-**Togliere tutto.** La disinstallazione toglie Zanmato. La versione con il setup chiede cosa fare di modelli e impostazioni. Con la versione del Microsoft Store Windows toglie anche impostazioni e registri; i modelli restano nella tua cartella utente e puoi cancellarli. Se hai collegato OpenCode, la versione dello Store non può scollegarlo: cancella `plugins\zanmato` nella cartella di configurazione di OpenCode.
+**Togliere tutto.** La disinstallazione toglie Zanmato. La versione con il setup chiede cosa fare di modelli e impostazioni. Con la versione del Microsoft Store Windows toglie anche impostazioni e registri; i modelli restano nella tua cartella utente e puoi cancellarli. Se hai collegato OpenCode, la versione dello Store non può scollegarlo: cancella `plugins\zanmato` nella cartella di configurazione di OpenCode. Dalla prossima versione, se hai collegato Codex, cancella anche `zanmato.config.toml` nella cartella di configurazione di Codex.
 
 **Domande o segnalazioni:** [apri una segnalazione](https://github.com/lupanostefano/zanmato/issues). Le segnalazioni sono pubbliche: non scriverci dati personali.
