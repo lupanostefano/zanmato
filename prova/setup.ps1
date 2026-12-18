@@ -64,6 +64,7 @@ if ($Modello) {
     try { & node "$qui\collaudo.mjs" $Foto $Lingua; if ($LASTEXITCODE) { Write-Diagnosi; throw 'Collaudo non riuscito' } }
     finally { foreach ($f in 'errori.txt', 'server.out.log', 'server.err.log', 'models.ini', 'impostazioni.json') { if (Test-Path "$dati\$f") { Copy-Item "$dati\$f" $Foto } } }
     Assert-Vero (-not (Test-Path "$dati\errori.txt")) 'nessun guasto interno'
+    Assert-Vero ((Get-Content "$dati\impostazioni.json" -Raw | ConvertFrom-Json).Giro -eq 'fatto') 'il giro guidato è ricordato e non torna'
 }
 
 # il setup riaperto toglie quello che non vuoi più, anche con Zanmato aperto

@@ -14,7 +14,7 @@ const html = leggi('ui/index.html').replace(/<script.*?<\/script>/gs, '');
 for (const m of html.matchAll(/(?:title|aria-label)="([^"]+)"/g)) aggiungi(m[1]);
 for (const m of html.matchAll(/>([^<]+)</g)) aggiungi(m[1]);
 for (const c of JSON.parse(leggi('ui/catalogo.json'))) aggiungi(c.per);
-for (const f of ['ui/pannello.js', 'ui/hub.js', 'ui/tweak.js', 'ui/harness.js', ...fs.readdirSync(path.join(radice, 'src')).filter((x) => x.endsWith('.cs') && x !== 'Comandi.cs').map((x) => 'src/' + x)]) {
+for (const f of ['ui/pannello.js', 'ui/hub.js', 'ui/tweak.js', 'ui/harness.js', 'ui/giro.js', ...fs.readdirSync(path.join(radice, 'src')).filter((x) => x.endsWith('.cs') && x !== 'Comandi.cs').map((x) => 'src/' + x)]) {
   const t = leggi(f).replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/\s.*$/gm, '').replace(/\/\*.*?\*\//gs, '');
   for (const m of t.matchAll(f.endsWith('.cs') ? /"((?:[^"\\\n]|\\.)*)"/g : /'((?:[^'\\\n]|\\.)*)'/g)) if (/[ ’àèéìòù]/.test(m[1]) || /^[A-Z][a-zàèéìòù]+[.…]?$/.test(m[1])) aggiungi(m[1]);
 }

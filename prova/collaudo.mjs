@@ -6,14 +6,33 @@ import { spawnSync } from 'node:child_process';
 import { apri } from './pagina.mjs';
 
 const dove = process.argv[2] || 'foto'; fs.mkdirSync(dove, { recursive: true });
-const p = await apri(), ok = (t) => console.log('  OK  ' + t);
+const p = await apri({ giro: true }), ok = (t) => console.log('  OK  ' + t);
 const deve = (v, t) => { if (!v) throw new Error('Non va: ' + t); ok(t); };
 const foto = (n) => p.foto(path.join(dove, n + '.png'));
 
 if (process.argv[3]) deve(await p.js('document.documentElement.lang') === process.argv[3], 'lingua ' + process.argv[3]);
 console.log('PC:', await p.js('JSON.stringify({schede:S.schede.map(s=>s.nome+" "+s.totale+" GB"),motore:S.motore,ram:S.ram,lingua:document.documentElement.lang})'));
 deve(await p.js('S.stato') === 'spento', 'al primo avvio è spento');
-await foto('1-primo-avvio');
+// il giro guidato parte da solo, una volta. Lo percorro tutto: il testo sta nella finestra e non copre mai il pezzo acceso né l'anello
+deve(await p.js('inGiro() && G.passo === 0'), 'al primo avvio parte il giro guidato');
+const quante = await p.js('G.tappe.length'), visti = [];
+for (let i = 0; i < quante; i++) {
+  if (i) await p.js(`document.querySelector('#giro-si').click()`);
+  await new Promise((r) => setTimeout(r, 900)); await foto('0-giro-' + i);
+  const g = JSON.parse(await p.js(`JSON.stringify((() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), luce = q('#giro-luce'), testo = q('#giro-testo'), anello = q('#impronta'), tocca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    return { passo: G.passo, titolo: document.querySelector('#giro-titolo').textContent, dentro: testo.top >= 0 && testo.left >= 0 && testo.right <= innerWidth && testo.bottom <= innerHeight, acceso: luce.width > 20 && luce.height > 20 && Math.abs(G.tappe[G.passo].dove().getBoundingClientRect().top - luce.top) < 10 && luce.bottom <= innerHeight + 1, copre: tocca(luce, testo) || tocca(anello, testo), fermo: [...document.querySelectorAll('#pannello > header, #testa, #pannello > main, #pannello > nav')].every((x) => x.inert), fuoco: document.querySelector('#giro').contains(document.activeElement) }; })())`));
+  if (g.passo !== i || !g.dentro || !g.acceso || g.copre || !g.fermo || !g.fuoco || visti.includes(g.titolo)) throw new Error('Non va: giro guidato, passo ' + i + ' ' + JSON.stringify(g));
+  visti.push(g.titolo);
+}
+ok('giro guidato: ' + quante + ' passi, testo dentro la finestra e mai sopra al pezzo acceso');
+await p.premi('#giro-si');
+await p.aspetta(`!inGiro() && scheda === 'modelli' && !document.querySelector('#pannello > main').inert && !!document.querySelector('#hf-consigli .scelto, #elenco-locale [data-az="aggiungi"]')`, 10000, 'fine del giro'); ok('l\'ultimo pulsante porta ai modelli');
+await p.js('location.reload()'); await new Promise((r) => setTimeout(r, 1500)); await p.aspetta('typeof S !== "undefined" && !!S && !!S.ram', 30000, 'pagina riaperta'); await new Promise((r) => setTimeout(r, 700));
+deve(await p.js('!inGiro() && S.giro === "visto"'), 'riaperta la pagina, il giro non torna');
+await p.vai('opzioni'); await p.premi('[data-az="giro"]'); deve(await p.js('inGiro() && G.passo === 0'), 'da Opzioni il giro si rifà');
+await p.js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`); deve(await p.js('G.passo === 1'), 'la freccia va avanti');
+await p.premi('#giro-basta'); deve(await p.js(`!inGiro() && scheda === 'opzioni' && S.stato === 'spento'`), 'Salta torna dov\'ero');
+await p.vai('riassunto'); await foto('1-primo-avvio');
 await p.vai('tweak');
 deve(await p.js("document.querySelector('#t-esito').hidden && !!document.querySelector('#t-valori [data-az=comincia]')"), 'senza modelli Tweak invita alla scelta');
 // il primo passo deve mostrare subito un modello consigliato, non una pagina vuota da capire
@@ -32,6 +51,8 @@ deve(await p.js('S.modelli[0].vista && S.modelli[0].avvio && S.modelli[0].contes
 
 await p.vai('riassunto'); await p.premi('#interruttore');
 await p.aspetta('S.modello && S.modello.stato === "pronto"', 300000, 'modello pronto'); await foto('3-acceso'); ok('ON: il modello è pronto');
+await p.aspetta('inGiro() && G.tappe === PRIMO', 20000, 'messaggio del primo modello'); await new Promise((r) => setTimeout(r, 700)); await foto('3-primo-modello'); await p.premi('#giro-basta');
+deve(await p.js('!inGiro() && ricordato() === "fatto"'), 'il primo modello pronto propone la chat, una volta sola');
 const porta = await p.js('JSON.stringify(S.porta)').then(JSON.parse), m = await p.js('S.modello.id');
 
 async function chiedi(parti, max = 120) {

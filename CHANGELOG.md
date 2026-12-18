@@ -12,5 +12,6 @@ First public version.
 - Harness: connects OpenCode to your local models and lets you choose what each one may do.
 - Updates: it tells you, installs them by itself, or never checks. You choose.
 - Voice: hold Right Ctrl to dictate or give commands, or keep the microphone always on to give any command. Runs on your card with a local voice model.
+- Guided tour the first time you open it: the real panel goes dark except for the part being explained, with the data of your own PC. It shows up once, and you can take it again from Options.
 - English and Italian.
 - Free software under the GPLv3. The name and the logo are reserved.

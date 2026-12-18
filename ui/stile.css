@@ -530,3 +530,38 @@ nav button mark { display: inline-block; width: 6px; height: 6px; margin-left: 5
 #hf label.hf-radio { padding: 0 8px; }
 #hf label.hf-radio:has(:checked) { background: var(--vetro); border-radius: 4px; }
 #hf .hf-radio:has(:checked) span { color: var(--luce); }
+
+/* ---------- giro guidato ---------- */
+/* Tutto al buio tranne un pezzo: la luce è un riquadro vuoto con attorno un'ombra piena, ed è una sola cosa che si sposta. */
+#giro { position: absolute; inset: 0; }
+#giro-luce { position: absolute; z-index: 2; border-radius: 6px; box-shadow: 0 0 0 1px var(--spento), 0 0 0 5000px rgba(11, 13, 14, .88); transition: left .5s var(--calma), top .5s var(--calma), width .5s var(--calma), height .5s var(--calma), box-shadow .5s var(--calma), background-color .5s var(--calma); }
+#giro-luce.pieno { background: var(--nero); box-shadow: 0 0 0 1px transparent, 0 0 0 5000px var(--nero); }
+#giro-luce.subito { transition: none; }
+.in-giro #impronta { z-index: 3; }
+.in-giro:not(.giro-pieno) nav button[aria-selected="true"] { z-index: 3; }
+.in-giro :is(#scheda-riassunto, #scheda-modelli, #t-valori)::after { content: ""; display: block; height: 400px; }   /* così ogni pezzo può salire in alto e il testo ci sta sotto */
+.in-giro.con-esempio #t-valori { visibility: hidden; }
+#giro-testo { position: absolute; z-index: 4; left: 20px; right: 20px; padding: 14px 16px 16px; border-radius: 4px; background: var(--vetro-alto); box-shadow: inset 0 1px 0 var(--luce); transition: opacity .2s var(--calma); }
+#giro-testo.sopra { box-shadow: inset 0 -1px 0 var(--luce); }
+#giro-testo.pieno { padding: 0; background: none; box-shadow: none; }
+#giro-testo.cambia { opacity: 0; }
+#giro-dice h2 { font-size: 18px; line-height: 1.2; color: var(--luce); }
+#giro-dice p { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--testo); }
+#giro-dice p.nota-g { margin: 0 0 6px; font-size: 13px; color: var(--muto); }
+#giro-testo.pieno h2 { margin-bottom: 12px; font-size: 33px; font-weight: 300; line-height: 1.1; text-wrap: balance; }
+#giro-testo.pieno p + p { margin-top: 10px; }
+#giro-tasti { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+#giro-testo.pieno #giro-tasti { margin-top: 20px; }
+#giro-basta { height: 32px; margin-left: auto; padding: 0 4px; }
+#giro-esempio { position: absolute; z-index: 1; top: 228px; left: 20px; right: 20px; padding: 10px 0; background: var(--nero); }
+#giro-esempio small { display: block; font-size: 12px; color: var(--muto); }
+#giro-esempio div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 8px; font-size: 14px; }
+#giro-esempio i { height: 10px; background: repeating-linear-gradient(to right, var(--luce) 0 2px, transparent 2px 5px) 0 0 / 34% 100% no-repeat, repeating-linear-gradient(to right, var(--riga) 0 2px, transparent 2px 5px); }
+#giro-esempio p { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 13px; }
+#giro-esempio b { font-size: 44px; font-weight: 300; line-height: 1; color: var(--luce); }
+#pannello.buio > * { visibility: hidden; }
+@media (max-height: 559px) {
+  #giro-testo:not(.pieno) { padding: 10px 16px 12px; }
+  #giro-testo:not(.pieno) #giro-dice p { font-size: 13px; line-height: 18px; }
+  #giro-testo:not(.pieno) #giro-tasti { margin-top: 10px; }
+}

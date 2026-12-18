@@ -39,6 +39,8 @@ namespace Zanmato
         public string VoceModo = "";                           // vuoto = spenta, tasto = Ctrl destro tenuto premuto, sempre = microfono aperto per tutti i comandi
         public string VoceModello = "", VoceScheda = "";       // file del modello voce; CUDA0, Vulkan1... o cpu, vuoto = la scheda più libera
 
+        public string Giro = "";                               // giro guidato: vuoto = mai visto, visto = aspetta il primo modello, fatto = non torna da solo
+
         public static readonly string Radice = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
         public string Indirizzo { get { return "http://127.0.0.1:" + Porta; } }
         string FileScelte { get { return Path.Combine(Dati, "impostazioni.json"); } }

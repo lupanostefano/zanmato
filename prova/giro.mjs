@@ -22,6 +22,7 @@ await c('Runtime.enable'); await c('Log.enable');
 await c('Page.reload', { ignoreCache: true }); await pausa(2500);
 await c('Emulation.setDeviceMetricsOverride', { width: 400, height: 600, deviceScaleFactor: 1, mobile: false });
 
+await js('inGiro() && chiudiGiro()');
 const lingua = await js('S.lingua === "en" || document.documentElement.lang === "en" ? "en" : "it"');
 // parole che compaiono solo nelle frasi italiane del dizionario, mai in quelle inglesi
 const EN = new Function(fs.readFileSync(new URL('../ui/en.js', import.meta.url), 'utf8') + '\nreturn EN;')();
@@ -64,6 +65,12 @@ for (const s of schede) {
   if (aperte) { await pausa(500); await controlla(s + '-aperta'); }
 }
 await js(`document.querySelector('[data-scheda="riassunto"]').click()`);
+// il giro guidato, passo per passo, e il messaggio del primo modello
+for (const quale of ['TAPPE', 'PRIMO']) {
+  await js('apriGiro(' + quale + ')');
+  for (let i = 0, n = await js('G.tappe.length'); i < n; i++) { if (i) await js('avantiGiro()'); await pausa(900); await controlla('guida-' + quale.toLowerCase() + '-' + i); }
+  await js('chiudiGiro()');
+}
 ws.close();
 console.log(lingua + ': ' + schede.length + ' schede, ' + difetti.length + ' difetti');
 for (const d of [...new Set(difetti)]) console.log('  ' + d);

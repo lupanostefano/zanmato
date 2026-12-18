@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
-<section id="pannello" data-stato="spento" aria-label="Zanmato">
+<section id="pannello" class="buio" data-stato="spento" aria-label="Zanmato">
 
   <header>
     <h1>Zanmato</h1>
@@ -109,6 +109,18 @@
     <button role="tab" data-scheda="opzioni" aria-selected="false">Opzioni</button>
   </nav>
 
+  <div id="giro" role="dialog" aria-modal="true" aria-labelledby="giro-titolo" hidden>
+    <div id="giro-luce"></div>
+    <div id="giro-esempio" aria-hidden="true" hidden>
+      <small>Esempio, non una misura del tuo PC</small>
+      <div><span>Memoria della chat</span><i></i><span>Compatta</span></div>
+      <p><b>+40%</b><span>Scrive più veloce</span></p>
+    </div>
+    <div id="giro-testo">
+      <div id="giro-dice" aria-live="polite"></div>
+      <div id="giro-tasti"><button class="tasto pieno" id="giro-si">Avanti</button><button class="tasto" id="giro-no">Indietro</button><button class="collega" id="giro-basta">Salta</button></div>
+    </div>
+  </div>
   <div id="velo" hidden></div>
   <div id="domanda" role="alertdialog" aria-labelledby="domanda-titolo" hidden></div>
 </section>
@@ -118,5 +130,6 @@
 <script src="harness.js"></script>
 <script src="hub.js"></script>
 <script src="pannello.js"></script>
+<script src="giro.js"></script>
 </body>
 </html>

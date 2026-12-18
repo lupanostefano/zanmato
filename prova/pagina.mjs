@@ -1,7 +1,7 @@
 // Guida la pagina di Zanmato come farebbe una persona. Serve WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333
 import fs from 'node:fs';
 
-export async function apri(porta = 9333, attesa = 60000) {
+export async function apri({ giro = false, porta = 9333, attesa = 60000 } = {}) {
   const fine = Date.now() + attesa; let p;
   while (!p) {
     p = await fetch(`http://127.0.0.1:${porta}/json/list`).then((r) => r.json()).then((l) => l.find((x) => x.type === 'page' && x.url.includes('index.html')), () => null);
@@ -16,5 +16,7 @@ export async function apri(porta = 9333, attesa = 60000) {
   const premi = async (sel) => { await aspetta(`!!document.querySelector(${JSON.stringify(sel)})`, 10000, 'pulsante ' + sel); await js(`document.querySelector(${JSON.stringify(sel)}).click()`); await new Promise((r) => setTimeout(r, 400)); };
   await aspetta('typeof S !== "undefined" && !!S && S.stato !== ""', 30000, 'primo stato');
   await js("S.fissato || manda('fissa', { v: true })");
+  // su un profilo nuovo parte il giro guidato: chi prova altro lo salta
+  if (await js('ricordato() === "" && !S.modelli.length && S.stato === "spento" || inGiro()')) { await aspetta('inGiro()', 10000, 'giro guidato'); if (!giro) await premi('#giro-basta'); }
   return { js, aspetta, foto, premi, vai: (s) => premi(`nav [data-scheda="${s}"]`), chiudi: () => ws.close() };
 }

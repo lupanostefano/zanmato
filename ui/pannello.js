@@ -20,7 +20,7 @@ function manda(cmd, altro) {
   else if (window.PROVA) window.PROVA.comando(m);
 }
 function ricevi(m) {
-  if (m.tipo === 'stato') { S = m; disegna(); aggiornaDomanda(); }
+  if (m.tipo === 'stato') { S = m; disegna(); aggiornaDomanda(); forseGiro(); }
   else if (m.tipo === 'log') aggiungi(m.voci, m.azzera);
   else if (m.tipo === 'apri') apri();
   else if (m.tipo === 'stima') arrivaStima(m);
@@ -72,6 +72,7 @@ function disegna() {
   $('#fissa').setAttribute('aria-pressed', !!S.fissato);
   $('#alto').setAttribute('aria-pressed', !!S.alto);
   $('#alto').title = S.alto ? 'Torna compatto' : 'A tutta altezza';
+  posaGiro();
   battito();
 }
 
@@ -118,6 +119,7 @@ function frase() {
 function disegnaCentro() {
   const b = $('#centro b'), s = $('#centro span'), m = S.modello;
   let grande = '', piccolo = '';
+  if (anelloGiro()) { const n = G.tappe.length - 2; if (G.passo && G.passo <= n) { grande = num(G.passo); piccolo = 'di ' + n; } b.textContent = grande; s.textContent = piccolo; return; }
   if (S.stato === 'acceso' && m && m.stato === 'pronto') {
     if (S.attivita === 'scrive' && S.velocita) { grande = num(S.velocita); piccolo = 'token al secondo'; }
     else if (m.contesto) {
@@ -230,7 +232,7 @@ function consigliHF(a) {
     // (1,5 GB di margine: browser e altri programmi di solito ne liberano tanto quando serve)
     const libera = Math.max(0, ...(S.schede || []).map((x) => x.totale - x.usata + (x.llama || 0)));
     const per = (lim) => a.catalogo.filter((c) => c.scheda <= lim);
-    const ora = (S.schede || []).length ? per(libera + 1.5) : [], tutte = per(Math.ceil(a.scheda));
+    const ora = a.scheda ? per(libera + 1.5) : [], tutte = per(Math.ceil(a.scheda));
     const meglio = ora[ora.length - 1] || tutte[tutte.length - 1] || a.catalogo[0], occupata = ora.length && ora[ora.length - 1] !== tutte[tutte.length - 1];
     h += '<h2>Consigliati per questo PC</h2>' + (s.errore && s.id !== 'hub' ? '<p class="nota-h rosso">' + esc(s.errore) + '</p>' : '');
     for (const c of a.catalogo.slice().sort((x, y) => (y === meglio) - (x === meglio))) {
@@ -280,6 +282,7 @@ function disegnaOpzioni() {
     (S.motore ? '<div class="opzione larga"><label for="motore">Motore di llama.cpp</label><select id="motore">' + motori().map((x) => '<option value="' + esc(x[0]) + '"' + (x[0] === S.motore.ora ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select><p>CUDA è il più veloce con le schede NVIDIA recenti. Vulkan va con tutte le marche.</p></div>' : '') +
     '<div class="opzione"><label for="lingua">Lingua</label><select id="lingua">' + [['', 'Come Windows'], ['it', 'Italiano'], ['en', 'English']].map((x) => '<option value="' + x[0] + '"' + (x[0] === (S.lingua || '') ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></div>' +
     opzioniNovita() +
+    '<div class="opzione"><span>Giro guidato</span><button class="tasto" data-az="giro">Rifai il giro guidato</button></div>' +
     '<div class="opzione"><span>Riavvia llama.cpp</span><button class="tasto" data-az="riavvia"' + (S.stato === 'acceso' ? '' : ' disabled') + '>Riavvia</button></div>' +
     '<div class="opzione"><span>Indirizzo per gli altri programmi</span><button class="tasto" data-az="copia-indirizzo">Copia</button><p>http://127.0.0.1:' + S.porta + '/v1, come quello di OpenAI. Funziona solo da questo PC.</p></div>' +
     '<div class="opzione"><span>Chat nel browser</span><button class="tasto" data-az="chat"' + (S.stato === 'acceso' ? '' : ' disabled') + '>Apri</button></div>' +
@@ -337,6 +340,7 @@ function consigliati() {
   vistaHF(true);
   requestAnimationFrame(() => { const c = $('#hf-consigli'), p = $('#scheda-modelli'); if (!c || c.hidden) return; const barra = $('#hf-viste').getBoundingClientRect().bottom; p.scrollTop += c.getBoundingClientRect().top - barra - 4; });
 }
+function comincia() { vai('modelli'); if (!trovati() && (S.aggiungi.catalogo || []).length) return consigliati(); $('#scheda-modelli').scrollTop = 0; }
 function chiedi(titolo, testo, si, azione, grave) {
   seSi = azione; daFuoco = document.activeElement; segue = null;
   $('#domanda').innerHTML = '<strong id="domanda-titolo" aria-live="polite">' + esc(titolo) + '</strong><p>' + esc(testo) + '</p><div><button class="tasto ' + (grave ? 'allerta' : 'pieno') + '" id="si">' + esc(si) + '</button><button class="tasto" id="no">Annulla</button></div>';
@@ -362,7 +366,7 @@ function chiudiDomanda() {
   if (daFuoco && document.contains(daFuoco) && !daFuoco.disabled) daFuoco.focus(); daFuoco = null;   // il fuoco torna dove era
 }
 // con la domanda aperta la tastiera e il lettore di schermo non devono raggiungere quello che sta dietro
-function sfondoInerte(si) { for (const e of document.querySelectorAll('#pannello > header, #pannello > main, #pannello > nav')) e.inert = si; }
+function sfondoInerte(si) { for (const e of document.querySelectorAll('#pannello > header, #testa, #pannello > main, #pannello > nav')) e.inert = si; }
 
 // ---------- azioni ----------
 const alLavoro = () => (S.attivita === 'scrive' || S.attivita === 'legge') && !(S.prova && S.prova.fase);
@@ -435,7 +439,8 @@ document.addEventListener('click', (e) => {
   switch (b.dataset.az) {
     case 'modelli': return vai('modelli');
     // il primo passo: se ci sono già modelli sul PC si parte da quelli, altrimenti dai consigliati per questa scheda
-    case 'comincia': vai('modelli'); if (!trovati() && (S.aggiungi.catalogo || []).length) return consigliati(); $('#scheda-modelli').scrollTop = 0; return;
+    case 'comincia': return comincia();
+    case 'giro': return apriGiro(TAPPE);
     case 'consigliati': return consigliati();
     case 'vedi': filtro = 'problemi'; for (const x of document.querySelectorAll('.filtro')) x.setAttribute('aria-pressed', x.dataset.filtro === 'problemi'); return vai('registro');
     case 'carica': return carica(b.dataset.id);
@@ -498,16 +503,16 @@ document.addEventListener('keydown', (e) => {
   if (j < 0) return;
   e.preventDefault(); v[j].focus(); v[j].click(); ruota();
 });
-// con la domanda aperta Tab resta dentro alla domanda
+// con la domanda aperta, o durante il giro guidato, Tab resta lì dentro
 document.addEventListener('keydown', (e) => {
-  const d = $('#domanda'); if (e.key !== 'Tab' || d.hidden) return;
-  const f = [...d.querySelectorAll('button')]; if (!f.length) return;
+  const d = inGiro() ? $('#giro') : $('#domanda'); if (e.key !== 'Tab' || d.hidden) return;
+  const f = [...d.querySelectorAll('button:not([hidden])')]; if (!f.length) return;
   const a = document.activeElement, primo = f[0], ultimo = f[f.length - 1];
   if (!d.contains(a)) { e.preventDefault(); primo.focus(); }
   else if (e.shiftKey && a === primo) { e.preventDefault(); ultimo.focus(); }
   else if (!e.shiftKey && a === ultimo) { e.preventDefault(); primo.focus(); }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#domanda').hidden) chiudiDomanda(); else manda('chiudi'); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (inGiro()) chiudiGiro(); else if (!$('#domanda').hidden) chiudiDomanda(); else manda('chiudi'); } });
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('pre')) e.preventDefault(); });
 
 // ---------- impronta: 96 tacche, la forma dipende dal nome del modello ----------
@@ -537,15 +542,17 @@ function fotogramma(t) {
   if (!visibile || !S) { inCorso = false; return; }
   if (t - ultimo < 40) { requestAnimationFrame(fotogramma); return; }   // al massimo 25 al secondo
   ultimo = t;
-  const m = S.modello, f = m ? impronta(m.id) : null, anima = vivo() && !calmo;
-  const transito = S.stato === 'avvio' || S.stato === 'arresto' || (m && m.stato !== 'pronto');
+  const g = anelloGiro(), pieno = g ? fino() : 0;                // nel giro guidato l'anello segna i passi
+  const m = S.modello, f = g ? impronta(nomeGiro()) : m ? impronta(m.id) : null, anima = !g && vivo() && !calmo;
+  const transito = !g && (S.stato === 'avvio' || S.stato === 'arresto' || (m && m.stato !== 'pronto'));
   const usato = m && m.contesto ? Math.max(0.01, (m.usato || 0) / m.contesto) : 0;
   if (anima) gira = (gira + (transito ? 0.011 : 0.017)) % 1;
-  let muove = anima;
+  let muove = anima || (g && pieno !== G.arrivo);
   for (let i = 0; i < N; i++) {
     const p = i / N;
     let L = 0.04, A = 0.25;
-    if (f && S.stato === 'acceso') { L = f[i]; A = p < usato ? 1 : 0.42; }
+    if (g) { if (p < pieno) { L = f[i]; A = 1; } }
+    else if (f && S.stato === 'acceso') { L = f[i]; A = p < usato ? 1 : 0.42; }
     if (transito) {
       const d = (gira - p + 1) % 1, coda = Math.max(0, 1 - d * 2.4);
       L = (f ? f[i] * 0.45 : 0.12) + coda * 0.55; A = 0.25 + coda * 0.75;
@@ -558,7 +565,7 @@ function fotogramma(t) {
   }
   g2.clearRect(0, 0, 304, 304);
   g2.lineWidth = 3;
-  const tinta = S.stato === 'errore' ? '240,112,90' : transito ? '229,170,79' : '245,241,231';
+  const tinta = !g && S.stato === 'errore' ? '240,112,90' : transito ? '229,170,79' : '245,241,231';
   for (let i = 0; i < N; i++) {
     const a = i / N * 6.283185 - 1.570796, c = Math.cos(a), s = Math.sin(a), r0 = 92, r1 = 92 + 5 + lung[i] * 52;
     g2.strokeStyle = 'rgba(' + tinta + ',' + luce[i].toFixed(3) + ')';
@@ -570,7 +577,7 @@ function fotogramma(t) {
 function apri() {
   visibile = true;
   pannello.classList.remove('si-apre'); void pannello.offsetWidth; pannello.classList.add('si-apre');
-  if (S) disegna();
+  if (S) { disegna(); forseGiro(); }
   battito();
 }
 // i secondi scorrono anche senza nuovi messaggi

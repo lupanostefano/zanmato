@@ -315,7 +315,7 @@ namespace Zanmato
         void MandaStato()
         {
             var s = g.Pacco();
-            s["fissato"] = fissato; s["alto"] = alto; s["autostart"] = AvvioConWindows; s["lingua"] = p.Lingua; s["novita"] = novita.Pacco(); s["voce"] = ascolto.Pacco();
+            s["fissato"] = fissato; s["alto"] = alto; s["autostart"] = AvvioConWindows; s["lingua"] = p.Lingua; s["novita"] = novita.Pacco(); s["voce"] = ascolto.Pacco(); s["giro"] = p.Giro;
             Manda(s);
         }
         void MandaLog(bool tutto)
@@ -369,6 +369,7 @@ namespace Zanmato
                 case "motore": { string d = Json.Testo(m, "v"); if (d == "?") d = ScegliCartella("Scegli la cartella con llama-server.exe"); if (d != "") g.CambiaMotore(d); MandaStato(); break; }
                 case "porta": g.CambiaPorta(); break;
                 case "lingua": p.Ricorda("Lingua", Json.Testo(m, "v")); Lingua.Scegli(p.Lingua); ScriviMenu(); if (web != null) web.CoreWebView2.Navigate("https://pannello.locale/index.html?l=" + Lingua.Ora); break;
+                case "giro": { string d = Json.Testo(m, "v"); if (d == "visto" || d == "fatto") p.Ricorda("Giro", d); break; }
                 case "cercaNovita": novita.Controlla(); break;
                 case "installaNovita": novita.Installa(); break;
                 case "apriNovita": novita.Apri(); break;
