@@ -1,0 +1,51 @@
+# Privacy
+
+Zanmato collects no data. It has no account, no ads, no analytics, and I receive nothing from it. *Last change: 18 December 2026.*
+
+**What stays on your PC.** Models, conversations with the local engine, voice, settings, logs. The voice is turned into text on your PC and the sound is not saved. Settings and logs are in the Zanmato data folder (Options → Configuration and log folder); models are where you put them, normally in `Zanmato\modelli` in your user folder.
+
+**The microphone** is off until you turn on voice control. Then it opens only while you hold the key, or all the time if you choose the always-on mode.
+
+**What goes over the internet, and only then**
+
+| When | Who receives the request |
+|---|---|
+| You search for or download a model | Hugging Face |
+| The check for a new version, once a day. You can turn it off. The Microsoft Store version does not do it | GitHub |
+| You choose the NVIDIA engine in the setup | GitHub |
+| Windows does not have WebView2, needed to draw the window | Microsoft |
+| You turn on web browsing for OpenCode | npm, then the sites the model opens |
+| You turn on documentation lookup for OpenCode | Context7, or the service you configured |
+
+Like any website, these services see your IP address and follow their own privacy rules. Chat programs you connect to Zanmato follow theirs.
+
+**Removing everything.** Uninstalling removes Zanmato. The setup version asks about models and settings. With the Microsoft Store version Windows also removes settings and logs; models stay in your user folder, and you can delete them.
+
+**Questions or reports:** [open an issue](https://github.com/lupanostefano/zanmato/issues). Issues are public: do not write personal data there.
+
+---
+
+# Privacy (italiano)
+
+Zanmato non raccoglie dati. Non ha account, pubblicità o statistiche, e a me non arriva niente. *Ultima modifica: 18 dicembre 2026.*
+
+**Cosa resta sul tuo PC.** Modelli, conversazioni con il motore locale, voce, impostazioni, registri. La voce diventa testo sul tuo PC e il suono non viene salvato. Impostazioni e registri stanno nella cartella dei dati di Zanmato (Opzioni → Cartella con configurazione e log); i modelli dove li metti tu, di solito in `Zanmato\modelli` nella tua cartella utente.
+
+**Il microfono** è spento finché non accendi i comandi a voce. Poi si apre solo mentre tieni premuto il tasto, oppure sempre, se scegli la modalità sempre attiva.
+
+**Cosa passa da internet, e solo in questi casi**
+
+| Quando | Chi riceve la richiesta |
+|---|---|
+| Cerchi o scarichi un modello | Hugging Face |
+| Il controllo della versione nuova, una volta al giorno. Si può spegnere. La versione del Microsoft Store non lo fa | GitHub |
+| Scegli il motore NVIDIA nel setup | GitHub |
+| A Windows manca WebView2, che disegna la finestra | Microsoft |
+| Accendi l'uso del browser per OpenCode | npm, poi i siti che il modello apre |
+| Accendi la lettura dei manuali per OpenCode | Context7, o il servizio che hai configurato |
+
+Come ogni sito, questi servizi vedono il tuo indirizzo IP e seguono le loro regole. I programmi di chat che colleghi a Zanmato seguono le proprie.
+
+**Togliere tutto.** La disinstallazione toglie Zanmato. La versione con il setup chiede cosa fare di modelli e impostazioni. Con la versione del Microsoft Store Windows toglie anche impostazioni e registri; i modelli restano nella tua cartella utente e puoi cancellarli.
+
+**Domande o segnalazioni:** [apri una segnalazione](https://github.com/lupanostefano/zanmato/issues). Le segnalazioni sono pubbliche: non scriverci dati personali.

@@ -527,7 +527,8 @@ namespace Zanmato
         {
             switch (c.Cosa)
             {
-                case "apri": Process.Start(new ProcessStartInfo(c.Bersaglio) { UseShellExecute = true }); break;
+                case "apri": if (Negozio.Dentro && File.Exists(c.Bersaglio)) Process.Start("explorer.exe", "\"" + c.Bersaglio + "\"");      // aperto da qui starebbe dentro il pacchetto, con una copia nascosta dei suoi dati
+                    else Process.Start(new ProcessStartInfo(c.Bersaglio) { UseShellExecute = true }); break;
                 case "scorri": Rotella(c.Scatti); break;
                 case "tasti": Premi(c.Tasti); break;
                 case "scrivi": Scrivi(c.Bersaglio); break;

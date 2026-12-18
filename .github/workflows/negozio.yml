@@ -1,0 +1,28 @@
+name: Microsoft Store package
+# Started by hand: builds the MSIX for Partner Center and runs the same checks as the Store certification (WACK).
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  msix:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        shell: powershell
+        run: |
+          ./compila.ps1
+          ./setup/prepara.ps1
+          ./negozio/crea.ps1
+      - name: Windows App Certification Kit, on a copy signed for the test
+        shell: powershell
+        run: ./negozio/verifica.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: msix
+          path: |
+            uscita/*.msix
+            uscita/wack.xml
+          retention-days: 14

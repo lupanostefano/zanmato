@@ -86,6 +86,7 @@ function disegnaNovita() {
 }
 function opzioniNovita() {
   const n = S.novita; if (!n) return '';
+  if (n.negozio) return '<div class="opzione"><span>Versione ' + esc(n.ora) + '</span><button class="tasto" data-az="apri-novita">Apri lo Store</button><p>Gli aggiornamenti arrivano dal Microsoft Store.</p></div>';
   const detto = novitaInCorso(n) || (n.fase === 'cerca' ? 'Controllo…' : n.errore ? esc(n.errore) : n.nuova ? 'È pronta la versione ' + esc(n.nuova) + ' di Zanmato.' : n.controllata ? 'Hai l\'ultima versione.' : '');
   return '<div class="opzione"><span>Versione ' + esc(n.ora) + '</span>' + (n.nuova && !n.fase ? tastoNovita(n) : '<button class="tasto" data-az="cerca-novita"' + (n.fase ? ' disabled' : '') + '>Cerca aggiornamenti</button>') + (detto ? '<p' + (n.errore ? ' class="rosso"' : '') + '>' + detto + '</p>' : '') + '</div>' +
     '<div class="opzione larga"><label for="aggiorna">Quando esce una versione nuova</label><select id="aggiorna">' + [['', 'Avvisami'], ['solo', 'Installala da solo'], ['mai', 'Non controllare']].filter((x) => n.installato || x[0] !== 'solo').map((x) => '<option value="' + x[0] + '"' + (x[0] === n.come ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select><p>' +
@@ -290,6 +291,7 @@ function disegnaOpzioni() {
     '<div class="opzione"><span>Indirizzo per gli altri programmi</span><button class="tasto" data-az="copia-indirizzo">Copia</button><p>http://127.0.0.1:' + S.porta + '/v1, come quello di OpenAI. Funziona solo da questo PC.</p></div>' +
     '<div class="opzione"><span>Chat nel browser</span><button class="tasto" data-az="chat"' + (S.stato === 'acceso' ? '' : ' disabled') + '>Apri</button></div>' +
     '<div class="opzione"><span>Cartella con configurazione e log</span><button class="tasto" data-az="cartella">Apri</button></div>' +
+    '<div class="opzione"><span>Segnala un problema o una risposta offensiva</span><button class="tasto" data-az="segnala">Segnala</button><p>Si apre la pagina del progetto su GitHub. Le risposte le scrive il modello e possono essere sbagliate.</p></div>' +
     '<div class="opzione"><span>Chiudi del tutto Zanmato</span><button class="tasto" data-az="esci">Esci</button><p>llama.cpp resta com\'è.</p></div>');
 }
 
@@ -457,6 +459,7 @@ document.addEventListener('click', (e) => {
     case 'copia-indirizzo': manda('copia', { testo: 'http://127.0.0.1:' + S.porta + '/v1' }); b.textContent = 'Copiato'; return setTimeout(() => { b.textContent = 'Copia'; }, 1500);
     case 'cerca-novita': return manda('cercaNovita');
     case 'apri-novita': return manda('apriNovita');
+    case 'segnala': return manda('segnala');
     case 'installa-novita': return aggiorna();
     case 'gestisci': gestisce = !gestisce; return disegnaModelli();
     case 'scegli-cartella': return manda('scegliModelli');

@@ -58,7 +58,7 @@ namespace Zanmato
             try { p = Profilo.Carica(profilo); }
             catch (Exception e) { MessageBox.Show(Lingua.T("Non riesco a partire.") + "\n\n" + e.Message, "Zanmato", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
 
-            Lingua.Scegli(p.Lingua); Motore.PreparaPercorsi();
+            Lingua.Scegli(p.Lingua); Motore.PreparaPercorsi(); Negozio.RiapriDopoAggiornamento(); silenzioso |= Negozio.ApertoDaWindows();
 
             // una sola copia alla volta: la seconda apre il pannello della prima e si chiude
             string nome = "Local\\Zanmato" + p.Nome;
@@ -373,6 +373,7 @@ namespace Zanmato
                 case "cercaNovita": novita.Controlla(); break;
                 case "installaNovita": novita.Installa(); break;
                 case "apriNovita": novita.Apri(); break;
+                case "segnala": Process.Start("https://github.com/lupanostefano/zanmato/issues/new"); break;
                 case "aggiorna": p.Ricorda("Aggiorna", Json.Testo(m, "v")); MandaStato(); break;
                 case "voce": ascolto.Imposta(Json.Testo(m, "modo"), Json.Testo(m, "scheda")); MandaStato(); break;
                 case "voceModello": ascolto.ScegliModello(Json.Testo(m, "file")); MandaStato(); break;
@@ -395,10 +396,18 @@ namespace Zanmato
         string NomeAvvio { get { return "Zanmato" + p.Nome; } }
         bool AvvioConWindows
         {
-            get { using (var k = Registry.CurrentUser.OpenSubKey(Corsa)) return k != null && k.GetValue(NomeAvvio) != null; }
+            get
+            {
+                if (Negozio.Dentro) return Negozio.AvvioAcceso;
+                using (var k = Registry.CurrentUser.OpenSubKey(Corsa)) return k != null && k.GetValue(NomeAvvio) != null;
+            }
             set
             {
-                using (var k = Registry.CurrentUser.CreateSubKey(Corsa))
+                if (Negozio.Dentro)
+                {
+                    if (!Negozio.MettiAvvio(value)) { g.Log.Cambia(g.Log.Scrivi("sistema", "corso", "Apertura con Windows"), "errore", "Windows non lo permette.", "Apri Impostazioni di Windows > App > Avvio e accendi Zanmato."); g.Sveglia(); return; }
+                }
+                else using (var k = Registry.CurrentUser.CreateSubKey(Corsa))
                     if (value) k.SetValue(NomeAvvio, "\"" + Assembly.GetExecutingAssembly().Location + "\" --silenzioso"); else k.DeleteValue(NomeAvvio, false);
                 g.Log.Scrivi("sistema", "ok", value ? "Zanmato si aprirà insieme a Windows." : "Zanmato non si aprirà più insieme a Windows.");
                 g.Sveglia();

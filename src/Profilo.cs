@@ -57,9 +57,9 @@ namespace Zanmato
             }
             if (p.Dati == null)
             {
-                // versione senza installazione: i dati restano accanto al programma
+                // versione senza installazione: i dati restano accanto al programma. Dallo Store: nella cartella del pacchetto
                 string vicini = Path.Combine(Radice, "dati"), utente = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Zanmato");
-                p.Dati = (Directory.Exists(vicini) ? vicini : utente) + (p.Nome == "" ? "" : "-" + p.Nome);
+                p.Dati = Negozio.Dentro ? Path.Combine(Negozio.Dati, p.Nome) : (Directory.Exists(vicini) ? vicini : utente) + (p.Nome == "" ? "" : "-" + p.Nome);
             }
             Directory.CreateDirectory(p.Dati);
             if (File.Exists(p.FileScelte))

@@ -48,7 +48,7 @@ namespace Zanmato
         public Dictionary<string, object> Pacco()
         {
             string f = fase == "scarica" && scarico.Fase != "" ? scarico.Fase : fase;
-            return new Dictionary<string, object> { { "ora", Ora }, { "nuova", nuova }, { "fase", f }, { "errore", errore }, { "controllata", controllata }, { "come", p.Aggiorna }, { "installato", Installato },
+            return new Dictionary<string, object> { { "ora", Ora }, { "nuova", nuova }, { "fase", f }, { "errore", errore }, { "controllata", controllata }, { "come", p.Aggiorna }, { "installato", Installato }, { "negozio", Negozio.Dentro },
                 { "fatti", scarico.Fatti }, { "totale", scarico.Totale } };
         }
 
@@ -59,7 +59,7 @@ namespace Zanmato
         {
             try
             {
-                if (p.Aggiorna == "mai") return;
+                if (p.Aggiorna == "mai" || Negozio.Dentro) return;      // dallo Store gli aggiornamenti li porta Windows
                 if (DateTime.UtcNow >= prossimo) Cerca(false);
                 if (nuova == "" || p.Aggiorna != "solo" || !Installato || Guardato()) return;
                 // mai mentre llama.cpp lavora, e non più di due volte la stessa versione
@@ -99,7 +99,7 @@ namespace Zanmato
             finally { fase = ""; occupato = 0; cambia(); }
         }
 
-        public void Apri() { Process.Start(pagina); }
+        public void Apri() { Process.Start(Negozio.Dentro ? "ms-windows-store://pdp/?ProductId=" + Negozio.Id : pagina); }
         public void Installa() { if (nuova == "") return; if (!Installato) Apri(); else ThreadPool.QueueUserWorkItem(_ => { try { FaiInstalla(false); } catch (Exception e) { Gestore.Guasto(p, e); } }); }
 
         /// Scarica il setup, controlla che sia quello pubblicato e lo avvia: è lui a chiudere e riaprire Zanmato.
