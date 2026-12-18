@@ -54,6 +54,8 @@ Install Zanmato, pick a model, press ON. The model runs locally. What your chat 
 1. Get Zanmato from the [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV). It is free, and both engines, ffmpeg and Node.js are already inside: about 770 MB. Windows keeps it up to date.
 2. Open Zanmato, pick a model, press ON.
 
+**What you need.** llama.cpp is already inside, set up and ready: you do not install it. You only download a model, from Zanmato itself, from about 3 GB. A coding agent such as OpenCode is optional: to chat right away, open **Options → Chat in the browser**.
+
 If you use the setup built from this repository instead, you choose the parts:
 
 | Optional part | What it is for | Without it |
