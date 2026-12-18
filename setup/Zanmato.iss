@@ -143,8 +143,8 @@ en.FfmpegA=Lets your models watch video clips. Without it they can still see pho
 it.FfmpegA=Permette ai modelli di guardare i video. Senza, vedono comunque foto e schermate.
 en.Node=Web browsing: Node.js (105 MB on disk)
 it.Node=Navigazione web: Node.js (105 MB su disco)
-en.NodeA=Lets your models open and use web pages from OpenCode. You can skip it if you do not use OpenCode, or if Node.js is already on this PC.
-it.NodeA=Permette ai modelli di aprire e usare pagine web da OpenCode. Non serve se non usi OpenCode, o se Node.js è già su questo PC.
+en.NodeA=Lets your models open and use web pages from OpenCode, Claude Code and similar programs. You can skip it if you do not use them, or if Node.js is already on this PC.
+it.NodeA=Permette ai modelli di aprire e usare pagine web da OpenCode, Claude Code e programmi simili. Non serve se non li usi, o se Node.js è già su questo PC.
 en.Scarico=Downloading the NVIDIA engine
 it.Scarico=Scarico il motore NVIDIA
 en.ScaricoA=About 660 MB from the official llama.cpp page on GitHub. You can stop it: Zanmato works anyway.
@@ -312,7 +312,7 @@ begin
 end;
 
 procedure CurUninstallStepChanged(Passo: TUninstallStep);
-var Dati, Gguf, Conf: String;
+var Dati, Gguf, Conf: String; Testo: AnsiString;
 begin
   if Passo = usUninstall then begin
     Conf := GetEnv('XDG_CONFIG_HOME'); if Conf = '' then Conf := GetEnv('USERPROFILE') + '\.config';
@@ -324,6 +324,10 @@ begin
         DeleteFile(Conf + '\funzioni.json');
         RemoveDir(Conf);
       end;
+      // il profilo di Codex, solo se l'ha scritto Zanmato
+      Conf := GetEnv('CODEX_HOME'); if Conf = '' then Conf := GetEnv('USERPROFILE') + '\.codex';
+      Conf := Conf + '\zanmato.config.toml';
+      if LoadStringFromFile(Conf, Testo) and (Pos('# Scritto da Zanmato', String(Testo)) = 1) then DeleteFile(Conf);
     except
       Log(GetExceptionMessage);
     end;
