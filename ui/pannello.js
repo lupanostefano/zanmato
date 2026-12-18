@@ -20,7 +20,7 @@ function manda(cmd, altro) {
   else if (window.PROVA) window.PROVA.comando(m);
 }
 function ricevi(m) {
-  if (m.tipo === 'stato') { S = m; disegna(); }
+  if (m.tipo === 'stato') { S = m; disegna(); aggiornaDomanda(); }
   else if (m.tipo === 'log') aggiungi(m.voci, m.azzera);
   else if (m.tipo === 'apri') apri();
   else if (m.tipo === 'stima') arrivaStima(m);
@@ -93,7 +93,9 @@ function opzioniNovita() {
 function aggiorna() {
   const via = () => manda('installaNovita');
   if (S.stato !== 'acceso' || !S.motore) return via();
-  chiedi(S.attivita && S.attivita !== 'ferma' ? 'Sta ancora rispondendo' : 'Aggiornare adesso?', 'Zanmato e llama.cpp si chiudono per circa un minuto, poi tornano come prima.', 'Aggiorna', via);
+  const calma = ['Aggiornare adesso?', 'Zanmato e llama.cpp si chiudono per circa un minuto, poi tornano come prima.', 'Aggiorna'];
+  if (alLavoro()) chiediAlLavoro('Se aggiorni adesso, la risposta in corso si perde.', 'Aggiorna lo stesso', calma[1], calma[2], via);
+  else chiedi(...calma, via);
 }
 
 function frase() {
@@ -329,20 +331,34 @@ function copia(testo, nodo) {
 }
 
 // ---------- domande ----------
-let seSi = null, daFuoco = null;
+let seSi = null, daFuoco = null, segue = null;
 /// Hugging Face, aperto sui modelli consigliati per questa scheda.
 function consigliati() {
   vistaHF(true);
   requestAnimationFrame(() => { const c = $('#hf-consigli'), p = $('#scheda-modelli'); if (!c || c.hidden) return; const barra = $('#hf-viste').getBoundingClientRect().bottom; p.scrollTop += c.getBoundingClientRect().top - barra - 4; });
 }
 function chiedi(titolo, testo, si, azione, grave) {
-  seSi = azione; daFuoco = document.activeElement;
-  $('#domanda').innerHTML = '<strong id="domanda-titolo">' + esc(titolo) + '</strong><p>' + esc(testo) + '</p><div><button class="tasto ' + (grave ? 'allerta' : 'pieno') + '" id="si">' + esc(si) + '</button><button class="tasto" id="no">Annulla</button></div>';
+  seSi = azione; daFuoco = document.activeElement; segue = null;
+  $('#domanda').innerHTML = '<strong id="domanda-titolo" aria-live="polite">' + esc(titolo) + '</strong><p>' + esc(testo) + '</p><div><button class="tasto ' + (grave ? 'allerta' : 'pieno') + '" id="si">' + esc(si) + '</button><button class="tasto" id="no">Annulla</button></div>';
   $('#velo').hidden = $('#domanda').hidden = false; sfondoInerte(true);
   $('#no').focus();
 }
+/* «Sta ancora rispondendo»: se la risposta finisce mentre la domanda è aperta, la domanda lo dice e il pulsante torna normale
+   (e viceversa, se ne arriva un'altra). Cambiano solo i testi: il fuoco resta dov'è e niente parte da solo. */
+function chiediAlLavoro(perdita, siLoStesso, libero, si, azione) {
+  chiedi('Sta ancora rispondendo', perdita, siLoStesso, azione, true);
+  segue = { occupato: true, perdita, siLoStesso, libero, si };
+}
+function aggiornaDomanda() {
+  if (!segue || alLavoro() === segue.occupato) return;
+  const o = segue.occupato = alLavoro(), pronto = S.modello && S.modello.stato === 'pronto', b = $('#si');
+  $('#domanda-titolo').textContent = o ? 'Sta ancora rispondendo' : pronto ? 'Ha finito di rispondere' : 'Non sta più rispondendo';
+  $('#domanda p').textContent = o ? segue.perdita : segue.libero;
+  b.textContent = o ? segue.siLoStesso : segue.si;
+  b.classList.toggle('allerta', o); b.classList.toggle('pieno', !o);
+}
 function chiudiDomanda() {
-  $('#velo').hidden = $('#domanda').hidden = true; seSi = null; sfondoInerte(false);
+  $('#velo').hidden = $('#domanda').hidden = true; seSi = segue = null; sfondoInerte(false);
   if (daFuoco && document.contains(daFuoco) && !daFuoco.disabled) daFuoco.focus(); daFuoco = null;   // il fuoco torna dove era
 }
 // con la domanda aperta la tastiera e il lettore di schermo non devono raggiungere quello che sta dietro
@@ -352,7 +368,7 @@ function sfondoInerte(si) { for (const e of document.querySelectorAll('#pannello
 const alLavoro = () => (S.attivita === 'scrive' || S.attivita === 'legge') && !(S.prova && S.prova.fase);
 function accendi(id) { memoriaBasta(id || (S.modelli.find((m) => m.avvio) || {}).id, () => manda('accendi', { id: id || '' })); }
 function spegni() {
-  if (alLavoro()) chiedi('Sta ancora rispondendo', 'Se spegni adesso, la risposta in corso si perde.', 'Spegni lo stesso', () => manda('spegni'), true);
+  if (alLavoro()) chiediAlLavoro('Se spegni adesso, la risposta in corso si perde.', 'Spegni lo stesso', 'Adesso puoi spegnere senza perdere niente.', 'Spegni', () => manda('spegni'));
   else manda('spegni');
 }
 function memoriaBasta(id, fai) {
@@ -365,12 +381,12 @@ function memoriaBasta(id, fai) {
 function carica(id) {
   const fai = () => memoriaBasta(id, () => manda('carica', { id }));
   if (S.stato === 'spento' || S.stato === 'errore') return accendi(id);
-  if (alLavoro()) chiedi('Sta ancora rispondendo', 'Se cambi modello adesso, la risposta in corso si perde.', 'Cambia lo stesso', fai, true);
+  if (alLavoro()) chiediAlLavoro('Se cambi modello adesso, la risposta in corso si perde.', 'Cambia lo stesso', 'Adesso puoi cambiare modello senza perdere niente.', 'Cambia modello', fai);
   else fai();
 }
 function scarica() {
   const fai = () => manda('scarica');
-  if (alLavoro()) chiedi('Sta ancora rispondendo', 'Se scarichi il modello adesso, la risposta in corso si perde.', 'Scarica lo stesso', fai, true);
+  if (alLavoro()) chiediAlLavoro('Se scarichi il modello adesso, la risposta in corso si perde.', 'Scarica lo stesso', 'Adesso puoi scaricare il modello dalla memoria senza perdere niente.', 'Scarica', fai);
   else fai();
 }
 function vai(nome) {
@@ -427,7 +443,7 @@ document.addEventListener('click', (e) => {
     case 'autostart': return manda('autostart', { v: b.getAttribute('aria-checked') !== 'true' });
     case 'voce-scarica': return chiedi('Scaricare il modello voce?', gb(S.voce.peso / 1e9) + ' GB da Hugging Face, Qwen3-ASR 0.6B, licenza Apache 2.0. Controllo le impronte dei file. Il microfono si apre solo quando accendi la voce.', 'Scarica', () => manda('voceScarica'));
     case 'voce-ferma': return manda('voceFerma');
-    case 'riavvia': return alLavoro() ? chiedi('Sta ancora rispondendo', 'Se riavvii adesso, la risposta in corso si perde.', 'Riavvia lo stesso', () => manda('riavvia'), true) : manda('riavvia');
+    case 'riavvia': return alLavoro() ? chiediAlLavoro('Se riavvii adesso, la risposta in corso si perde.', 'Riavvia lo stesso', 'Adesso puoi riavviare senza perdere niente.', 'Riavvia', () => manda('riavvia')) : manda('riavvia');
     case 'chat': return manda('chat');
     case 'porta': return manda('porta');
     case 'copia-indirizzo': manda('copia', { testo: 'http://127.0.0.1:' + S.porta + '/v1' }); b.textContent = 'Copiato'; return setTimeout(() => { b.textContent = 'Copia'; }, 1500);

@@ -218,7 +218,7 @@ function provaT() {
   if (S.prova && S.prova.fase) return manda('interrompi');
   const id = T.id, valori = Object.assign({}, T.v), altro = S.modello && S.modello.id !== id;
   const fai = () => memoriaBasta(id, () => { T.errore = ''; manda('prova', { id, valori }); });
-  if (alLavoro()) return chiedi('Sta ancora rispondendo', 'Se provi adesso, la risposta in corso si perde.', 'Prova lo stesso', fai, true);
+  if (alLavoro()) return chiediAlLavoro('Se provi adesso, la risposta in corso si perde.', 'Prova lo stesso', altro ? 'Per la prova tolgo ' + S.modello.nome + ' e carico ' + modelloT().nome + '.' : 'Adesso puoi fare la prova senza perdere niente.', altro ? 'Cambia e prova' : 'Avvia la prova', fai);
   if (altro) return chiedi('Ora è caricato ' + S.modello.nome, 'Per la prova lo tolgo e carico ' + modelloT().nome + '.', 'Cambia e prova', fai);
   fai();
 }
