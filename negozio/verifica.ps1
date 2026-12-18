@@ -10,3 +10,4 @@ $wack = "$sdk\App Certification Kit\appcert.exe"; & $wack reset | Out-Null; & $w
 [xml]$r = Get-Content "$u\wack.xml"
 foreach ($t in $r.SelectNodes('//TEST')) { $e = $t.SelectSingleNode('RESULT').InnerText; if ($e -ne 'PASS') { "$e  $($t.NAME) (facoltativa: $($t.OPTIONAL))"; $t.SelectNodes('.//MESSAGE') | Select-Object -First 8 | ForEach-Object { "      $($_.TEXT)" } } }
 "Esito: $($r.REPORT.OVERALL_RESULT)"; if ($r.REPORT.OVERALL_RESULT -eq 'FAIL') { exit 1 }
+& "$(Split-Path -Parent $MyInvocation.MyCommand.Path)\prova.ps1" -Msix $copia; exit $LASTEXITCODE      # installato davvero, in WindowsApps

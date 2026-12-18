@@ -1,0 +1,43 @@
+// Guida Zanmato aperto dal pacchetto dello Store e controlla da fuori che i file arrivino davvero dove servono. Lo avvia negozio\prova.ps1
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { apri } from './pagina.mjs';
+
+const [oc, dati, modelli, programma] = process.argv.slice(2);
+let no = 0; const vero = (v, t) => { console.log((v ? '  ok   ' : '  NO   ') + t); if (!v) no++; };
+const p = await apri();
+try {
+  vero(fs.existsSync(path.join(dati, 'impostazioni.json')), 'le impostazioni si vedono anche da fuori');
+  vero(await p.js('S.novita.negozio === true'), 'sa di venire dallo Store');
+  for (const v of [true, false]) { await p.js(`manda('autostart', { v: ${v} })`); await p.aspetta('S.autostart === ' + v, 10000, 'avvio con Windows'); }
+  vero(true, 'apertura con Windows accesa e spenta');
+
+  await p.js(`manda('aggiungiModelli', { cartella: ${JSON.stringify(modelli)} })`); await p.aspetta('S.modelli.length > 0', 20000, 'modello in elenco');
+  vero(fs.existsSync(path.join(dati, 'models.ini')), 'l\'elenco dei modelli si vede da fuori');
+  await p.js(`manda('harness', { k: 'tutto', v: true })`);
+  const voce = `(() => { for (const m of S.harness?.modelli || []) for (const v of m.voci || []) if (v.k.startsWith('browser:')) return v; return null; })()`;
+  await p.aspetta(voce + ' !== null', 15000, 'modello collegato a OpenCode');
+  const conf = fs.readdirSync(oc).filter((f) => /^opencode\.jsonc?$/.test(f)).map((f) => fs.readFileSync(path.join(oc, f), 'utf8')).join('');
+  vero(conf.includes('127.0.0.1:' + await p.js('S.porta')), 'OpenCode: la configurazione arriva nella cartella vera');
+
+  await p.js(`(() => { const v = ${voce}; manda('harness', { k: v.k, v: true }); })()`);
+  const esito = await p.aspetta(`[...voci.values()].map((v) => v.testo).find((t) => /^(Il browser per i modelli|Non sono riuscito a scaricare il comp|Il componente del browser non)/.test(t)) || ''`, 240000, 'componente del browser');
+  vero(/pronto/.test(esito), 'componente del browser scaricato');
+  vero(fs.existsSync(path.join(oc, 'plugins', 'zanmato', 'index.js')), 'OpenCode: l\'aggancio arriva nella cartella vera');
+  const c = JSON.parse(fs.readFileSync(path.join(oc, 'plugins', 'zanmato', 'funzioni.json'), 'utf8')).server.browser.mio.command; console.log('       ' + c.join(' '));
+  vero(!c.some((x) => x.toLowerCase().startsWith(programma.toLowerCase())), 'il comando del browser non dipende dalla cartella del programma, che cambia a ogni versione');
+  vero(c.slice(0, 2).every((f) => fs.existsSync(f)), 'i suoi file si vedono da fuori');
+
+  // come lo avvierebbe OpenCode, che sta fuori dal pacchetto
+  const q = spawn(c[0], [...c.slice(1), '--headless'], { stdio: ['pipe', 'pipe', 'inherit'] }); let b = '', n = 0; const attese = new Map();
+  q.on('error', (e) => { for (const f of attese.values()) f({ error: e.message }); });
+  q.stdout.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const r = b.slice(0, i).trim(); b = b.slice(i + 1); if (r) { const m = JSON.parse(r); attese.get(m.id)?.(m); } } });
+  const chiama = (method, params) => Promise.race([new Promise((r) => { const id = ++n; attese.set(id, r); q.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); }), new Promise((r) => setTimeout(r, 60000, { error: 'tempo scaduto' }).unref())]);
+  await chiama('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'prova', version: '1' } }); q.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
+  await chiama('tools/call', { name: 'browser_navigate', arguments: { url: 'http://127.0.0.1:' + await p.js('S.porta') + '/' } });
+  const foto = JSON.stringify(await chiama('tools/call', { name: 'browser_tabs', arguments: { action: 'list' } }));
+  vero(!/"error"/.test(foto) && /127\.0\.0\.1|chrome-error/.test(foto), 'il browser si apre e va alla pagina'); if (no) console.log('       ' + foto.slice(0, 400));
+  await chiama('tools/call', { name: 'browser_close', arguments: {} }); q.kill();
+} finally { p.chiudi(); }
+console.log(no ? no + ' prove non passate.' : 'Tutto bene.'); process.exit(no ? 1 : 0);

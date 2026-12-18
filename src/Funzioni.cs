@@ -65,7 +65,7 @@ namespace Zanmato
             string suo = GiaSuo(funzione); var server = Ramo("server");
             if (suo != "") server[funzione] = new Dictionary<string, object> { { "nome", suo } };
             else if (funzione == "browser") server[funzione] = new Dictionary<string, object> { { "nome", "web" }, { "solo", SoloBrowser },
-                { "mio", new Dictionary<string, object> { { "type", "local" }, { "command", new[] { Nodo(), FileBrowser("cli.js"), "--browser", BrowserDelPc(), "--isolated" } } } } };
+                { "mio", new Dictionary<string, object> { { "type", "local" }, { "command", new[] { NodoFisso(), FileBrowser("cli.js"), "--browser", BrowserDelPc(), "--isolated" } } } } };
             else server[funzione] = new Dictionary<string, object> { { "nome", "manuali" }, { "mio", new Dictionary<string, object> { { "type", "remote" }, { "url", "https://mcp.context7.com/mcp" }, { "oauth", false } } } };
         }
         static string BrowserDelPc()
@@ -85,8 +85,10 @@ namespace Zanmato
         /// Il componente del browser sta fra i dati di Zanmato: parte senza internet e senza cercare Node.js nel PC.
         static string cartellaBrowser = "";
         public static string CartellaBrowser { get { return cartellaBrowser; } }
+        /// Il node.exe da scrivere in OpenCode. La cartella di un programma dello Store cambia nome a ogni versione: lì se ne usa una copia accanto al componente.
+        public static string NodoFisso() { string n = Nodo(); return Negozio.Dentro && n.StartsWith(Profilo.Radice + "\\", StringComparison.OrdinalIgnoreCase) ? Path.Combine(cartellaBrowser, "node.exe") : n; }
         static string FileBrowser(string f) { return Path.Combine(cartellaBrowser, @"node_modules\@playwright\mcp\" + f); }
-        public static bool BrowserPronto() { string f = FileBrowser("package.json"); return File.Exists(f) && File.Exists(FileBrowser("cli.js")) && File.ReadAllText(f).Contains("\"version\": \"" + VersioneBrowser + "\""); }
+        public static bool BrowserPronto() { string f = FileBrowser("package.json"), n = NodoFisso(); return (n == "" || File.Exists(n)) && File.Exists(f) && File.Exists(FileBrowser("cli.js")) && File.ReadAllText(f).Contains("\"version\": \"" + VersioneBrowser + "\""); }
 
         // ---------- immagini ----------
 

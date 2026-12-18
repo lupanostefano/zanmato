@@ -19,7 +19,7 @@ Zanmato collects no data. It has no account, no ads, no analytics, and I receive
 
 Like any website, these services see your IP address and follow their own privacy rules. Chat programs you connect to Zanmato follow theirs.
 
-**Removing everything.** Uninstalling removes Zanmato. The setup version asks about models and settings. With the Microsoft Store version Windows also removes settings and logs; models stay in your user folder, and you can delete them.
+**Removing everything.** Uninstalling removes Zanmato. The setup version asks about models and settings. With the Microsoft Store version Windows also removes settings and logs; models stay in your user folder, and you can delete them. If you connected OpenCode, the Store version cannot undo it: delete `plugins\zanmato` in the OpenCode configuration folder.
 
 **Questions or reports:** [open an issue](https://github.com/lupanostefano/zanmato/issues). Issues are public: do not write personal data there.
 
@@ -46,6 +46,6 @@ Zanmato non raccoglie dati. Non ha account, pubblicità o statistiche, e a me no
 
 Come ogni sito, questi servizi vedono il tuo indirizzo IP e seguono le loro regole. I programmi di chat che colleghi a Zanmato seguono le proprie.
 
-**Togliere tutto.** La disinstallazione toglie Zanmato. La versione con il setup chiede cosa fare di modelli e impostazioni. Con la versione del Microsoft Store Windows toglie anche impostazioni e registri; i modelli restano nella tua cartella utente e puoi cancellarli.
+**Togliere tutto.** La disinstallazione toglie Zanmato. La versione con il setup chiede cosa fare di modelli e impostazioni. Con la versione del Microsoft Store Windows toglie anche impostazioni e registri; i modelli restano nella tua cartella utente e puoi cancellarli. Se hai collegato OpenCode, la versione dello Store non può scollegarlo: cancella `plugins\zanmato` nella cartella di configurazione di OpenCode.
 
 **Domande o segnalazioni:** [apri una segnalazione](https://github.com/lupanostefano/zanmato/issues). Le segnalazioni sono pubbliche: non scriverci dati personali.

@@ -786,7 +786,7 @@ namespace Zanmato
             {
                 try
                 {
-                    Directory.CreateDirectory(OpenCode.CartellaBrowser);
+                    Directory.CreateDirectory(OpenCode.CartellaBrowser); string fisso = OpenCode.NodoFisso(); if (!File.Exists(fisso)) { File.Copy(nodo, fisso + ".nuovo", true); File.Move(fisso + ".nuovo", fisso); }
                     var i = new ProcessStartInfo(nodo, "\"" + OpenCode.Npm(nodo) + "\" install --no-audit --no-fund --ignore-scripts --prefix \"" + OpenCode.CartellaBrowser + "\" @playwright/mcp@" + OpenCode.VersioneBrowser) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = OpenCode.CartellaBrowser };
                     using (var x = Process.Start(i))
                     {

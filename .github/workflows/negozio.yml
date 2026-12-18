@@ -15,7 +15,7 @@ jobs:
           ./compila.ps1
           ./setup/prepara.ps1
           ./negozio/crea.ps1
-      - name: Windows App Certification Kit, on a copy signed for the test
+      - name: Windows App Certification Kit, then installed and used
         shell: powershell
         run: ./negozio/verifica.ps1
       - uses: actions/upload-artifact@v7
