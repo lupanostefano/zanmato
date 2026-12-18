@@ -318,6 +318,7 @@ input[type="range"]:disabled { cursor: default; opacity: .45; }
 .tre button[aria-checked="true"] { background: var(--luce); color: var(--nero); border-radius: 4px; }
 .tre button:disabled { opacity: .45; }
 .tre button:focus-visible { outline-offset: -3px; }
+.tre button[aria-checked="true"]:focus-visible { outline-color: var(--nero); }   /* il fuoco sul pulsante chiaro deve restare visibile */
 
 .perche { width: 18px; height: 18px; border-radius: 4px; font-size: 12px; line-height: 18px; text-align: center; color: var(--muto); box-shadow: inset 0 0 0 1px var(--spento); }
 .perche:hover, .perche[aria-expanded="true"] { background: var(--luce); color: var(--nero); box-shadow: none; }
@@ -329,6 +330,7 @@ input[type="range"]:disabled { cursor: default; opacity: .45; }
 .prova b { font-size: 18px; font-weight: 400; line-height: 1.1; color: var(--luce); }
 .prova b i { font-style: normal; color: var(--rosso); }
 .prova span { color: var(--testo); }
+.sr, .prova span.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .prova span::first-letter { text-transform: uppercase; }
 .prova small { display: block; font-size: 12px; color: var(--muto); }
 .prova em { font-style: normal; font-size: 12px; color: var(--muto); white-space: nowrap; }

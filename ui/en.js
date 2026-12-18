@@ -327,6 +327,8 @@ const EN = {
 "blocco {0}": "block {0}",
 "valori iniziali": "initial values",
 "Valori iniziali": "Initial values",
+"token al secondo scrivendo": "tokens per second writing",
+"prova non riuscita": "test failed",
 "{0}, {1}": "{0}, {1}",
 "Cosa significa: {0}": "What it means: {0}",
 "token scritti": "tokens written",

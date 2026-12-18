@@ -329,19 +329,24 @@ function copia(testo, nodo) {
 }
 
 // ---------- domande ----------
-let seSi = null;
+let seSi = null, daFuoco = null;
 /// Hugging Face, aperto sui modelli consigliati per questa scheda.
 function consigliati() {
   vistaHF(true);
   requestAnimationFrame(() => { const c = $('#hf-consigli'), p = $('#scheda-modelli'); if (!c || c.hidden) return; const barra = $('#hf-viste').getBoundingClientRect().bottom; p.scrollTop += c.getBoundingClientRect().top - barra - 4; });
 }
 function chiedi(titolo, testo, si, azione, grave) {
-  seSi = azione;
+  seSi = azione; daFuoco = document.activeElement;
   $('#domanda').innerHTML = '<strong id="domanda-titolo">' + esc(titolo) + '</strong><p>' + esc(testo) + '</p><div><button class="tasto ' + (grave ? 'allerta' : 'pieno') + '" id="si">' + esc(si) + '</button><button class="tasto" id="no">Annulla</button></div>';
-  $('#velo').hidden = $('#domanda').hidden = false;
+  $('#velo').hidden = $('#domanda').hidden = false; sfondoInerte(true);
   $('#no').focus();
 }
-function chiudiDomanda() { $('#velo').hidden = $('#domanda').hidden = true; seSi = null; }
+function chiudiDomanda() {
+  $('#velo').hidden = $('#domanda').hidden = true; seSi = null; sfondoInerte(false);
+  if (daFuoco && document.contains(daFuoco) && !daFuoco.disabled) daFuoco.focus(); daFuoco = null;   // il fuoco torna dove era
+}
+// con la domanda aperta la tastiera e il lettore di schermo non devono raggiungere quello che sta dietro
+function sfondoInerte(si) { for (const e of document.querySelectorAll('#pannello > header, #pannello > main, #pannello > nav')) e.inert = si; }
 
 // ---------- azioni ----------
 const alLavoro = () => (S.attivita === 'scrive' || S.attivita === 'legge') && !(S.prova && S.prova.fase);
@@ -451,6 +456,40 @@ document.addEventListener('change', (e) => {
   else if (n.id === 'voce-modello') manda('voceModello', { file: v });
   else return;
   n.blur(); $('#scheda-opzioni')._h = ''; if (S) disegnaOpzioni();
+});
+// Schede e scelte singole (tab e radio): Tab entra nel gruppo una volta sola, le frecce si muovono dentro, Home e Fine vanno agli estremi
+function gruppoDi(b) { return b.closest('[role=tablist],[role=radiogroup]'); }
+function sceglibili(g) { return [...g.querySelectorAll('[role=tab],[role=radio]')].filter((x) => !x.hidden && !x.disabled); }
+function ruota() {
+  for (const g of document.querySelectorAll('[role=tablist],[role=radiogroup]')) {
+    const v = sceglibili(g); if (!v.length) continue;
+    const scelto = v.find((x) => x.getAttribute('aria-selected') === 'true' || x.getAttribute('aria-checked') === 'true') || v[0];
+    for (const x of v) { const t = x === scelto ? '0' : '-1'; if (x.getAttribute('tabindex') !== t) x.setAttribute('tabindex', t); }
+  }
+}
+let ruotaPronta = false;
+new MutationObserver(() => { if (ruotaPronta) return; ruotaPronta = true; queueMicrotask(() => { ruotaPronta = false; ruota(); }); })
+  .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'aria-checked', 'hidden', 'disabled'] });
+ruota();
+document.addEventListener('keydown', (e) => {
+  const b = e.target.closest && e.target.closest('[role=tab],[role=radio]'); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+  const g = gruppoDi(b); if (!g) return;
+  const v = sceglibili(g), i = v.indexOf(b), ver = g.getAttribute('role') === 'radiogroup';
+  let j = -1;
+  if (e.key === 'ArrowRight' || (ver && e.key === 'ArrowDown')) j = (i + 1) % v.length;
+  else if (e.key === 'ArrowLeft' || (ver && e.key === 'ArrowUp')) j = (i - 1 + v.length) % v.length;
+  else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = v.length - 1;
+  if (j < 0) return;
+  e.preventDefault(); v[j].focus(); v[j].click(); ruota();
+});
+// con la domanda aperta Tab resta dentro alla domanda
+document.addEventListener('keydown', (e) => {
+  const d = $('#domanda'); if (e.key !== 'Tab' || d.hidden) return;
+  const f = [...d.querySelectorAll('button')]; if (!f.length) return;
+  const a = document.activeElement, primo = f[0], ultimo = f[f.length - 1];
+  if (!d.contains(a)) { e.preventDefault(); primo.focus(); }
+  else if (e.shiftKey && a === primo) { e.preventDefault(); ultimo.focus(); }
+  else if (!e.shiftKey && a === ultimo) { e.preventDefault(); primo.focus(); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#domanda').hidden) chiudiDomanda(); else manda('chiudi'); } });
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('pre')) e.preventDefault(); });

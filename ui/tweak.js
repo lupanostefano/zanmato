@@ -126,7 +126,7 @@ function disegnaProve(t, fermo) {
   const prima = punta.length > 1 && punta[0].scrive > punta[1].scrive * 1.03 ? punta[0] : null;   // sotto il 3% è solo oscillazione
   let h = '';
   if (t.prove.length) {
-    h = '<h2>Prove fatte</h2>' + t.prove.map((p, i) => '<button class="prova" data-prova="' + i + '"' + (fermo ? ' disabled' : '') + '><b>' + (p.errore ? '<i>no</i>' : num(p.scrive)) + '</b><span>' + esc(racconta(t, p.valori)) +
+    h = '<h2>Prove fatte</h2>' + t.prove.map((p, i) => '<button class="prova" data-prova="' + i + '"' + (fermo ? ' disabled' : '') + '><b>' + (p.errore ? '<i>no</i>' : num(p.scrive)) + '</b><span class="sr">' + (p.errore ? 'prova non riuscita' : 'token al secondo scrivendo') + '</span><span>' + esc(racconta(t, p.valori)) +
       '<small>' + (p.errore ? esc(p.errore) : 'legge ' + num(p.legge) + (p.video ? ', ' + gb(p.video) + ' GB sulla scheda' : '')) + '</small></span><em>' + (uguali(t.ora, p.valori) ? 'in uso' : p === prima ? 'la più veloce' : '') + '</em></button>').join('');
   }
   const diversi = !uguali(t.iniziali, T.v);
