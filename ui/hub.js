@@ -155,9 +155,10 @@ function versioniHF(d, a) {
   const nota = !a.scheda ? 'Memoria video non rilevata.' : tot > libera ? 'I file superano la memoria video libera. Potrebbe essere lento.' : altro ? '' : 'Il contesto richiede altra memoria.';
   html(d.querySelector('.hf-info'), '<p class="hf-file" translate="no">' + esc(s.visibile) + '</p><p class="hf-peso">' + pesoHF(tot) +
     (a.scheda ? ' · ' + pesoHF(libera) + ' <span>video liberi</span>' : '') + '</p><p' + (tot > libera ? ' class="hf-attesa"' : '') + '>' + nota + '</p>');
-  const oc = S.harness && !S.harness.guasto && !S.harness.illeggibile;
+  const oc = S.harness && S.harness.opencode, altriH = (S.harness && S.harness.collegati) || [];
   if (!oc) s.collega = false;
-  hf('no-oc').hidden = !!oc || !!altro;
+  hf('no-oc').hidden = (!!oc && !altriH.length) || !!altro;
+  html(hf('no-oc'), altriH.length ? 'Gli altri harness collegati lo vedono da soli.' : 'OpenCode non disponibile');
   hf('collega').parentElement.hidden = !oc || !!altro;
   hf('prova').parentElement.hidden = !!altro;
   hf('collega').checked = s.collega;

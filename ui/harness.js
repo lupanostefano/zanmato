@@ -1,6 +1,6 @@
 'use strict';
-/* Scheda Harness: il programma che usa i modelli (per ora OpenCode), cosa sa fare ogni modello e le voci
-   del file di configurazione, da toccare invece che da scrivere. Arriva tutto pronto dall'app: qui si disegna e basta. */
+/* Scheda Harness: i programmi che usano i modelli (OpenCode, Claude Code, Codex, Copilot CLI, Pi), cosa sa fare ogni
+   modello e le scelte di ognuno. Arriva tutto pronto dall'app: qui si disegna e basta. */
 
 const H = { aperta: null, modello: null, altre: false };
 
@@ -39,26 +39,36 @@ function funzioniH(h) {
 }
 const gruppoH = (g) => '<section>' + (g.titolo ? '<div class="titolo"><h2>' + esc(g.titolo) + '</h2>' + (g.spiega ? percheH('#' + g.titolo, g.titolo) : '') + '</div>' : '') + spiegaH('#' + g.titolo, g.spiega) + g.voci.map(voceH).join('') + '</section>';
 
+/* Gli altri harness si aprono da qui: così usano i modelli locali, e aperti nel modo solito restano come sono. */
+function apriH(h) {
+  if (!h.ponte || !h.collegato || h.illeggibile) return '';
+  return '<section class="apri-h"><p>' + (h.provato ? 'Provato con questa versione: funziona.' : 'Aprilo da qui per usare i modelli locali. Zanmato deve restare acceso.') + '</p>' +
+    '<button class="tasto pieno" data-azh="apri">Apri in una cartella</button><button class="tasto" data-azh="prova"' + (h.inProva ? ' disabled' : '') + '>' + (h.inProva ? 'Provo…' : 'Prova') + '</button><button class="tasto" data-azh="comando">Copia il comando</button></section>';
+}
+
 function disegnaHarness() {
   const h = S.harness;
   $('nav [data-scheda="harness"]').hidden = !h;
   if (scheda !== 'harness') return;
   if (!h) return vai('riassunto');
 
-  let t = '<div class="testata"><strong>' + esc(h.nome) + (h.versione ? ' ' + esc(h.versione) : '') + '</strong><button class="tasto" data-azh="file">Mostra il file</button><p>Trovato su questo PC. ' +
-    (h.illeggibile ? '' : h.subito ? 'Quello che tocchi vale subito.' : 'Quello che tocchi vale dal prossimo avvio.') + '</p></div>';
+  let t = (h.programmi || []).length > 1 ? '<select id="h-programma" aria-label="Programma">' + h.programmi.map((x) => '<option translate="no" value="' + esc(x[0]) + '"' + (x[0] === h.k ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>' : '';
+  t += '<div class="testata"><strong>' + esc(h.nome) + (h.versione ? ' ' + esc(h.versione) : '') + '</strong>' + (h.ponte && !h.collegato ? '' : '<button class="tasto" data-azh="file">Mostra il file</button>') + '<p>Trovato su questo PC. ' +
+    (h.illeggibile || h.ponte && !h.collegato ? '' : h.ponte ? 'Quello che spegni vale subito, quello che accendi dalla prossima apertura.' : h.subito ? 'Quello che tocchi vale subito.' : 'Quello che tocchi vale dal prossimo avvio.') + '</p></div>';
   if (h.illeggibile) t += '<p class="nota-h rosso">' + esc(h.illeggibile) + '</p>';
   else {
+    t += apriH(h);
     const c = h.controlli, rimedi = c.filter((x) => x.tasto).length;
     if (c.length) {
       t += '<section class="controlli"><div class="titolo"><h2>Da sistemare</h2>' + (rimedi > 1 ? '<button class="tasto pieno" data-azh="tutto">Sistema tutto</button>' : '') + '</div>' +
         c.map((x) => '<div class="controllo"><p>' + esc(x.testo) + '</p>' + (x.tasto ? '<button class="tasto' + (rimedi === 1 ? ' pieno' : '') + '" data-rimedio="' + esc(x.k) + '">' + esc(x.tasto) + '</button>' : '') + '</div>').join('') + '</section>';
-    } else t += '<p class="nota-h">Tutto a posto: ' + esc(h.nome) + ' vede ' + (h.visti === 1 ? 'un modello' : num(h.visti) + ' modelli') + ' di questo llama.cpp, con il contesto giusto.</p>';
+    } else if (!h.ponte) t += '<p class="nota-h">Tutto a posto: ' + esc(h.nome) + ' vede ' + (h.visti === 1 ? 'un modello' : num(h.visti) + ' modelli') + ' di questo llama.cpp, con il contesto giusto.</p>';
     t += funzioniH(h) || (h.subito ? '' : '<p class="nota-h">Per dare funzioni diverse a ogni modello serve OpenCode 2.</p>');
     t += h.gruppi.filter((g) => !g.extra).map(gruppoH).join('');
-    t += '<button class="altre" data-altre aria-expanded="' + H.altre + '">Altre impostazioni</button>';
-    if (H.altre) t += h.gruppi.filter((g) => g.extra).map(gruppoH).join('');
-    t += '<p class="nota-h">Sono le impostazioni generali. Un progetto con un suo file opencode.json può averne di diverse.</p>';
+    if (h.gruppi.length) t += '<button class="altre" data-altre aria-expanded="' + H.altre + '">Altre impostazioni</button>';
+    if (H.altre && h.gruppi.length) t += h.gruppi.filter((g) => g.extra).map(gruppoH).join('');
+    if (!h.ponte) t += '<p class="nota-h">Sono le impostazioni generali. Un progetto con un suo file opencode.json può averne di diverse.</p>';
+    else t += '<p class="nota-h">Vale per il programma da terminale aperto da Zanmato. Le app e le estensioni di VS Code, e il programma aperto nel modo solito, restano come sono.</p>' + (h.collegato ? '<button class="tasto tutti" data-azh="scollega">Scollega</button>' : '');
   }
 
   const corpo = $('#h-corpo'), f = document.activeElement, chi = f && corpo.contains(f) ? [f.dataset.h, f.dataset.v, f.dataset.spiegaH] : null;
@@ -94,6 +104,10 @@ document.addEventListener('click', (e) => {
   if (b.dataset.copia) return chiedi('Stesse funzioni per tutti', 'Tutti i modelli avranno le funzioni accese e spente come qui.' + (S.harness.modelli.some((m) => m.k !== b.dataset.copia && m.voci.some((v) => v.adattatore)) ? ' L’adattatore per le immagini va acceso su ogni modello: serve una prova di caricamento.' : ''), 'Usa per tutti', () => cambiaH('copia:' + b.dataset.copia, true));
   if (b.dataset.rimedio) return cambiaH('rimedio:' + b.dataset.rimedio, true);
   if (b.dataset.azh === 'file') return manda('harnessFile');
+  if (b.dataset.azh === 'apri') return manda('harnessApri');
+  if (b.dataset.azh === 'prova') return chiedi('Provo davvero', 'Apro il programma senza finestra e gli faccio leggere una parola da un file di prova, con il modello iniziale. La prima volta può servire qualche minuto.', 'Prova', () => manda('harnessProva'));
+  if (b.dataset.azh === 'comando') { manda('copia', { testo: '& "' + S.harness.comando + '"' }); b.textContent = 'Copiato'; return setTimeout(() => { b.textContent = 'Copia il comando'; }, 1500); }
+  if (b.dataset.azh === 'scollega') return chiedi('Scollego il programma', 'Tolgo i file scritti da Zanmato per questo programma. Le scelte restano, se lo ricolleghi.', 'Scollega', () => cambiaH('scollega', true));
   if (b.dataset.azh) return cambiaH(b.dataset.azh, true);
   if (b.dataset.v) { if (b.getAttribute('aria-checked') !== 'true') cambiaH(b.dataset.h, b.dataset.v); return; }
   if (b.dataset.h) cambiaH(b.dataset.h, b.getAttribute('aria-checked') !== 'true');
@@ -101,6 +115,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   if (!e.target.matches('#scheda-harness select')) return;
   const n = e.target, v = n.value;
+  if (n.id === 'h-programma') { H.modello = H.aperta = null; n.blur(); return manda('harnessQuale', { k: v }); }
   if (n.id === 'h-modello') { H.modello = v; n.blur(); return disegnaHarness(); }
   n.blur(); cambiaH(n.dataset.h, v);
   $('#h-corpo')._h = ''; disegnaHarness();                       // finché l'app non conferma si vede il valore vero

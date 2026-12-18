@@ -354,6 +354,9 @@ namespace Zanmato
                     });
                     break;
                 case "harness": g.CambiaHarness(Json.Testo(m, "k"), Json.Val(m, "v")); MandaStato(); MandaLog(false); break;
+                case "harnessQuale": g.ScegliHarness(Json.Testo(m, "k")); MandaStato(); break;
+                case "harnessApri": { string d = ScegliCartella("Scegli la cartella del progetto"); if (d != "") g.ApriHarness(d); break; }
+                case "harnessProva": g.ProvaHarness(); break;
                 case "harnessLink":
                     string dove = Json.Testo(m, "k");
                     Process.Start(dove == "node" ? "https://nodejs.org/" : "https://huggingface.co/models?library=gguf&search=" + Uri.EscapeDataString(dove.Substring(dove.IndexOf(':') + 1) + " mmproj")); break;

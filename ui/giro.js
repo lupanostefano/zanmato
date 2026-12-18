@@ -71,7 +71,7 @@ const TAPPE = [
     sotto: '<p>' + (S.modelli.length ? 'È un file sul tuo disco. Sotto al nome c’è quanto pesa: più è grande, più memoria gli serve.' : 'Si scarica una volta sola. «Consigliato» vuol dire scelto per la memoria di questo PC.') + '</p>' }) },
   { scheda: 'tweak', filo: true, dove: () => (conManopole() ? $('#t-valori .manopola') : $('#giro-esempio')), esempio: () => !conManopole(),
     dice: () => ({ titolo: 'Muovi, misuri, vedi', sotto: '<p>In Tweak cambi un valore e premi Misura. Un numero grande ti dice quanto è cambiata la velocità, sul tuo PC.</p>' }) },
-  { scheda: 'opzioni', filo: true, dove: () => $('nav'), dice: () => ({ titolo: 'Il resto è quaggiù', sotto: '<p>' + ($('nav [data-scheda="harness"]').hidden ? '' : 'Harness decide che cosa può fare il modello in OpenCode. ') + 'Registro racconta che cosa è successo. In Opzioni ci sono i comandi a voce, la lingua e questo giro.</p>' }) },
+  { scheda: 'opzioni', filo: true, dove: () => $('nav'), dice: () => ({ titolo: 'Il resto è quaggiù', sotto: '<p>' + ($('nav [data-scheda="harness"]').hidden ? '' : 'Harness decide che cosa può fare il modello nei programmi che lo usano, come OpenCode o Claude Code. ') + 'Registro racconta che cosa è successo. In Opzioni ci sono i comandi a voce, la lingua e questo giro.</p>' }) },
   { pieno: true, scheda: 'riassunto', dove: () => $('#impronta'), dice: finale },
 ];
 // una volta sola, quando il primo modello è pronto: il momento in cui si capisce che funziona

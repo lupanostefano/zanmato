@@ -17,6 +17,7 @@ namespace Zanmato
         readonly Ricordi ricordi;
         readonly Tweak tweak;
         readonly OpenCode opencode;
+        readonly Altri altri;
         readonly UsoVideo video = new UsoVideo();
         readonly AutoResetEvent sveglia = new AutoResetEvent(false);
         readonly object chiaveStato = new object();
@@ -60,13 +61,13 @@ namespace Zanmato
             Log = new Registro(p.LogErr, p.LogOut);
             ricordi = new Ricordi(p.Dati);
             tweak = new Tweak(p);
-            opencode = new OpenCode(p);
+            opencode = new OpenCode(p); altri = new Altri(p, () => elenco, e => Guasto(p, e));
             Motore.SenzaVideo = Diretto && !Motore.LeggeVideo();
             if (File.Exists(p.Catalogo)) catalogo = Json.Lista(Json.Leggi(File.ReadAllText(p.Catalogo)));
         }
 
         public void Parti() { GuardaPosti(); giro = new Thread(Ciclo) { IsBackground = true, Name = "osservatore" }; giro.Start(); }
-        public void Ferma() { fine = true; Hub.Ferma(); scarico.Ferma(); sveglia.Set(); if (giro != null) giro.Join(3000); }
+        public void Ferma() { fine = true; altri.Ferma(); Hub.Ferma(); scarico.Ferma(); sveglia.Set(); if (giro != null) giro.Join(3000); }
         public void Sveglia() { sveglia.Set(); }
 
         void Ciclo()
@@ -74,7 +75,7 @@ namespace Zanmato
             bool primo = true;
             while (!fine)
             {
-                try { Osserva(primo); primo = false; }
+                try { Osserva(primo); primo = false; altri.Cura(); }
                 catch (Exception e) { Guasto(P, e); }
                 var c = Cambiato; if (c != null) c();
                 bool mosso = scarico.InCorso || Stato == "avvio" || inArresto || StatoModello == "carica" || StatoModello == "scarica";
@@ -315,7 +316,7 @@ namespace Zanmato
                     { "attivita", attivita }, { "velocita", velocita }, { "modello", modello },
                     { "schede", schede }, { "ram", ram }, { "riservata", riservata }, { "liberati", liberati },
                     { "avvioNome", avvio == null ? "" : avvio.Nome },
-                    { "harness", opencode.Pacco(elenco) }, { "aggiungi", Aggiunte() }, { "motore", MotorePacco() },
+                    { "harness", PaccoHarness() }, { "aggiungi", Aggiunte() }, { "motore", MotorePacco() },
                     { "prova", new Dictionary<string, object> { { "fase", fase }, { "id", faseId }, { "da", Tempo.Ms(faseDa) }, { "errore", guastoProva } } },
                     { "modelli", elenco.Select(m => {
                         string guasto; errori.TryGetValue(m.Id, out guasto);
@@ -764,17 +765,45 @@ namespace Zanmato
         }
         public void FermaScarico() { scarico.Ferma(); }
 
-        // ---------- scheda OpenCode ----------
+        // ---------- scheda Harness ----------
 
-        public string FileHarness { get { return opencode.FileConf; } }
+        string harness = "";                         // quello mostrato ora
+        Dictionary<string, object> PaccoHarness()
+        {
+            var suo = opencode.Pacco(elenco); var l = altri.Trovati().ToList(); if (suo != null) l.Insert(0, new[] { "opencode", "OpenCode" });
+            harness = l.Count == 0 ? "" : l.Any(x => x[0] == P.Harness) ? P.Harness : l[0][0]; if (harness == "") return null;
+            var r = harness == "opencode" ? suo : altri.Pacco(harness); if (r == null) return suo;
+            r["k"] = harness; r["programmi"] = l.ToArray(); r["opencode"] = suo != null && Json.Testo(suo, "guasto") == "" && !suo.ContainsKey("illeggibile"); r["collegati"] = altri.Collegati(); r["inProva"] = Volatile.Read(ref inProva) != 0; return r;
+        }
+        public string FileHarness { get { return harness == "opencode" ? opencode.FileConf : altri.FileDi(harness); } }
+        public string ComandoHarness { get { return harness == "opencode" ? "" : altri.Comando(harness); } }
+        public void ScegliHarness(string k) { P.Ricorda("Harness", k); }
+        public void ApriHarness(string dove)
+        {
+            string k = harness; if (k == "opencode") return;
+            altri.Apri(k, dove); Log.Scrivi("sistema", "ok", altri.Nome(k) + " aperto.", dove);
+        }
+        /// Apre davvero il programma, senza finestra, e controlla che sappia usare uno strumento con il modello locale.
+        public void ProvaHarness()
+        {
+            string k = harness; if (k == "opencode" || Interlocked.Exchange(ref inProva, 1) == 1) return;
+            var voce = Log.Scrivi("sistema", "corso", "Provo " + altri.Nome(k) + " con il modello locale."); sveglia.Set();
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                try { string no = altri.Prova(k); if (no == "") Log.Cambia(voce, "ok", altri.Nome(k) + " funziona: ha letto un file con il modello locale."); else Log.Cambia(voce, "errore", altri.Nome(k) + " non ha superato la prova.", no); altri.Esito(k, no == ""); }
+                catch (Exception e) { Guasto(P, e); Log.Cambia(voce, "errore", altri.Nome(k) + " non si è aperto.", e.Message); altri.Esito(k, false); }
+                finally { Interlocked.Exchange(ref inProva, 0); sveglia.Set(); }
+            });
+        }
+        int inProva;
         public void CambiaHarness(string k, object v)
         {
-            string parte = k.Split(':')[0];
+            string parte = k.Split(':')[0], chi = harness;
             if (parte == "daHub") return;
-            if (parte == "adattatore") { string id = k.Substring(11); Esegui("L'adattatore per le immagini", () => MettiAdattatore(id)); return; }
-            string copia; string fatto = opencode.Cambia(k, v, elenco, out copia);
+            if (parte == "adattatore") { string id = k.Substring(11); Esegui("L'adattatore per le immagini", () => MettiAdattatore(id, chi)); return; }
+            string copia = "", fatto = chi == "opencode" ? opencode.Cambia(k, v, elenco, out copia) : altri.Cambia(chi, k, v);
             if (fatto != "" && parte == "browser" && v is bool && (bool)v && !OpenCode.BrowserPronto()) PreparaBrowser();
-            if (fatto != "") Log.Scrivi("sistema", "ok", "OpenCode: " + fatto + ".", opencode.FileConf + (copia == "" ? "" : "\nCopia del file di prima: " + copia));
+            if (fatto != "") Log.Scrivi("sistema", "ok", altri.Nome(chi) + ": " + fatto + ".", chi != "opencode" ? "" : opencode.FileConf + (copia == "" ? "" : "\nCopia del file di prima: " + copia));
         }
 
         /// Scarica subito il componente del browser: altrimenti la prima chat partirebbe senza.
@@ -800,7 +829,7 @@ namespace Zanmato
         }
 
         /// Scrive mmproj in models.ini e prova a caricare il modello. Se non parte, rimette tutto com'era.
-        void MettiAdattatore(string id)
+        void MettiAdattatore(string id, string chi)
         {
             var m = Trova(id); if (m == null || m.Vista) return;
             string f = Gguf.Adattatore(m.File), copia; if (f == "") return;
@@ -811,7 +840,7 @@ namespace Zanmato
                 string dopo; annullato = false; Metti(m, scrivi(null), out dopo, true);
                 Log.Scrivi("modelli", "errore", m.Nome + " non parte con l'adattatore per le immagini: ho rimesso tutto com'era."); return;
             }
-            Trova(id); string altra; opencode.Cambia("immagini:" + opencode.ChiaveDi(id, elenco), true, elenco, out altra);
+            Trova(id); string altra; if (chi == "opencode") opencode.Cambia("immagini:" + opencode.ChiaveDi(id, elenco), true, elenco, out altra); else altri.Cambia(chi, "immagini:" + id + ":", true);
             Log.Scrivi("modelli", "ok", m.Nome + " ora vede le immagini.", copia == "" ? "" : "Copia della configurazione di prima: " + copia);
         }
 
