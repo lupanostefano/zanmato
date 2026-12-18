@@ -13,7 +13,7 @@ namespace Zanmato
     partial class OpenCode
     {
         public const string VersioneBrowser = "0.0.80";                // la versione provata: un aggiornamento non può cambiare le cose da solo
-        static readonly string[] SoloBrowser = { "browser_navigate", "browser_navigate_back", "browser_snapshot", "browser_click", "browser_type", "browser_fill_form",
+        internal static readonly string[] SoloBrowser = { "browser_navigate", "browser_navigate_back", "browser_snapshot", "browser_click", "browser_type", "browser_fill_form",
             "browser_select_option", "browser_press_key", "browser_wait_for", "browser_tabs", "browser_handle_dialog", "browser_take_screenshot", "browser_console_messages" };
 
         string CartellaAggancio { get { return Path.Combine(cartella, @"plugins\zanmato"); } }
@@ -68,7 +68,7 @@ namespace Zanmato
                 { "mio", new Dictionary<string, object> { { "type", "local" }, { "command", new[] { NodoFisso(), FileBrowser("cli.js"), "--browser", BrowserDelPc(), "--isolated" } } } } };
             else server[funzione] = new Dictionary<string, object> { { "nome", "manuali" }, { "mio", new Dictionary<string, object> { { "type", "remote" }, { "url", "https://mcp.context7.com/mcp" }, { "oauth", false } } } };
         }
-        static string BrowserDelPc()
+        internal static string BrowserDelPc()
         {
             // Edge c'è in ogni Windows: così non si scarica un altro browser
             var dove = new[] { Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.ProgramFiles };
@@ -87,12 +87,12 @@ namespace Zanmato
         public static string CartellaBrowser { get { return cartellaBrowser; } }
         /// Il node.exe da scrivere in OpenCode. La cartella di un programma dello Store cambia nome a ogni versione: lì se ne usa una copia accanto al componente.
         public static string NodoFisso() { string n = Nodo(); return Negozio.Dentro && n.StartsWith(Profilo.Radice + "\\", StringComparison.OrdinalIgnoreCase) ? Path.Combine(cartellaBrowser, "node.exe") : n; }
-        static string FileBrowser(string f) { return Path.Combine(cartellaBrowser, @"node_modules\@playwright\mcp\" + f); }
+        internal static string FileBrowser(string f) { return Path.Combine(cartellaBrowser, @"node_modules\@playwright\mcp\" + f); }
         public static bool BrowserPronto() { string f = FileBrowser("package.json"), n = NodoFisso(); return (n == "" || File.Exists(n)) && File.Exists(f) && File.Exists(FileBrowser("cli.js")) && File.ReadAllText(f).Contains("\"version\": \"" + VersioneBrowser + "\""); }
 
         // ---------- immagini ----------
 
-        static Modello ChiVede(IEnumerable<Modello> modelli) { return modelli.Where(m => m.Vista && m.Errore == "").OrderBy(m => m.Gb).FirstOrDefault(); }
+        internal static Modello ChiVede(IEnumerable<Modello> modelli) { return modelli.Where(m => m.Vista && m.Errore == "").OrderBy(m => m.Gb).FirstOrDefault(); }
         string[] Entrate(Scritto x) { return x.N["capabilities"] != null ? x.Sotto("capabilities", "input") : x.N["modalities"] != null ? x.Sotto("modalities", "input") : x.Sotto(x.Via[0] == "providers" ? "capabilities" : "modalities", "input"); }
         bool RiceveImmagini(Scritto x) { var n = doc.Radice.Vai(Entrate(x)); return n != null && n.Voci.Any(v => v.Testo == "image"); }
         void Immagini(Scritto x, bool si)
@@ -109,7 +109,7 @@ namespace Zanmato
         /// Dove OpenCode mette i valori che passano a llama.cpp così come sono.
         static string[] Corpo(Scritto x, params string[] resto) { return x.Sotto(new[] { x.Via[0] == "providers" ? "body" : "options", "chat_template_kwargs" }.Concat(resto).ToArray()); }
         static string Riga(Modello m, string nome) { string t; return m.Proprie.TryGetValue(nome, out t) || m.Comuni.TryGetValue(nome, out t) ? t : ""; }
-        static bool RagionaDiSuo(Modello m) { return !(Regex.IsMatch(Riga(m, "chat-template-kwargs"), @"enable_thinking""\s*:\s*false") || Riga(m, "reasoning") == "off" || Riga(m, "reasoning-budget") == "0"); }
+        internal static bool RagionaDiSuo(Modello m) { return !(Regex.IsMatch(Riga(m, "chat-template-kwargs"), @"enable_thinking""\s*:\s*false") || Riga(m, "reasoning") == "off" || Riga(m, "reasoning-budget") == "0"); }
         static string Spento(string leva) { return leva == "enable_thinking" ? "" : "none"; }
         bool Ragiona(Scritto x, Modello m, string leva)
         {
@@ -127,7 +127,18 @@ namespace Zanmato
 
         // ---------- voci della pagina ----------
 
-        static Dictionary<string, object> Ferma(Dictionary<string, object> voce, string tasto, string azione) { voce["ferma"] = true; voce["tasto"] = tasto; voce["azione"] = azione; return voce; }
+        // spiegazioni uguali per tutti gli harness
+        internal const string SpiegaImmagini = "<b>Puoi allegare una foto o una schermata.</b><br>I modelli che ci vedono hanno un adattatore, il file <b>mmproj</b>. Agli altri le immagini le descrive a parole un modello che ci vede: funziona, ma è più lento e qualche dettaglio si perde.<br>Vale per foto, disegni e schermate. Più immagini insieme vengono confrontate fra loro. Le descrizioni possono contenere errori.",
+            SpiegaVideo = "<b>Gli indichi un file video e racconta cosa succede, in ordine e con i secondi.</b> Non sente l’audio.<br>",
+            SpiegaVideo2 = "Usa clip brevi: ogni secondo occupa circa 230 token, di più se il video è grande. A llama.cpp serve ffmpeg, gratuito: se manca, te lo dice il modello in chat.",
+            SpiegaBrowser = "<b>Apre siti, clicca, compila e guarda le pagine</b>, anche quelle che stai costruendo.<br>",
+            SpiegaBrowser2 = "Apre una finestra di Edge separata, senza i tuoi accessi. Il componente è Playwright MCP di Microsoft, gratuito.",
+            SpiegaBrowser3 = "<br><b>Attenzione:</b> quello che c'è scritto in una pagina entra nella chat e può influenzare il modello.",
+            SpiegaManuali = "<b>Per chi programma:</b> consulta la documentazione di oggi invece di andare a memoria. Un modello locale conosce solo quello che c'era quando è stato addestrato.<br>Usa Context7, gratuito: riceve il nome della libreria e la domanda.",
+            SpiegaRagiona = "<b>Pensa per conto suo, poi risponde.</b><br><b>Acceso:</b> meglio sui problemi difficili, ma aspetti di più. <b>Spento:</b> risponde subito, adatto alle cose semplici.",
+            SpiegaAiutanti = "<b>Apre una seconda chat per un compito a parte</b>, così la principale resta leggera.<br>Con llama.cpp che risponde a uno alla volta, i compiti si mettono in fila: spegnerlo rende un modello piccolo più diretto.";
+
+        internal static Dictionary<string, object> Ferma(Dictionary<string, object> voce, string tasto, string azione) { voce["ferma"] = true; voce["tasto"] = tasto; voce["azione"] = azione; return voce; }
 
         /// Un modello e quello che sa fare dentro OpenCode.
         object[] Squadra()
@@ -139,7 +150,7 @@ namespace Zanmato
                 string k = Chiave(x) + ":"; var voci = new List<object>(); Dictionary<string, object> v;
 
                 string presta = Scelta(x, "occhi") as string; var adattatore = m.Vista ? "" : Gguf.Adattatore(m.File);
-                string spiega = "<b>Puoi allegare una foto o una schermata.</b><br>I modelli che ci vedono hanno un adattatore, il file <b>mmproj</b>. Agli altri le immagini le descrive a parole un modello che ci vede: funziona, ma è più lento e qualche dettaglio si perde.<br>Vale per foto, disegni e schermate. Più immagini insieme vengono confrontate fra loro. Le descrizioni possono contenere errori.";
+                string spiega = SpiegaImmagini;
                 if (m.Vista) v = Voce("immagini:" + k, "leva", "Vedere le immagini", "Ci vede da solo", RiceveImmagini(x), spiega);
                 else if (adattatore != "") { v = Voce("immagini:" + k, "leva", "Vedere le immagini", "L'adattatore è già sul disco", false, spiega); v["adattatore"] = Path.GetFileName(adattatore); }
                 else if (occhi != null) v = Voce("immagini:" + k, "leva", "Vedere le immagini", "Gliele descrive " + occhi.Nome, presta != null, spiega + "<br>Per ogni immagine nuova llama.cpp cambia modello due volte.");
@@ -147,15 +158,15 @@ namespace Zanmato
                 voci.Add(v);
 
                 var guarda = m.Vista ? m : occhi;
-                v = Voce("video:" + k, "leva", "Guardare i video", "Circa 100 token in ogni chat", Scelta(x, "video") != null, "<b>Gli indichi un file video e racconta cosa succede, in ordine e con i secondi.</b> Non sente l’audio.<br>" + (m.Vista ? "" : "Lo guarda " + (occhi == null ? "un modello che ci vede" : Innocuo(occhi.Nome)) + " al posto suo.<br>") +
-                    "Usa clip brevi: ogni secondo occupa circa 230 token, di più se il video è grande. A llama.cpp serve ffmpeg, gratuito: se manca, te lo dice il modello in chat.");
+                v = Voce("video:" + k, "leva", "Guardare i video", "Circa 100 token in ogni chat", Scelta(x, "video") != null, SpiegaVideo + (m.Vista ? "" : "Lo guarda " + (occhi == null ? "un modello che ci vede" : Innocuo(occhi.Nome)) + " al posto suo.<br>") +
+                    SpiegaVideo2);
                 if (guarda == null) { v["ferma"] = true; v["sotto"] = "Serve un modello che vede le immagini"; } else if (Motore.SenzaVideo) { v["ferma"] = true; v["sotto"] = "Serve ffmpeg: si aggiunge dal setup di Zanmato"; } else if (!m.Vista) v["sotto"] = "Li guarda " + occhi.Nome;
                 voci.Add(v);
 
                 string suo = GiaSuo("browser");
-                v = Voce("browser:" + k, "leva", "Usare il browser", "Circa 2.400 token in ogni chat", DaServer(x, "browser"), "<b>Apre siti, clicca, compila e guarda le pagine</b>, anche quelle che stai costruendo.<br>" +
-                    (suo != "" ? "Usa il tuo strumento «" + Innocuo(suo) + "», con le tue impostazioni." : "Apre una finestra di Edge separata, senza i tuoi accessi. Il componente è Playwright MCP di Microsoft, gratuito.") +
-                    "<br><b>Attenzione:</b> quello che c'è scritto in una pagina entra nella chat e può influenzare il modello.");
+                v = Voce("browser:" + k, "leva", "Usare il browser", "Circa 2.400 token in ogni chat", DaServer(x, "browser"), SpiegaBrowser +
+                    (suo != "" ? "Usa il tuo strumento «" + Innocuo(suo) + "», con le tue impostazioni." : SpiegaBrowser2) +
+                    SpiegaBrowser3);
                 if (suo == "" && !node) Ferma(v, "Scarica Node.js", "node"); else if (suo != "") v["sotto"] = "Con il tuo strumento «" + suo + "»";
                 voci.Add(v);
 
@@ -165,11 +176,11 @@ namespace Zanmato
                 voci.Add(v);
 
                 suo = GiaSuo("manuali");
-                voci.Add(Voce("manuali:" + k, "leva", "Leggere manuali aggiornati", suo != "" ? "Con il tuo strumento «" + suo + "»" : "Circa 1.300 token in ogni chat", DaServer(x, "manuali"), "<b>Per chi programma:</b> consulta la documentazione di oggi invece di andare a memoria. Un modello locale conosce solo quello che c'era quando è stato addestrato.<br>Usa Context7, gratuito: riceve il nome della libreria e la domanda."));
+                voci.Add(Voce("manuali:" + k, "leva", "Leggere manuali aggiornati", suo != "" ? "Con il tuo strumento «" + suo + "»" : "Circa 1.300 token in ogni chat", DaServer(x, "manuali"), SpiegaManuali));
 
                 string leva = Gguf.Ragiona(m.File);
-                if (leva != "") voci.Add(Voce("ragiona:" + k, "leva", "Ragionare prima di rispondere", "", Ragiona(x, m, leva), "<b>Pensa per conto suo, poi risponde.</b><br><b>Acceso:</b> meglio sui problemi difficili, ma aspetti di più. <b>Spento:</b> risponde subito, adatto alle cose semplici."));
-                voci.Add(Voce("aiutanti:" + k, "leva", "Affidare compiti ad aiutanti", "Circa 600 token in ogni chat", !(Scelta(x, "aiutanti") is bool), "<b>Apre una seconda chat per un compito a parte</b>, così la principale resta leggera.<br>Con llama.cpp che risponde a uno alla volta, i compiti si mettono in fila: spegnerlo rende un modello piccolo più diretto."));
+                if (leva != "") voci.Add(Voce("ragiona:" + k, "leva", "Ragionare prima di rispondere", "", Ragiona(x, m, leva), SpiegaRagiona));
+                voci.Add(Voce("aiutanti:" + k, "leva", "Affidare compiti ad aiutanti", "Circa 600 token in ogni chat", !(Scelta(x, "aiutanti") is bool), SpiegaAiutanti));
 
                 r.Add(new Dictionary<string, object> { { "k", Chiave(x) }, { "nome", x.Nome }, { "id", x.Id }, { "voci", voci.ToArray() } });
             }
@@ -178,7 +189,7 @@ namespace Zanmato
 
         // ---------- modifiche ----------
 
-        static readonly string[][] Nomi = { new[] { "immagini", "vedere le immagini" }, new[] { "video", "guardare i video" }, new[] { "browser", "usare il browser" }, new[] { "ricerca", "cercare sul web" }, new[] { "manuali", "leggere manuali aggiornati" }, new[] { "ragiona", "ragionare" }, new[] { "aiutanti", "affidare compiti" } };
+        internal static readonly string[][] Nomi = { new[] { "immagini", "vedere le immagini" }, new[] { "video", "guardare i video" }, new[] { "browser", "usare il browser" }, new[] { "ricerca", "cercare sul web" }, new[] { "manuali", "leggere manuali aggiornati" }, new[] { "ragiona", "ragionare" }, new[] { "aiutanti", "affidare compiti" } };
 
         string Funzione(string cosa, string chi, bool si)
         {

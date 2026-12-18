@@ -42,7 +42,7 @@ namespace Zanmato
             }
         }
 
-        static string Casa(Environment.SpecialFolder dove, string resto) { return Path.Combine(Environment.GetFolderPath(dove), resto); }
+        internal static string Casa(Environment.SpecialFolder dove, string resto) { return Path.Combine(Environment.GetFolderPath(dove), resto); }
         void Cerca()
         {
             if ((DateTime.Now - cercatoAlle).TotalSeconds < 60) return;
@@ -130,8 +130,8 @@ namespace Zanmato
         }
         List<Scritto> DiQui() { var c = Collegati(); return Tutti().Where(m => c.Any(x => x[0] == m.Via[0] && x[1] == m.Via[1])).ToList(); }
 
-        static long Contesto(Modello m) { return m.Contesto > 0 ? m.Contesto : Gguf.Leggi(m.File).Contesto; }
-        static long Uscita(long contesto) { return Math.Max(1024, Math.Min(32768, contesto / 4)); }
+        internal static long Contesto(Modello m) { return m.Contesto > 0 ? m.Contesto : Gguf.Leggi(m.File).Contesto; }
+        internal static long Uscita(long contesto) { return Math.Max(1024, Math.Min(32768, contesto / 4)); }
 
         static Dictionary<string, object> Nuovo(Modello m, bool nativa, bool strumenti = true, bool immagini = true)
         {
@@ -207,7 +207,7 @@ namespace Zanmato
                     Testo = "OpenCode può leggere e modificare anche fuori dalla cartella del progetto, senza chiedere. Prima della versione 2 chiedeva." });
             return r;
         }
-        static string Cifra(double n) { return n.ToString("#,0", CultureInfo.GetCultureInfo("it-IT")); }
+        internal static string Cifra(double n) { return n.ToString("#,0", CultureInfo.GetCultureInfo("it-IT")); }
 
         void Doppioni(Nodo n, string[] via, List<Controllo> r)
         {
@@ -311,16 +311,16 @@ namespace Zanmato
 
         // ---------- voci della pagina ----------
 
-        static Dictionary<string, object> Voce(string k, string tipo, string nome, string sotto, object valore, string spiega, params string[] scelte)
+        internal static Dictionary<string, object> Voce(string k, string tipo, string nome, string sotto, object valore, string spiega, params string[] scelte)
         {
             return new Dictionary<string, object> { { "k", k }, { "tipo", tipo }, { "nome", nome }, { "sotto", sotto }, { "valore", valore }, { "spiega", spiega },
                 { "scelte", Enumerable.Range(0, scelte.Length / 2).Select(i => new[] { scelte[2 * i], scelte[2 * i + 1] }).ToArray() } };
         }
-        static Dictionary<string, object> Gruppo(string titolo, string spiega, IEnumerable<object> voci) { return new Dictionary<string, object> { { "titolo", titolo }, { "spiega", spiega }, { "voci", voci.ToArray() } }; }
-        static object Extra(Dictionary<string, object> g) { g["extra"] = true; return g; }            // sta sotto "Altre impostazioni"
-        static string Innocuo(string t) { return Registro.Pulisci(t).Replace("&", "&amp;").Replace("<", "&lt;"); }
+        internal static Dictionary<string, object> Gruppo(string titolo, string spiega, IEnumerable<object> voci) { return new Dictionary<string, object> { { "titolo", titolo }, { "spiega", spiega }, { "voci", voci.ToArray() } }; }
+        internal static object Extra(Dictionary<string, object> g) { g["extra"] = true; return g; }            // sta sotto "Altre impostazioni"
+        internal static string Innocuo(string t) { return Registro.Pulisci(t).Replace("&", "&amp;").Replace("<", "&lt;"); }
 
-        static readonly string[][] Permessi = {
+        internal static readonly string[][] Permessi = {
             new[] { "edit", "Modifica i file", "Creare, cambiare e cancellare file del progetto." },
             new[] { "shell", "Esegue comandi", "Lanciare programmi dal terminale: prove, installazioni, git. È il permesso più potente: un comando può fare tutto quello che puoi fare tu." },
             new[] { "external_directory", "Esce dal progetto", "Leggere e scrivere file in altre cartelle del PC." },
@@ -457,7 +457,7 @@ namespace Zanmato
                 else Scrivi(x[0], x[1], x[2]);
             }
         }
-        static void Sostituisci(string f, string testo, string atteso)
+        internal static void Sostituisci(string f, string testo, string atteso)
         {
             string nuovo = f + "." + Guid.NewGuid().ToString("N");
             try

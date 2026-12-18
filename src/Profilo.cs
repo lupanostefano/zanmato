@@ -36,6 +36,9 @@ namespace Zanmato
         public string Schede = "";                             // pezzi di nome nell'ordine di quello script; vuoto = tutte le schede
         public string Aggiorna = "";                           // vuoto = avvisa, solo = si aggiorna da solo, mai = controlla solo se richiesto
         public string OpenCode = "";                           // cartella della configurazione di OpenCode; vuota = quella dell'utente
+        public string Harness = "";                            // harness mostrato nella scheda: opencode, claude, codex, copilot, pi; vuoto = il primo trovato
+        public int Ponte = 0;                                    // porta del ponte per gli altri harness; 0 = la prima libera, scelta una volta sola
+        public string HarnessCasa = "";                        // per le prove: cartella con i programmi (bin) e le loro configurazioni, al posto di quelle dell'utente
         public string VoceModo = "";                           // vuoto = spenta, tasto = Ctrl destro tenuto premuto, sempre = microfono aperto per tutti i comandi
         public string VoceModello = "", VoceScheda = "";       // file del modello voce; CUDA0, Vulkan1... o cpu, vuoto = la scheda più libera
 
