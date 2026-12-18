@@ -1,17 +1,17 @@
-# Crea uscita\Zanmato-<versione>.msix per il Microsoft Store. Prima servono compila.ps1 e setup\prepara.ps1. Non si firma: lo fa Microsoft.
+# Crea uscita\Zanmato-<versione>.msix per il Microsoft Store. Prima servono compila.ps1 e setup\prepara.ps1 -Cuda: dentro ci sono tutti e due i motori, così chi installa non deve aggiungere niente. Non si firma: lo fa Microsoft.
 # -SoloCartella prepara solo uscita\negozio, da provare con: Add-AppxPackage -Register uscita\negozio\AppxManifest.xml
 param([string]$Strumenti = '', [switch]$SoloCartella)
 $ErrorActionPreference = 'Stop'
 $qui = Split-Path -Parent $MyInvocation.MyCommand.Path; $radice = Split-Path -Parent $qui; $pronto = "$radice\setup\pronto"; $dove = "$radice\uscita\negozio"
-foreach ($f in "$radice\Zanmato.exe", "$pronto\motore\vulkan\llama-server.exe", "$pronto\ffmpeg\ffmpeg.exe", "$pronto\node\node.exe") { if (-not (Test-Path $f)) { throw "Manca $f" } }
+foreach ($f in "$radice\Zanmato.exe", "$pronto\motore\vulkan\llama-server.exe", "$pronto\motore\cuda\llama-server.exe", "$pronto\motore\cuda\ggml-cuda.dll", "$pronto\ffmpeg\ffmpeg.exe", "$pronto\node\node.exe") { if (-not (Test-Path $f)) { throw "Manca $f" } }
 if (-not $Strumenti) { $Strumenti = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 | Split-Path }
 if (-not $Strumenti) { throw 'Manca makeappx.exe (Windows SDK)' }
 
 if (Test-Path $dove) { Remove-Item -LiteralPath $dove -Recurse -Force }
-foreach ($d in 'lib', 'ui', 'agganci', 'motore\vulkan', 'ffmpeg', 'node', 'Assets') { [void](New-Item -ItemType Directory -Force "$dove\$d") }
+foreach ($d in 'lib', 'ui', 'agganci', 'motore\vulkan', 'motore\cuda', 'ffmpeg', 'node', 'Assets') { [void](New-Item -ItemType Directory -Force "$dove\$d") }
 Copy-Item "$radice\Zanmato.exe" $dove; Copy-Item "$radice\lib\*.dll" "$dove\lib"
 foreach ($d in 'ui', 'agganci') { Copy-Item "$radice\$d\*" "$dove\$d" -Recurse }
-Copy-Item "$pronto\motore\vulkan\*" "$dove\motore\vulkan" -Recurse
+foreach ($x in 'vulkan', 'cuda') { Copy-Item "$pronto\motore\$x\*" "$dove\motore\$x" -Recurse }
 foreach ($d in 'ffmpeg', 'node') { Copy-Item "$pronto\$d\*" "$dove\$d" -Recurse }
 Copy-Item "$radice\LICENSE" "$dove\LICENSE.txt"
 foreach ($f in 'TRADEMARK', 'THIRD-PARTY-NOTICES') { Copy-Item "$radice\$f.md" "$dove\$f.txt" }

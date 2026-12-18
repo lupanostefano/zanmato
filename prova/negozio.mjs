@@ -4,17 +4,25 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { apri } from './pagina.mjs';
 
-const [oc, dati, modelli, programma] = process.argv.slice(2);
+const [oc, dati, modelli, programma, accendi] = process.argv.slice(2);
 let no = 0; const vero = (v, t) => { console.log((v ? '  ok   ' : '  NO   ') + t); if (!v) no++; };
 const p = await apri();
 try {
   vero(fs.existsSync(path.join(dati, 'impostazioni.json')), 'le impostazioni si vedono anche da fuori');
   vero(await p.js('S.novita.negozio === true'), 'sa di venire dallo Store');
+  vero(await p.js('S.motore.cuda && S.motore.vulkan'), 'porta con sé tutti e due i motori; qui sceglie ' + await p.js('S.motore.ora'));
   for (const v of [true, false]) { await p.js(`manda('autostart', { v: ${v} })`); await p.aspetta('S.autostart === ' + v, 10000, 'avvio con Windows'); }
   vero(true, 'apertura con Windows accesa e spenta');
 
   await p.js(`manda('aggiungiModelli', { cartella: ${JSON.stringify(modelli)} })`); await p.aspetta('S.modelli.length > 0', 20000, 'modello in elenco');
   vero(fs.existsSync(path.join(dati, 'models.ini')), 'l\'elenco dei modelli si vede da fuori');
+  if (accendi) for (const motore of ['', 'vulkan', 'cuda']) {      // con un modello vero: ogni motore parte e risponde
+    if (motore) { await p.js(`manda('motore', { v: '${motore}' })`); await p.aspetta(`S.motore.ora === '${motore}'`, 10000, 'cambio del motore'); }
+    await p.js("manda('accendi', { id: S.modelli[0].id })"); await p.aspetta("S.stato === 'acceso' && S.modello?.stato === 'pronto'", 120000, 'modello pronto');
+    const r = await fetch('http://127.0.0.1:' + await p.js('S.porta') + '/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: await p.js('S.modello.id'), max_tokens: 60, messages: [{ role: 'user', content: 'Count to thirty.' }] }) }).then((x) => x.json());
+    vero(r.usage?.completion_tokens > 5, (motore ? 'motore ' + motore : 'appena installato, senza scegliere niente') + ': risponde, ' + Math.round(r.timings?.predicted_per_second) + ' token al secondo, su ' + await p.js("S.modello.schede.map((x) => x.nome).join(' e ')"));
+    await p.js("manda('spegni')"); await p.aspetta("S.stato === 'spento'", 30000, 'spegnimento');
+  }
   await p.js(`manda('harness', { k: 'tutto', v: true })`);
   const voce = `(() => { for (const m of S.harness?.modelli || []) for (const v of m.voci || []) if (v.k.startsWith('browser:')) return v; return null; })()`;
   await p.aspetta(voce + ' !== null', 15000, 'modello collegato a OpenCode');

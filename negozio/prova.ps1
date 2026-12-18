@@ -1,6 +1,6 @@
 ﻿# Prova Zanmato dentro il suo pacchetto: registra uscita\negozio (serve la modalità sviluppatore) oppure installa -Msix, che deve essere firmato.
-# Usa un profilo e una cartella OpenCode di prova. Alla fine toglie il pacchetto. -Altro: un comando in più da eseguire dentro il pacchetto.
-param([string]$Msix = '', [string]$Modelli = '', [string]$Altro = '', [string]$AltroArgomenti = '')
+# Usa un profilo e una cartella OpenCode di prova. Alla fine toglie il pacchetto. -Accendi: con -Modelli, prova i due motori. -Altro: un comando in più da eseguire dentro il pacchetto.
+param([string]$Msix = '', [string]$Modelli = '', [switch]$Accendi, [string]$Altro = '', [string]$AltroArgomenti = '')
 $ErrorActionPreference = 'Stop'
 $radice = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path); $nome = 'HikariHasegawa.Zanmato'
 if (Get-AppxPackage $nome) { throw 'Zanmato dello Store è già installato: non lo tocco' }
@@ -23,7 +23,7 @@ try {
     @{ Nome = 'Store'; Porta = 24812; Lingua = 'it'; OpenCode = "$d\oc"; CartellaGguf = "$d\modelli" } | ConvertTo-Json | Set-Content "$d\test.json" -Encoding UTF8
     Set-Content "$d\avvia.cmd" "@set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`r`n@start `"`" `"$($k.InstallLocation)\Zanmato.exe`" --profilo `"$d\test.json`"" -Encoding ASCII
     Invoke-CommandInDesktopPackage -PackageFamilyName $k.PackageFamilyName -AppId Zanmato -Command cmd.exe -Args "/c `"$d\avvia.cmd`""
-    & node "$radice\prova\negozio.mjs" "$d\oc" $dati $Modelli $k.InstallLocation; $esito = $LASTEXITCODE
+    & node "$radice\prova\negozio.mjs" "$d\oc" $dati $Modelli $k.InstallLocation $(if ($Accendi) { 'accendi' }); $esito = $LASTEXITCODE
     if ($Altro) {
         Set-Content "$d\altro.cmd" "@`"$Altro`" $($AltroArgomenti.Replace('{app}', $k.InstallLocation)) > `"$d\altro.txt`" 2>&1`r`n@echo uscita %errorlevel% >> `"$d\altro.txt`"`r`n@echo fine > `"$d\altro.fine`"" -Encoding Default
         Invoke-CommandInDesktopPackage -PackageFamilyName $k.PackageFamilyName -AppId Zanmato -Command cmd.exe -Args "/c `"$d\altro.cmd`""

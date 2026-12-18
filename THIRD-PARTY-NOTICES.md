@@ -10,8 +10,8 @@ Each one keeps its own license. None of them has been modified.
 |---|---|---|---|
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) (Vulkan build) | b12977 | MIT | inside the setup |
 | [LLVM OpenMP runtime](https://openmp.llvm.org/) (`libomp.dll`, part of llama.cpp builds) | - | Apache 2.0 with LLVM exceptions | inside the setup |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) (CUDA build) | b12977 | MIT | downloaded by the setup if you choose the NVIDIA engine |
-| NVIDIA CUDA runtime libraries (`cudart`, `cublas`) | 13.5 | [NVIDIA CUDA EULA](https://docs.nvidia.com/cuda/eula/index.html) | downloaded from the llama.cpp release page if you choose the NVIDIA engine |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) (CUDA build) | b12977 | MIT | downloaded by the setup if you choose the NVIDIA engine; included in the Microsoft Store version |
+| NVIDIA CUDA runtime libraries (`cudart`, `cublas`) | 13.5 | [NVIDIA CUDA EULA](https://docs.nvidia.com/cuda/eula/index.html) | downloaded from the llama.cpp release page if you choose the NVIDIA engine; included in the Microsoft Store version |
 | [FFmpeg](https://ffmpeg.org/) shared libraries, `ffmpeg.exe`, `ffprobe.exe` | 9.1 (`b19b76de55`) | LGPL 2.1 or later / LGPL 3 | inside the setup, optional |
 | [Node.js](https://nodejs.org/) with npm | 26.15.1 | MIT and others, see `node\LICENSE` | inside the setup, optional |
 | [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) SDK libraries | see `lib` | Microsoft, BSD-style | inside the setup |

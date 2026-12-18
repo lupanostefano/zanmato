@@ -1,5 +1,5 @@
 ﻿# Scarica i componenti del setup (versioni e impronte in componenti.json) e li mette pronti in setup\pronto.
-# Con -Cuda prepara anche il motore NVIDIA: il setup lo scarica da solo, serve solo per le prove.
+# Con -Cuda prepara anche il motore NVIDIA: il setup lo scarica da solo, il pacchetto dello Store lo porta con sé.
 param([switch]$Cuda)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $qui = Split-Path -Parent $MyInvocation.MyCommand.Path

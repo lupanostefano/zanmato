@@ -13,7 +13,7 @@ jobs:
         shell: powershell
         run: |
           ./compila.ps1
-          ./setup/prepara.ps1
+          ./setup/prepara.ps1 -Cuda
           ./negozio/crea.ps1
       - name: Windows App Certification Kit, then installed and used
         shell: powershell
