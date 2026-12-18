@@ -13,3 +13,4 @@ First public version.
 - Updates: it tells you, installs them by itself, or never checks. You choose.
 - Voice: hold Right Ctrl to dictate or give commands, or keep the microphone always on to give any command. Runs on your card with a local voice model.
 - English and Italian.
+- Free software under the GPLv3. The name and the logo are reserved.

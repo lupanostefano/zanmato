@@ -174,8 +174,16 @@ cd zanmato
 
 The code is in C# (`src`), with the window in plain HTML, CSS and JavaScript (`ui`). Names and comments are in Italian.
 
+## License
+
+Copyright © 2026 Stefano Lupano. Zanmato is free software under the [GNU General Public License, version 3 only](LICENSE), without any warranty. You can use it, study it, change it and share it. If you distribute a modified version, its source code must be available under the same license.
+
+The name Zanmato, the logo and the icon are not covered by that license: a modified version needs its own. [What you can do with them](TRADEMARK.md).
+
+Additional permission under section 7 of the GPL: you may combine Zanmato with the Microsoft Edge WebView2 libraries and runtime and distribute the result. The other programs in the setup are separate and keep [their own licenses](THIRD-PARTY-NOTICES.md).
+
 ## Credits
 
-Zanmato is made by [Stefano Lupano](https://github.com/lupanostefano), under the [GPLv3 license](LICENSE). It stands on [llama.cpp](https://github.com/ggml-org/llama.cpp), [FFmpeg](https://ffmpeg.org), [Node.js](https://nodejs.org) and [Playwright MCP](https://github.com/microsoft/playwright-mcp): their licenses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Voice control uses [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF) by the Qwen team (Apache 2.0), downloaded only when you ask for it.
+Zanmato is made by [Stefano Lupano](https://github.com/lupanostefano). It stands on [llama.cpp](https://github.com/ggml-org/llama.cpp), [FFmpeg](https://ffmpeg.org), [Node.js](https://nodejs.org) and [Playwright MCP](https://github.com/microsoft/playwright-mcp): their licenses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Voice control uses [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF) by the Qwen team (Apache 2.0), downloaded only when you ask for it.
 
 If Zanmato is useful to you, a star helps other people find it. You can also [buy me a coffee](https://ko-fi.com/hikari22).

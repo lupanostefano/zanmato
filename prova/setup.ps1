@@ -13,7 +13,7 @@ $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 Invoke-Setup @('/TASKS="avvio"', "/COMPONENTS=`"$Componenti`"")
 Assert-Vero ((Get-ItemProperty $run).Zanmato -like '*Zanmato.exe*') 'avvio automatico attivo'
 Get-Content $log | Select-String 'Scheda:' | ForEach-Object { Write-Host "      $($_.Line)" }
-foreach ($f in 'Zanmato.exe', 'lib\WebView2Loader.dll', 'ui\index.html', 'motore\vulkan\llama-server.exe', 'THIRD-PARTY-NOTICES.txt', 'unins000.exe') { Assert-Vero (Test-Path "$dove\$f") "c'è $f" }
+foreach ($f in 'Zanmato.exe', 'lib\WebView2Loader.dll', 'ui\index.html', 'motore\vulkan\llama-server.exe', 'LICENSE.txt', 'TRADEMARK.txt', 'THIRD-PARTY-NOTICES.txt', 'unins000.exe') { Assert-Vero (Test-Path "$dove\$f") "c'è $f" }
 Assert-Vero ((Test-Path "$dove\ffmpeg\ffmpeg.exe") -eq ($Componenti -match 'ffmpeg')) 'ffmpeg come scelto'
 Assert-Vero ((Test-Path "$dove\node\node.exe") -eq ($Componenti -match 'node')) 'Node.js come scelto'
 Assert-Vero ((Test-Path "$dove\motore\cuda\ggml-cuda.dll") -eq ($Componenti -match 'cuda')) 'motore NVIDIA come scelto'
@@ -64,6 +64,7 @@ if ($Modello) {
     try { & node "$qui\collaudo.mjs" $Foto $Lingua; if ($LASTEXITCODE) { Write-Diagnosi; throw 'Collaudo non riuscito' } }
     finally { foreach ($f in 'errori.txt', 'server.out.log', 'server.err.log', 'models.ini', 'impostazioni.json') { if (Test-Path "$dati\$f") { Copy-Item "$dati\$f" $Foto } } }
     Assert-Vero (-not (Test-Path "$dati\errori.txt")) 'nessun guasto interno'
+    Assert-Vero ((Get-Content "$dati\impostazioni.json" -Raw | ConvertFrom-Json).Giro -eq 'fatto') 'il giro guidato è ricordato e non torna'
 }
 
 # il setup riaperto toglie quello che non vuoi più, anche con Zanmato aperto

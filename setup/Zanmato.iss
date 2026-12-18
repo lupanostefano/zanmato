@@ -17,6 +17,7 @@ AppName=Zanmato
 AppVersion={#Versione}
 AppVerName=Zanmato {#Versione}
 AppPublisher=Stefano Lupano
+AppCopyright=Copyright (C) 2026 Stefano Lupano. GNU GPL v3
 AppPublisherURL={#Pagina}
 AppSupportURL={#Pagina}/issues
 AppUpdatesURL={#Pagina}/releases
@@ -77,6 +78,7 @@ Source: "..\lib\*.dll"; DestDir: "{app}\lib"; Flags: ignoreversion
 Source: "..\ui\*"; DestDir: "{app}\ui"; Flags: ignoreversion recursesubdirs
 Source: "..\agganci\*"; DestDir: "{app}\agganci"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\TRADEMARK.md"; DestDir: "{app}"; DestName: "TRADEMARK.txt"; Flags: ignoreversion
 Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; DestName: "THIRD-PARTY-NOTICES.txt"; Flags: ignoreversion
 Source: "pronto\motore\vulkan\*"; DestDir: "{app}\motore\vulkan"; Flags: ignoreversion
 Source: "pronto\ffmpeg\*"; DestDir: "{app}\ffmpeg"; Components: ffmpeg; Flags: ignoreversion
