@@ -7,7 +7,7 @@ if (Get-AppxPackage $nome) { throw 'Zanmato dello Store è già installato: non 
 if (Get-NetTCPConnection -LocalPort 9333 -State Listen -ErrorAction SilentlyContinue) { throw 'porta 9333 occupata' }
 $d = Join-Path $env:USERPROFILE ('zanmato-prova-store-' + [guid]::NewGuid().ToString('N').Substring(0, 8)); $esito = 1
 foreach ($x in 'oc', 'modelli') { [void](New-Item -ItemType Directory "$d\$x") }
-[IO.File]::WriteAllText("$d\oc\opencode.json", '{}')
+[IO.File]::WriteAllText("$d\oc\opencode.json", '{ "providers": {} }')      # forma di OpenCode 2: vale anche dove OpenCode non è installato
 if (-not $Modelli) {
     # un modello vuoto: basta per l'elenco e per OpenCode, non si accende
     $Modelli = "$d\modelli"; $m = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $m
