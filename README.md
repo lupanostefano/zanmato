@@ -4,7 +4,7 @@
 
 <br><br>
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-f5f1e7?style=for-the-badge&logoColor=0b0d0e)](https://github.com/lupanostefano/zanmato/releases/latest)
+[![Get it from the Microsoft Store](https://img.shields.io/badge/Get_it_from_the_Microsoft_Store-f5f1e7?style=for-the-badge&logoColor=0b0d0e)](https://apps.microsoft.com/detail/9PDPFZQJMQQV)
 
 [![CI](https://github.com/lupanostefano/zanmato/actions/workflows/ci.yml/badge.svg)](https://github.com/lupanostefano/zanmato/actions/workflows/ci.yml)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10_and_11-1b1f20)
@@ -51,9 +51,10 @@ Install Zanmato, pick a model, press ON. The model runs locally. What your chat 
 
 ## Install
 
-1. Download `Zanmato-Setup` from the [latest release](https://github.com/lupanostefano/zanmato/releases/latest) and open it. No administrator password needed.
-2. Choose what to add. The setup explains each part, and you can change your mind by opening it again.
-3. Open Zanmato, pick a model, press ON.
+1. Get Zanmato from the [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV). It is free, and both engines, ffmpeg and Node.js are already inside: about 770 MB. Windows keeps it up to date.
+2. Open Zanmato, pick a model, press ON.
+
+If you use the setup built from this repository instead, you choose the parts:
 
 | Optional part | What it is for | Without it |
 |---|---|---|
