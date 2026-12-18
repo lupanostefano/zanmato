@@ -19,7 +19,7 @@ Each one keeps its own license. None of them has been modified.
 | Microsoft Visual C++ runtime (`msvcp140.dll`, `vcruntime140*.dll`) | 14 | Microsoft Visual Studio redistributable terms | inside the setup |
 | [Playwright MCP](https://github.com/microsoft/playwright-mcp) | 0.0.80 | Apache 2.0 | downloaded from npm only when you turn on "Use the browser" |
 
-Models are not part of Zanmato. Those offered for download come from their authors' pages on Hugging Face, under Apache 2.0.
+Models are not part of Zanmato. The ones Zanmato suggests, and the voice model, come from Hugging Face under Apache 2.0. Models you find with the search have the license their authors chose: Zanmato shows it before the download.
 
 ## FFmpeg source code
 

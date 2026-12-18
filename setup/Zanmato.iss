@@ -67,10 +67,10 @@ Name: "scrivania"; Description: "{cm:CreateDesktopIcon}"
 Name: "avvio"; Description: "{cm:ConWindows}"; Flags: unchecked
 
 [InstallDelete]
-; chi toglie la spunta a un componente lo toglie davvero
+; chi toglie la spunta a un componente lo toglie davvero. Alla prima installazione non c'è niente di nostro: quelle cartelle sono di qualcun altro e non si toccano
 Type: filesandordirs; Name: "{app}\motore\cuda"; Check: TogliCuda
-Type: filesandordirs; Name: "{app}\ffmpeg"; Check: not WizardIsComponentSelected('ffmpeg')
-Type: filesandordirs; Name: "{app}\node"; Check: not WizardIsComponentSelected('node')
+Type: filesandordirs; Name: "{app}\ffmpeg"; Check: TogliPezzo('ffmpeg', 'ffmpeg\ffmpeg.exe')
+Type: filesandordirs; Name: "{app}\node"; Check: TogliPezzo('node', 'node\node.exe')
 
 [Files]
 Source: "..\Zanmato.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -204,7 +204,9 @@ begin
   Result := LoadStringFromFile(FirmaCuda, T) and (Trim(String(T)) = '{#Motore}') and FileExists(ExpandConstant('{app}\motore\cuda\llama-server.exe'));
 end;
 { se il motore nuovo non si è scaricato, quello di prima resta: funziona ancora }
-function TogliCuda: Boolean; begin Result := Scaricato or not WizardIsComponentSelected('cuda'); end;
+function Nostro(Pezzo: String): Boolean; begin Result := FileExists(ExpandConstant('{app}\unins000.exe')) and FileExists(ExpandConstant('{app}\') + Pezzo); end;
+function TogliPezzo(Nome, Pezzo: String): Boolean; begin Result := not WizardIsComponentSelected(Nome) and Nostro(Pezzo); end;
+function TogliCuda: Boolean; begin Result := (Scaricato or not WizardIsComponentSelected('cuda')) and Nostro('motore\cuda\llama-server.exe'); end;
 function PrendiCuda: Boolean; begin Result := Scaricato; end;
 
 procedure ScaricaCuda;

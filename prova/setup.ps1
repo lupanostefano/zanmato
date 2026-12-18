@@ -10,7 +10,11 @@ function Invoke-Setup([string[]]$altro) { $p = Start-Process $Setup (@('/VERYSIL
 Write-Host "Windows: $((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version), utente $env:USERNAME"
 $env:XDG_CONFIG_HOME = Join-Path $env:TEMP ('config-test-' + [guid]::NewGuid())
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+# cartelle di qualcun altro, con i nomi dei componenti che non si installano: la prima installazione non le tocca
+$altrui = @('ffmpeg', 'node', 'motore\cuda' | Where-Object { $Componenti -notmatch (Split-Path $_ -Leaf) })
+foreach ($a in $altrui) { [void](New-Item -ItemType Directory -Force "$dove\$a"); Set-Content "$dove\$a\mio.txt" 'utente' }
 Invoke-Setup @('/TASKS="avvio"', "/COMPONENTS=`"$Componenti`"")
+foreach ($a in $altrui) { Assert-Vero (Test-Path "$dove\$a\mio.txt") "la cartella $a di qualcun altro resta"; Remove-Item -LiteralPath "$dove\$a" -Recurse }
 Assert-Vero ((Get-ItemProperty $run).Zanmato -like '*Zanmato.exe*') 'avvio automatico attivo'
 Get-Content $log | Select-String 'Scheda:' | ForEach-Object { Write-Host "      $($_.Line)" }
 foreach ($f in 'Zanmato.exe', 'lib\WebView2Loader.dll', 'ui\index.html', 'motore\vulkan\llama-server.exe', 'LICENSE.txt', 'TRADEMARK.txt', 'THIRD-PARTY-NOTICES.txt', 'unins000.exe') { Assert-Vero (Test-Path "$dove\$f") "c'è $f" }
