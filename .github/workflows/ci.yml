@@ -41,6 +41,9 @@ jobs:
       - name: Rare engine failures, with a fake engine
         shell: powershell
         run: ./prova/banco.ps1
+      - name: The bridge for Claude Code, Codex, Copilot CLI and Pi, with fake programs
+        shell: powershell
+        run: ./prova/ponte.ps1
       - name: The page in rare states and small windows
         run: node prova/pezzi.mjs
       - name: Every sentence has its English
