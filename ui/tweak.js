@@ -22,6 +22,8 @@ const visibili = (t) => Object.keys(NOMI).filter((k) => t.ora[k] != null);
 const uguali = (a, b) => Object.keys(NOMI).every((k) => a[k] == null || b[k] == null || String(a[k]) === String(b[k]));
 const NORMALE = 5;                                             // sotto il 5% è solo oscillazione: lo stesso modello, ricaricato, cambia fino al 3-4%
 const velo = (n) => num(n, n < 10 ? 1 : 0);                    // una velocità: sotto 10 anche il decimale conta
+// due misure si mettono accanto solo se fatte allo stesso modo: stessa lunghezza, stesso motore, stessa scheda. Quelle vecchie non lo dicono: restano fuori
+const pari = (a, b) => !!a.posto && a.righe > 0 && ['posto', 'righe', 'risposta', 'letti', 'scritti'].every((k) => a[k] === b[k]);
 const misuraDi = (t, v) => t.prove.find((p) => !p.errore && uguali(v, p.valori));
 
 function scala(k, t) {
@@ -124,7 +126,7 @@ function disegnaValori(t, fermo) {
 }
 
 function disegnaProve(t, fermo) {
-  const buone = t.prove.filter((p) => !p.errore), punta = buone.slice().sort((a, b) => b.scrive - a.scrive);
+  const buone = t.prove.filter((p) => !p.errore).filter((p, i, l) => pari(l[0], p)), punta = buone.slice().sort((a, b) => b.scrive - a.scrive);
   const prima = punta.length > 1 && punta[0].scrive > punta[1].scrive * (1 + NORMALE / 100) ? punta[0] : null;
   let h = '';
   if (t.prove.length) {
@@ -165,7 +167,8 @@ function disegnaEsito(m, t, p) {
   const adesso = misuraDi(t, T.v), mosso = !uguali(t.ora, T.v);
   const ultima = !p.fase && !mosso && adesso && adesso === t.prove[0] ? adesso : null;   // il numero grande vale solo per la misura appena fatta
   html($('#t-salto'), ultima ? salto(ultima) : '');
-  const confronto = mosso ? misuraDi(t, t.ora) : ultima && ultima.confronto || t.prove.find((x) => !x.errore && !uguali(t.ora, x.valori));
+  const inUso = misuraDi(t, t.ora);
+  const confronto = mosso ? (!adesso || inUso && pari(adesso, inUso) ? inUso : null) : ultima ? ultima.confronto : adesso && t.prove.find((x) => !x.errore && !uguali(t.ora, x.valori) && pari(adesso, x));
   let sx;
   if (p.fase) {
     const passati = durata(Date.now() - p.da);
