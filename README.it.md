@@ -119,7 +119,17 @@ Zanmato non ha account, pubblicità o statistiche, e a me non arriva niente. Non
 - **Guarda il microfono.** Windows mostra un'icona vicino all'orologio quando un programma ascolta. Con i comandi a voce spenti, Zanmato lo apre solo mentre tieni premuto il microfono nella chat. Puoi anche bloccarlo da Windows, in Impostazioni, Privacy.
 - **Leggi l'elenco.** [PRIVACY.md](PRIVACY.md) dice ogni caso in cui qualcosa passa da internet, e chi lo riceve.
 
-Il codice di Zanmato non è pubblico. Le versioni fino alla 1.1.0 sono uscite con la licenza GPLv3, e quello che dicono le Opzioni sul codice aperto si riferisce a loro. [Tutte le condizioni](LICENSE.md) stanno in una pagina.
+## Perché non puoi leggere il suo codice
+
+Il codice aperto mi piace. Di [VersoCon](https://github.com/lupanostefano/versocon) e [Gravitone](https://github.com/lupanostefano/Gravitone) puoi leggere ogni riga. Zanmato è un'eccezione, ed è una scelta.
+
+Questo programma può aprire il microfono, premere tasti al posto tuo e avviare altri programmi. Con una cosa così, la domanda che conta di più è da dove viene la tua copia. Voglio che la risposta sia una sola, e semplice: dal Microsoft Store, dopo i controlli di Microsoft, firmata e sempre aggiornata. Se il codice fosse qui, chiunque potrebbe distribuirne una copia cambiata, con lo stesso nome, lo stesso anello e qualcosa in più dentro, e per te sarebbe difficile accorgertene.
+
+Ha un prezzo, e non lo nascondo: non puoi controllare il mio lavoro riga per riga. Per questo contano le verifiche qui sopra, che puoi fare senza fidarti di me. La parte che fa girare i modelli, [llama.cpp](https://github.com/ggml-org/llama.cpp), resta aperta e chiunque può leggerla.
+
+L'eccezione si ferma al codice. Zanmato resta gratis, sul tuo PC, senza account.
+
+Le versioni fino alla 1.1.0 sono uscite con la licenza GPLv3, e quello che dicono le Opzioni sul codice aperto si riferisce a loro. [Tutte le condizioni](LICENSE.md) stanno in una pagina.
 
 ## Domande
 

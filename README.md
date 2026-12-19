@@ -117,7 +117,17 @@ Zanmato has no account, no ads and no statistics, and I receive nothing from it.
 - **Watch the microphone.** Windows shows an icon near the clock while a program is listening. With voice control off, Zanmato opens it only while you hold the microphone button in the chat. You can also block it in Windows, under Settings, Privacy.
 - **Read the list.** [PRIVACY.md](PRIVACY.md) says every case in which something goes over the internet, and who receives it.
 
-The source code of Zanmato is not public. Versions up to 1.1.0 came out under the GPLv3 license, and what Options says about open code refers to them. [All the terms](LICENSE.md) are on one page.
+## Why you cannot read its code
+
+I like open code. [VersoCon](https://github.com/lupanostefano/versocon) and [Gravitone](https://github.com/lupanostefano/Gravitone) show every line. Zanmato is an exception, and it is a choice.
+
+This program can open your microphone, press keys for you and start other programs. With something like that, the question that matters most is where your copy comes from. I want one simple answer: from the Microsoft Store, after Microsoft's checks, signed and kept up to date. If the code were here, anyone could hand out a changed copy with the same name, the same ring and something extra inside, and you would have a hard time telling them apart.
+
+It has a price, and I will not hide it: you cannot check my work line by line. That is why the checks above matter, because you can do them without trusting me. The part that runs your models, [llama.cpp](https://github.com/ggml-org/llama.cpp), is still open for everyone to read.
+
+The exception stops at the code. Zanmato stays free, on your PC, with no account.
+
+Versions up to 1.1.0 came out under the GPLv3 license, and what Options says about open code refers to them. [All the terms](LICENSE.md) are on one page.
 
 ## Questions
 
