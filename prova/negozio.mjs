@@ -13,6 +13,8 @@ try {
   vero(await p.js('S.motore.cuda && S.motore.vulkan'), 'porta con sé tutti e due i motori; qui sceglie ' + await p.js('S.motore.ora'));
   for (const v of [true, false]) { await p.js(`manda('autostart', { v: ${v} })`); await p.aspetta('S.autostart === ' + v, 10000, 'avvio con Windows'); }
   vero(true, 'apertura con Windows accesa e spenta');
+  await p.js("manda('cercaNovita')"); await new Promise((r) => setTimeout(r, 1500)); await p.aspetta("S.novita.fase === ''", 130000, 'risposta dello Store');
+  vero(await p.js('S.novita.controllata === true'), 'chiede allo Store le versioni nuove' + await p.js("S.novita.errore ? ': ' + S.novita.errore : ''"));
 
   await p.js(`manda('aggiungiModelli', { cartella: ${JSON.stringify(modelli)} })`); await p.aspetta('S.modelli.length > 0', 20000, 'modello in elenco');
   vero(fs.existsSync(path.join(dati, 'models.ini')), 'l\'elenco dei modelli si vede da fuori');

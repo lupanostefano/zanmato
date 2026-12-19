@@ -1,4 +1,4 @@
-// Versioni nuove di Zanmato: le cerca sulla pagina GitHub del progetto, avvisa e, se l'utente vuole, le installa da solo.
+// Versioni nuove di Zanmato: le cerca sulla pagina GitHub del progetto, avvisa e, se l'utente vuole, le installa da solo. Preso dallo Store, le chiede allo Store e le installa sempre da solo.
 // A GitHub chiede solo qual è l'ultima versione: non manda altro.
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ namespace Zanmato
         const string Casa = "https://github.com/lupanostefano/zanmato/releases", Fonte = "https://api.github.com/repos/lupanostefano/zanmato/releases/latest";
         readonly Profilo p; readonly Gestore g; readonly Action cambia;
         readonly Dictionary<string, object> ricordi; readonly Scarico scarico = new Scarico(); readonly Timer orologio;
-        string nuova = "", pagina = Casa, fase = "", errore = "", url = "", impronta = ""; long misura; bool controllata; int occupato; DateTime prossimo = DateTime.UtcNow.AddSeconds(15);
+        string nuova = "", pagina = Casa, fase = "", errore = "", url = "", impronta = ""; long misura; bool controllata; object daStore; int occupato; DateTime prossimo = DateTime.UtcNow.AddSeconds(15);
         public Action<string> Avvisa = v => { };                   // una volta sola per versione
         public Func<bool> Guardato = () => false;                  // la finestra è aperta: da solo non installo
 
@@ -29,7 +29,7 @@ namespace Zanmato
         {
             p = profilo; g = gestore; cambia = cambiato;
             ricordi = File.Exists(FileRicordi) ? Json.Ogg(Json.Leggi(File.ReadAllText(FileRicordi))) : new Dictionary<string, object>();
-            string prima = Json.Testo(ricordi, "versione"); if (prima != "" && Piu(Ora, prima)) g.Log.Scrivi("sistema", "ok", "Zanmato è aggiornato alla versione " + Ora + ".", Casa + "/tag/v" + Ora);
+            string prima = Json.Testo(ricordi, "versione"); if (prima != "" && Piu(Ora, prima)) g.Log.Scrivi("sistema", "ok", "Zanmato è aggiornato alla versione " + Ora + ".", Negozio.Dentro ? "https://github.com/lupanostefano/zanmato/blob/main/CHANGELOG.md" : Casa + "/tag/v" + Ora);
             if (prima != Ora) Segna("versione", Ora);
             string vecchi = Path.Combine(p.Dati, "aggiornamento");         // il setup già usato non serve più
             if (Directory.Exists(vecchi)) foreach (var f in Directory.GetFiles(vecchi, "Zanmato-Setup-*.exe")) try { File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -59,7 +59,8 @@ namespace Zanmato
         {
             try
             {
-                if (p.Aggiorna == "mai" || Negozio.Dentro) return;      // dallo Store gli aggiornamenti li porta Windows
+                if (Negozio.Dentro) { GiroStore(); return; }
+                if (p.Aggiorna == "mai") return;
                 if (DateTime.UtcNow >= prossimo) Cerca(false);
                 if (nuova == "" || p.Aggiorna != "solo" || !Installato || Guardato()) return;
                 // mai mentre llama.cpp lavora, e non più di due volte la stessa versione
@@ -68,7 +69,53 @@ namespace Zanmato
             catch (Exception e) { Gestore.Guasto(p, e); }
         }
 
-        public void Controlla() { ThreadPool.QueueUserWorkItem(_ => Cerca(true)); }
+        // ---------- dallo Store ----------
+
+        bool Adesso { get { return g.LiberoPerAggiornare && !Guardato(); } }
+        /// Ogni ora chiede allo Store. Installa appena llama.cpp è spento e la finestra è chiusa; se non va, riprova dopo un'ora.
+        void GiroStore()
+        {
+            if (DateTime.UtcNow >= prossimo) CercaStore(false);
+            DateTime ultima; DateTime.TryParse(Json.Testo(ricordi, "provataIl"), null, System.Globalization.DateTimeStyles.RoundtripKind, out ultima);
+            if (daStore != null && Adesso && Math.Abs((DateTime.UtcNow - ultima).TotalMinutes) >= 60 && Negozio.DaSolo) InstallaStore(true);
+        }
+        void CercaStore(bool mano)
+        {
+            if (Interlocked.CompareExchange(ref occupato, 1, 0) != 0) return;
+            fase = mano ? "cerca" : ""; prossimo = DateTime.UtcNow.AddHours(1); if (mano) errore = ""; cambia();
+            try
+            {
+                string v; daStore = Negozio.Cerca(out v); controllata = true; errore = ""; nuova = daStore == null ? "" : Piu(v, Ora) ? v : "?";
+                if (nuova == "" || Json.Testo(ricordi, "avvisata") == nuova + Ora || (Adesso && Negozio.DaSolo)) return;
+                Segna("avvisata", nuova + Ora); g.Log.Scrivi("sistema", "ok", Pronta(nuova), ""); Avvisa(nuova);
+            }
+            catch (Exception e) { if (mano) { errore = "Non riesco a controllare: serve internet. Riprova tra poco."; Gestore.Guasto(p, e.InnerException ?? e); } }      // senza rete, o Zanmato non viene dallo Store
+            finally { fase = ""; occupato = 0; cambia(); }
+        }
+        void InstallaStore(bool daSolo)
+        {
+            if (!daSolo && !Negozio.DaSolo) { Apri(); return; }      // ci pensa l'utente, dalla pagina dello Store
+            if (Interlocked.CompareExchange(ref occupato, 1, 0) != 0) return;
+            bool fatto = false;
+            try
+            {
+                if (daStore == null || (daSolo && !Adesso)) return;
+                Segna("provataIl", DateTime.UtcNow.ToString("o")); fase = "installa"; errore = ""; cambia();
+                if (g.AvviatoDaQui && g.Stato == "acceso") File.WriteAllText(FileRiprendi, g.IdOra);
+                Negozio.RiapriDopoAggiornamento(daSolo); fatto = Negozio.Prendi(daStore);
+            }
+            finally
+            {
+                Negozio.RiapriDopoAggiornamento(); if (!fatto) File.Delete(FileRiprendi);
+                if (!fatto && !daSolo) errore = "L'aggiornamento non è riuscito. Riprova tra poco, oppure apri lo Store.";
+                fase = ""; occupato = 0; cambia();
+            }
+        }
+        public static string Pronta(string v) { return v == "?" ? "È pronta una versione nuova di Zanmato." : "È pronta la versione " + v + " di Zanmato."; }
+
+        // ---------- dal setup ----------
+
+        public void Controlla() { ThreadPool.QueueUserWorkItem(_ => { if (Negozio.Dentro) CercaStore(true); else Cerca(true); }); }
         void Cerca(bool mano)
         {
             if (Interlocked.CompareExchange(ref occupato, 1, 0) != 0) return;
@@ -100,7 +147,7 @@ namespace Zanmato
         }
 
         public void Apri() { Process.Start(Negozio.Dentro ? "ms-windows-store://pdp/?ProductId=" + Negozio.Id : pagina); }
-        public void Installa() { if (nuova == "") return; if (!Installato) Apri(); else ThreadPool.QueueUserWorkItem(_ => { try { FaiInstalla(false); } catch (Exception e) { Gestore.Guasto(p, e); } }); }
+        public void Installa() { if (nuova == "") return; if (!Installato && !Negozio.Dentro) Apri(); else ThreadPool.QueueUserWorkItem(_ => { try { if (Negozio.Dentro) InstallaStore(false); else FaiInstalla(false); } catch (Exception e) { Gestore.Guasto(p, e); } }); }
 
         /// Scarica il setup, controlla che sia quello pubblicato e lo avvia: è lui a chiudere e riaprire Zanmato.
         void FaiInstalla(bool daSolo)

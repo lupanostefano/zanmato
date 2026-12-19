@@ -18,8 +18,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Zanmato")]
 [assembly: AssemblyCompany("Stefano Lupano")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Stefano Lupano. GNU GPL v3")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 namespace Zanmato
@@ -161,7 +161,7 @@ namespace Zanmato
             ascolto = new Ascolto(p, g.Log, () => g.Sveglia(), a => { try { BeginInvoke(a); } catch (InvalidOperationException) { } });
             ascolto.Accendi();
             novita.Guardato = () => Visible;
-            novita.Avvisa = v => { try { BeginInvoke(new Action(() => { if (!Visible) icona.ShowBalloonTip(8000, "Zanmato", Lingua.T("È pronta la versione " + v + " di Zanmato."), ToolTipIcon.None); })); } catch (InvalidOperationException) { } };
+            novita.Avvisa = v => { try { BeginInvoke(new Action(() => { if (!Visible) icona.ShowBalloonTip(8000, "Zanmato", Lingua.T(Novita.Pronta(v)), ToolTipIcon.None); })); } catch (InvalidOperationException) { } };
             icona.BalloonTipClicked += (s, e) => Apri();
             string id = novita.Riprendi(); if (id != null) g.Accendi(id);
         }

@@ -78,19 +78,20 @@ function disegna() {
 
 // ---------- versioni nuove ----------
 const novitaInCorso = (n) => (n.fase === 'scarica' ? 'Scarico l\'aggiornamento, ' + (n.totale ? Math.floor(100 * n.fatti / n.totale) : 0) + '%.' : n.fase === 'controlla' ? 'Controllo che il file sia integro…' : n.fase === 'installa' ? 'Installo: Zanmato si chiude e si riapre.' : '');
-const tastoNovita = (n) => (n.installato ? '<button class="tasto pieno" data-az="installa-novita">Aggiorna</button>' : '<button class="tasto pieno" data-az="apri-novita">Scaricalo</button>');
+const pronta = (n) => (n.nuova === '?' ? 'È pronta una versione nuova di Zanmato.' : 'È pronta la versione ' + esc(n.nuova) + ' di Zanmato.');
+const tastoNovita = (n) => (n.negozio && n.errore ? '<button class="tasto" data-az="apri-novita">Apri lo Store</button>' : n.installato || n.negozio ? '<button class="tasto pieno" data-az="installa-novita">Aggiorna</button>' : '<button class="tasto pieno" data-az="apri-novita">Scaricalo</button>');
 function disegnaNovita() {
   const n = S.novita, c = $('#novita'); c.hidden = !n || !n.nuova; if (c.hidden) return;
   const ora = novitaInCorso(n);
-  html(c, '<div><strong>È pronta la versione ' + esc(n.nuova) + ' di Zanmato.</strong><p' + (n.errore ? ' class="rosso"' : '') + '>' + (ora || esc(n.errore) || '<button class="collega" data-az="apri-novita">Cosa cambia</button>') + '</p></div>' + (ora ? '' : tastoNovita(n)));
+  html(c, '<div><strong>' + pronta(n) + '</strong><p' + (n.errore ? ' class="rosso"' : '') + '>' + (ora || esc(n.errore) || '<button class="collega" data-az="apri-novita">Cosa cambia</button>') + '</p></div>' + (ora ? '' : tastoNovita(n)));
 }
 function opzioniNovita() {
   const n = S.novita; if (!n) return '';
-  if (n.negozio) return '<div class="opzione"><span>Versione ' + esc(n.ora) + '</span><button class="tasto" data-az="apri-novita">Apri lo Store</button><p>Gli aggiornamenti arrivano dal Microsoft Store.</p></div>';
-  const detto = novitaInCorso(n) || (n.fase === 'cerca' ? 'Controllo…' : n.errore ? esc(n.errore) : n.nuova ? 'È pronta la versione ' + esc(n.nuova) + ' di Zanmato.' : n.controllata ? 'Hai l\'ultima versione.' : '');
-  return '<div class="opzione"><span>Versione ' + esc(n.ora) + '</span>' + (n.nuova && !n.fase ? tastoNovita(n) : '<button class="tasto" data-az="cerca-novita"' + (n.fase ? ' disabled' : '') + '>Cerca aggiornamenti</button>') + (detto ? '<p' + (n.errore ? ' class="rosso"' : '') + '>' + detto + '</p>' : '') + '</div>' +
+  const detto = novitaInCorso(n) || (n.fase === 'cerca' ? 'Controllo…' : n.errore ? esc(n.errore) : n.nuova ? pronta(n) : n.controllata ? 'Hai l\'ultima versione.' : '');
+  return '<div class="opzione"><span>Versione ' + esc(n.ora) + '</span>' + (n.nuova && !n.fase ? tastoNovita(n) : '<button class="tasto" data-az="cerca-novita"' + (n.fase ? ' disabled' : '') + '>Cerca aggiornamenti</button>') + (detto ? '<p' + (n.errore ? ' class="rosso"' : '') + '>' + detto + '</p>' : '') +
+    (n.negozio ? '<p>Gli aggiornamenti arrivano da soli dal Microsoft Store. Li installo quando llama.cpp è spento e questa finestra è chiusa.</p></div>' : '</div>' +
     '<div class="opzione larga"><label for="aggiorna">Quando esce una versione nuova</label><select id="aggiorna">' + [['', 'Avvisami'], ['solo', 'Installala da solo'], ['mai', 'Non controllare']].filter((x) => n.installato || x[0] !== 'solo').map((x) => '<option value="' + x[0] + '"' + (x[0] === n.come ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select><p>' +
-    (n.come === 'mai' ? 'Controllo solo se premi il pulsante qui sopra.' : (n.come === 'solo' ? 'La installo quando llama.cpp è spento e questa finestra è chiusa. ' : '') + 'All\'avvio e una volta al giorno chiedo a GitHub qual è l\'ultima versione. Non mando altro.') + '</p></div>';
+    (n.come === 'mai' ? 'Controllo solo se premi il pulsante qui sopra.' : (n.come === 'solo' ? 'La installo quando llama.cpp è spento e questa finestra è chiusa. ' : '') + 'All\'avvio e una volta al giorno chiedo a GitHub qual è l\'ultima versione. Non mando altro.') + '</p></div>');
 }
 function aggiorna() {
   const via = () => manda('installaNovita');

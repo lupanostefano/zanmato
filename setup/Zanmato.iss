@@ -1,7 +1,7 @@
 ﻿; Setup di Zanmato. Prima: compila.ps1 e setup\prepara.ps1. Poi: ISCC.exe setup\Zanmato.iss
 ; Installa per l'utente, senza password di amministratore. Tutto quello che mette sta in una cartella sola.
 #ifndef Versione
-  #define Versione "1.0.0"
+  #define Versione "1.0.1"
 #endif
 #define Motore "b12977"
 #define Pagina "https://github.com/lupanostefano/zanmato"

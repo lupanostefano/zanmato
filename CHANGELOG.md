@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- Harness: besides OpenCode, Zanmato finds Claude Code, Codex, GitHub Copilot CLI and Pi, and connects them to your local models. Your own configuration of those programs stays as it is.
+- A model asks you before it searches the web or opens a page from those four programs. You can change it.
+- Finds OpenCode 2.6 and later. Its program changed name, so the Harness tab did not appear.
+- Microsoft Store version: updates install by themselves when llama.cpp is off and the window is closed. Before, Windows waited for Zanmato to be closed.
+
 ## 1.0.0
 
 First public version.

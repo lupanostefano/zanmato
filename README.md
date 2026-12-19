@@ -152,7 +152,9 @@ Keep them. Zanmato runs its own llama.cpp next to them and reuses the models the
 
 ## Updates
 
-Zanmato tells you when a new version is out. You can also let it install updates by itself, when the model is off and the window is closed, or tell it never to check. Before installing, it checks that the file is the one published here. After a successful update Zanmato tries to reload the model it was running. If an installation is interrupted, run the setup again.
+**From the Microsoft Store:** from version 1.0.1, updates install by themselves when the model is off and the window is closed. If you turned off automatic updates in the Store, or your connection is metered, Zanmato only tells you. Version 1.0.0 does not do this: close it from the icon near the clock, then update it from the Store.
+
+**From the setup:** Zanmato tells you when a new version is out. You can also let it install updates by itself, when the model is off and the window is closed, or tell it never to check. Before installing, it checks that the file is the one published here. After a successful update Zanmato tries to reload the model it was running. If an installation is interrupted, run the setup again.
 
 ## What goes over the internet
 
