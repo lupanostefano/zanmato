@@ -1,0 +1,15 @@
+name: An idea · Un'idea
+description: Something you would like Zanmato to do · Qualcosa che vorresti da Zanmato
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do? · Cosa vorresti fare?
+      description: The need matters more than the solution · Conta più il bisogno che la soluzione
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today? · Come fai oggi?

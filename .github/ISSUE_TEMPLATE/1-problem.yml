@@ -1,0 +1,42 @@
+name: Something is wrong · Qualcosa non va
+description: A problem, or an offensive answer · Un problema, o una risposta offensiva
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Italian. This page is public: no personal data, please.
+        Scrivi in italiano o in inglese. Questa pagina è pubblica: niente dati personali, per favore.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about? · Di cosa si tratta?
+      options:
+        - Something does not work · Qualcosa non funziona
+        - An offensive or harmful answer · Una risposta offensiva o dannosa
+        - A wrong or unclear text · Un testo sbagliato o poco chiaro
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? · Cosa è successo?
+      description: What you did, what you expected, what you saw. A screenshot helps. · Cosa hai fatto, cosa ti aspettavi, cosa hai visto. Una foto dello schermo aiuta.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Zanmato version · Versione di Zanmato
+      description: It is in Options · È in Opzioni
+      placeholder: "1.1.0"
+  - type: input
+    id: card
+    attributes:
+      label: Graphics card · Scheda video
+      placeholder: RTX 4070, RX 7800 XT, Arc B580…
+  - type: input
+    id: model
+    attributes:
+      label: Model · Modello
+      placeholder: Qwen3-VL 8B

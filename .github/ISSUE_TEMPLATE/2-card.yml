@@ -1,0 +1,37 @@
+name: How it runs on my card · Come va sulla mia scheda
+description: AMD and Intel above all, I have not tried them · Soprattutto AMD e Intel, non le ho provate
+labels: [card]
+body:
+  - type: input
+    id: card
+    attributes:
+      label: Graphics card · Scheda video
+      placeholder: RX 7800 XT, Arc B580, RTX 4070…
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model · Modello
+      placeholder: Qwen3-VL 8B
+    validations:
+      required: true
+  - type: dropdown
+    id: works
+    attributes:
+      label: Does it run? · Funziona?
+      options:
+        - "Yes · Sì"
+        - Yes, with some problems · Sì, con qualche problema
+        - "No · No"
+    validations:
+      required: true
+  - type: input
+    id: speed
+    attributes:
+      label: Speed · Velocità
+      description: The number "written/s" in Tweak, after Measure · Il numero «scritti/s» in Tweak, dopo la misura
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? · Altro?

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem · Problema di sicurezza
+    url: https://github.com/lupanostefano/zanmato/security/advisories/new
+    about: Private, only I can read it · Privato, lo leggo solo io
+  - name: Get Zanmato · Scarica Zanmato
+    url: https://apps.microsoft.com/detail/9PDPFZQJMQQV
+    about: Free, on the Microsoft Store · Gratis, sul Microsoft Store
