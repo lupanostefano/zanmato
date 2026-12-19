@@ -101,12 +101,13 @@ namespace Zanmato
             {
                 if (daStore == null || (daSolo && !Adesso)) return;
                 Segna("provataIl", DateTime.UtcNow.ToString("o")); fase = "installa"; errore = ""; cambia();
-                if (g.AvviatoDaQui && g.Stato == "acceso") File.WriteAllText(FileRiprendi, g.IdOra);
-                Negozio.RiapriDopoAggiornamento(daSolo); fatto = Negozio.Prendi(daStore);
+                // llama.cpp sta fuori dal pacchetto: Windows non lo chiuderebbe
+                if (g.AvviatoDaQui) { if (g.Stato == "acceso") File.WriteAllText(FileRiprendi, g.IdOra); g.Spegni(); for (int i = 0; i < 150 && g.Stato != "spento"; i++) Thread.Sleep(300); }
+                fatto = Negozio.Prendi(daStore, p.Dati, daSolo);
             }
             finally
             {
-                Negozio.RiapriDopoAggiornamento(); if (!fatto) File.Delete(FileRiprendi);
+                if (!fatto) { string id = Riprendi(); if (id != null) g.Accendi(id); }
                 if (!fatto && !daSolo) errore = "L'aggiornamento non è riuscito. Riprova tra poco, oppure apri lo Store.";
                 fase = ""; occupato = 0; cambia();
             }

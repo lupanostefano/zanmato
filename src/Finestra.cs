@@ -58,7 +58,7 @@ namespace Zanmato
             try { p = Profilo.Carica(profilo); }
             catch (Exception e) { MessageBox.Show(Lingua.T("Non riesco a partire.") + "\n\n" + e.Message, "Zanmato", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
 
-            Lingua.Scegli(p.Lingua); Motore.PreparaPercorsi(); Negozio.RiapriDopoAggiornamento(); silenzioso |= Negozio.ApertoDaWindows();
+            Lingua.Scegli(p.Lingua); Motore.PreparaPercorsi(); Negozio.RiapriDopoAggiornamento(); silenzioso |= Negozio.ApertoDaWindows() | Negozio.Zitto(p.Dati);
 
             // una sola copia alla volta: la seconda apre il pannello della prima e si chiude
             string nome = "Local\\Zanmato" + p.Nome;

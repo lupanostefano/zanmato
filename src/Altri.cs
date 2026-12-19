@@ -496,12 +496,6 @@ namespace Zanmato
         public void Apri(string k, string dove)
         {
             lock (chiave) { if (!Collegato(k)) return; Prepara(k); }
-            if (Negozio.Dentro)
-            {
-                // lo apre Esplora file: aperto da qui starebbe dentro il pacchetto, e un aggiornamento dello Store chiuderebbe anche lui
-                Metti(F("apri.cmd"), "@echo off\r\nchcp 65001 >nul\r\ncd /d \"" + dove.Replace("%", "%%") + "\"\r\ncmd /k \"\"" + Comando(k).Replace("%", "%%") + "\"\"\r\n");
-                Process.Start("explorer.exe", "\"" + F("apri.cmd") + "\""); return;
-            }
             Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/k \"\"" + Comando(k) + "\"\"") { WorkingDirectory = dove, UseShellExecute = true });
         }
         /// La prova vera: apre il programma senza finestra e gli fa leggere una parola da un file. Vuoto = riuscita.

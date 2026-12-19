@@ -2,6 +2,7 @@
 // Le classi di Windows si cercano per nome: così il programma si compila senza l'SDK e gira uguale anche fuori dallo Store.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -33,6 +34,9 @@ namespace Zanmato
         // ---------- versioni nuove ----------
         // Windows non sostituisce un programma aperto, e Zanmato sta sempre accanto all'orologio: quindi è lui a chiedere allo Store.
 
+        // solo per il collaudo: finge una versione nuova, e mentre «installa» aspetta che la metta la prova
+        static readonly bool finta = Environment.GetEnvironmentVariable("ZANMATO_PROVA_NOVITA") == "store";
+
         static Type Bottega(string nome) { return Type.GetType("Windows.Services.Store." + nome + ", Windows.Services, ContentType=WindowsRuntime", true); }
         static object Cassa() { return Bottega("StoreContext").GetMethod("GetDefault").Invoke(null, null); }
         static Type Elenco { get { return typeof(IReadOnlyList<>).MakeGenericType(Bottega("StorePackageUpdate")); } }
@@ -40,7 +44,7 @@ namespace Zanmato
         /// Le novità che lo Store ha per Zanmato, da ridare a Prendi. null = nessuna. «versione» resta vuota se lo Store non la dice.
         public static object Cerca(out string versione)
         {
-            versione = ""; var c = Cassa();
+            versione = ""; if (finta) return finta; var c = Cassa();
             var r = Attendi(c.GetType().GetMethod("GetAppAndOptionalStorePackageUpdatesAsync").Invoke(c, null), 120, "IAsyncOperation`1", Elenco);
             if (Convert.ToInt32(typeof(IReadOnlyCollection<>).MakeGenericType(Bottega("StorePackageUpdate")).GetProperty("Count").GetValue(r, null)) == 0) return null;
             var pacco = Bottega("StorePackageUpdate").GetProperty("Package").GetValue(Elenco.GetProperty("Item").GetValue(r, new object[] { 0 }), null);
@@ -49,10 +53,26 @@ namespace Zanmato
             return r;
         }
         /// false = l'utente ha spento gli aggiornamenti automatici dello Store, o la rete è a consumo.
-        public static bool DaSolo { get { var c = Cassa(); return (bool)c.GetType().GetProperty("CanSilentlyDownloadStorePackageUpdates").GetValue(c, null); } }
-        /// Scarica e installa. Se riesce, Windows chiude Zanmato e lo riapre: qui si torna solo quando non è andata.
-        public static bool Prendi(object novita)
+        public static bool DaSolo { get { if (finta) return true; var c = Cassa(); return (bool)c.GetType().GetProperty("CanSilentlyDownloadStorePackageUpdates").GetValue(c, null); } }
+        /// Scarica e installa. Se riesce, Windows chiude Zanmato: qui si torna solo quando non è andata.
+        public static bool Prendi(object novita, string dati, bool zitto)
         {
+            // Windows non sempre lo riapre: ci pensa un aiutante, che sta fuori dal pacchetto e quindi non viene chiuso
+            File.WriteAllText(Path.Combine(dati, "riaperto.txt"), zitto ? "zitto" : ""); RiapriDopoAggiornamento(zitto); bool fatto = false;
+            string fai = "Wait-Process -Id " + Process.GetCurrentProcess().Id + " -ErrorAction SilentlyContinue; for ($i = 0; $i -lt 60; $i++) { Start-Sleep 5; if (Get-Process Zanmato -ErrorAction SilentlyContinue) { break }; if ($i -ge 2) { Start-Process 'shell:AppsFolder\\" + famiglia + "!Zanmato' -ErrorAction SilentlyContinue } }";
+            using (var aiuto = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), "-NoProfile -NonInteractive -Command \"" + fai + "\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory }))
+                try { return fatto = Prendi(novita); }
+                finally { if (!fatto) { if (!aiuto.HasExited) aiuto.Kill(); RiapriDopoAggiornamento(); File.Delete(Path.Combine(dati, "riaperto.txt")); } }
+        }
+        /// Riaperto dopo un aggiornamento fatto da solo: resto icona.
+        public static bool Zitto(string dati)
+        {
+            string f = Path.Combine(dati, "riaperto.txt"); if (!Dentro || !File.Exists(f)) return false;
+            bool si = File.ReadAllText(f) == "zitto" && (DateTime.Now - File.GetLastWriteTime(f)).TotalMinutes < 60; File.Delete(f); return si;
+        }
+        static bool Prendi(object novita)
+        {
+            if (finta) { Thread.Sleep(600000); return false; }
             var c = Cassa(); var esito = Bottega("StorePackageUpdateResult");
             var r = Attendi(c.GetType().GetMethod("TrySilentDownloadAndInstallStorePackageUpdatesAsync").Invoke(c, new[] { novita }), 3600, "IAsyncOperationWithProgress`2", esito, Bottega("StorePackageUpdateStatus"));
             return Convert.ToInt32(esito.GetProperty("OverallState").GetValue(r, null)) == 3;
