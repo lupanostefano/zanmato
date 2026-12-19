@@ -1,0 +1,49 @@
+name: OpenCode is found
+
+# Installs the real, latest OpenCode on a clean GitHub machine and checks that Zanmato finds it. Started by hand.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  trova:
+    name: Installed with ${{ matrix.come }}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        come: [app, npm]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the check and make sure OpenCode is not there yet
+        shell: powershell
+        run: |
+          $dir = "$env:RUNNER_TEMP\oc"; [void](New-Item -ItemType Directory $dir); Copy-Item lib\*.dll $dir
+          & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 /nowarn:1701,1702 /main:ProvaOpenCode /r:System.Web.Extensions.dll "/lib:$pwd\lib" /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /r:Microsoft.CSharp.dll "/out:$dir\prova.exe" "$pwd\src\*.cs" "$pwd\prova\opencode.cs"
+          if ($LASTEXITCODE) { throw 'The build failed' }
+          $r = & "$dir\prova.exe" "$dir\prima"; Write-Host $r; if ($r -ne 'non trovato') { throw 'OpenCode was already there' }
+      - name: Install OpenCode from its official release
+        if: matrix.come == 'app'
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = gh api repos/anomalyco/opencode/releases/latest -q .tag_name
+          gh release download $v -R anomalyco/opencode -p opencode-desktop-win-x64.exe -D $env:RUNNER_TEMP
+          $p = Start-Process "$env:RUNNER_TEMP\opencode-desktop-win-x64.exe" '--silent' -PassThru
+          if (-not $p.WaitForExit(300000)) { throw 'The OpenCode setup did not finish' }
+          "V=$($v.TrimStart('v'))" | Out-File $env:GITHUB_ENV -Append -Encoding ascii
+      - name: Install OpenCode from npm
+        if: matrix.come == 'npm'
+        shell: powershell
+        run: |
+          npm install -g '@opencode/cli'
+          "V=$(npm view '@opencode/cli' version)" | Out-File $env:GITHUB_ENV -Append -Encoding ascii
+      - name: Zanmato finds it, with its version
+        shell: powershell
+        run: |
+          $dir = "$env:RUNNER_TEMP\oc"; $r = & "$dir\prova.exe" "$dir\dopo"; Write-Host "OpenCode $env:V -> $r"
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\ai.opencode.desktop" -ErrorAction SilentlyContinue | Out-Host
+          if ($r -notmatch ('^trovato ' + [regex]::Escape($env:V) + '(\.0)? due$')) { throw 'Zanmato does not recognise OpenCode' }
