@@ -46,18 +46,22 @@ namespace Zanmato
 
         internal static string Casa(Environment.SpecialFolder dove, string resto) { return Path.Combine(Environment.GetFolderPath(dove), resto); }
         /// L'app da scrivania: fino alla 2.5 si chiama OpenCode.exe, dalla 2.6 opencode-desktop.exe. La cartella può averla scelta l'utente: sta nel registro.
-        internal static string App(string prova)
+        internal static string App(string prova) { string v; return App(prova, out v); }
+        static string App(string prova, out string versione)
         {
-            var cartelle = new List<string>(); const string via = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\", vecchia = "d074f30d-5f88-5885-b075-be1348cc7676";
+            var cartelle = new List<string>(); string scritta = ""; const string via = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\", vecchia = "d074f30d-5f88-5885-b075-be1348cc7676";
             if (prova != "") cartelle.Add(Path.Combine(prova, "opencode-app"));
             else
             {
                 foreach (var radice in new[] { Registry.CurrentUser, Registry.LocalMachine })
                     foreach (var nome in new[] { via + "ai.opencode.desktop", via + vecchia, @"Software\" + vecchia })
-                        using (var k = radice.OpenSubKey(nome)) if (k != null) cartelle.Add(Convert.ToString(k.GetValue("InstallLocation")).Trim().Trim('"'));
+                        using (var k = radice.OpenSubKey(nome)) if (k != null) { cartelle.Add(Convert.ToString(k.GetValue("InstallLocation")).Trim().Trim('"')); if (scritta == "" && nome.EndsWith("ai.opencode.desktop")) scritta = Convert.ToString(k.GetValue("DisplayVersion")); }
                 cartelle.Add(Casa(Environment.SpecialFolder.LocalApplicationData, @"Programs\ai.opencode.desktop"));
             }
-            return cartelle.Where(d => d != "" && d.IndexOfAny(Path.GetInvalidPathChars()) < 0).SelectMany(d => new[] { Path.Combine(d, AppNuova), Path.Combine(d, "OpenCode.exe") }).FirstOrDefault(File.Exists) ?? "";
+            string f = cartelle.Where(d => d != "" && d.IndexOfAny(Path.GetInvalidPathChars()) < 0).SelectMany(d => new[] { Path.Combine(d, AppNuova), Path.Combine(d, "OpenCode.exe") }).FirstOrDefault(File.Exists) ?? "";
+            // il programma nuovo dichiara una versione che non è la sua: quella giusta la scrive il suo installatore
+            versione = f == "" ? "" : f.EndsWith(AppNuova) ? scritta : FileVersionInfo.GetVersionInfo(f).FileVersion ?? "";
+            return f;
         }
         const string AppNuova = "opencode-desktop.exe";
         static readonly string[] Terminale = { @"%APPDATA%\npm\opencode.cmd", @"%USERPROFILE%\.opencode\bin\opencode.exe", @"%LOCALAPPDATA%\Microsoft\WinGet\Links\opencode.exe", @"%LOCALAPPDATA%\Microsoft\WinGet\Packages\Anomaly.OpenCode_*\opencode.exe",
@@ -66,11 +70,11 @@ namespace Zanmato
         void Cerca()
         {
             if (chiede || (DateTime.Now - cercatoAlle).TotalSeconds < (eseguibile == "" ? 10 : 60)) return;
-            cercatoAlle = DateTime.Now; string f = App(casaProva), v = "";
+            cercatoAlle = DateTime.Now; string f = "", v = "";
             try
             {
-                if (f != "") v = FileVersionInfo.GetVersionInfo(f).FileVersion ?? "";
-                else
+                f = App(casaProva, out v);
+                if (f == "")
                 {
                     f = (casaProva != "" ? new[] { "exe", "cmd" }.Select(e => Path.Combine(casaProva, @"bin\opencode." + e)).Where(File.Exists) : Terminale.SelectMany(Altri.Trova)).FirstOrDefault() ?? "";
                     // quello di npm scrive la versione nel suo pacchetto, che dalla 2 ha un altro nome

@@ -70,7 +70,7 @@ class ProvaPonte
         Vero(vede(new OpenCode(p)) == "", "se non c'è, non c'è la scheda");
         Finto("opencode", "2.6.4"); var oc = new OpenCode(p); Vero(Attendi(() => vede(oc) == "2.6.4 due"), "quello da terminale, con la versione chiesta a lui: " + vede(oc));
         string app = Path.Combine(p.HarnessCasa, "opencode-app"); Directory.CreateDirectory(app); File.Copy(Path.Combine(Environment.SystemDirectory, "where.exe"), Path.Combine(app, "OpenCode.exe")); Vero(vede(new OpenCode(p)).StartsWith("10.") && OpenCode.App(p.HarnessCasa).EndsWith("OpenCode.exe"), "l'app fino alla 2.5");
-        File.Move(Path.Combine(app, "OpenCode.exe"), Path.Combine(app, "opencode-desktop.exe")); Vero(vede(new OpenCode(p)).StartsWith("10.") && OpenCode.App(p.HarnessCasa).EndsWith("opencode-desktop.exe"), "l'app dalla 2.6, che ha cambiato nome");
+        File.Move(Path.Combine(app, "OpenCode.exe"), Path.Combine(app, "opencode-desktop.exe")); Vero(vede(new OpenCode(p)) == " due" && OpenCode.App(p.HarnessCasa).EndsWith("opencode-desktop.exe"), "l'app dalla 2.6, che ha cambiato nome");
 
         Console.WriteLine("Riconoscere e collegare");
         Vero(Attendi(() => h.Trovati().Length == 4 && h.Mancano().Length == 0 && Json.Testo(h.Pacco("codex"), "versione") == "0.179.0" && Json.Testo(h.Pacco("pi"), "versione") != ""), "trova i quattro programmi con la versione");
