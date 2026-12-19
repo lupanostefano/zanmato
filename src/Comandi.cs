@@ -181,8 +181,7 @@ namespace Zanmato
 
         static string OpenCodeExe()
         {
-            string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\ai.opencode.desktop\OpenCode.exe");
-            return File.Exists(f) ? f : null;
+            string f = OpenCode.App(""); return f == "" ? null : f;
         }
     }
 }

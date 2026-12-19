@@ -41,7 +41,7 @@ namespace Zanmato
 
         // ---------- riconoscere ----------
 
-        static IEnumerable<string> Trova(string schema)
+        internal static IEnumerable<string> Trova(string schema)
         {
             if (schema.StartsWith("PATH:"))
                 return (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Select(d => d.Trim().Trim('"')).Where(d => d != "" && d.IndexOfAny(Path.GetInvalidPathChars()) < 0).SelectMany(d => new[] { ".exe", ".cmd" }.Select(e => Path.Combine(d, schema.Substring(5) + e))).Where(File.Exists);
@@ -77,7 +77,7 @@ namespace Zanmato
                 finally { Interlocked.Exchange(ref cerca, 0); }
             });
         }
-        static string Uscita(string f, string argomenti, string dove, int attesa)
+        internal static string Uscita(string f, string argomenti, string dove, int attesa)
         {
             bool cmd = !f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
             var i = new ProcessStartInfo(cmd ? Path.Combine(Environment.SystemDirectory, "cmd.exe") : f, cmd ? "/d /s /c \"\"" + f + "\" " + argomenti + "\"" : argomenti) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };

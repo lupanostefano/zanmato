@@ -8,12 +8,14 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
+using Microsoft.Win32;
 
 namespace Zanmato
 {
     partial class OpenCode
     {
-        readonly string cartella; int porta; public int Porta { set { lock (chiave) { porta = value; firma = ""; } } }
+        readonly string cartella, casaProva; int porta; public int Porta { set { lock (chiave) { porta = value; firma = ""; } } }
         readonly object chiave = new object();
         class Fatta { public string Cosa; public List<string[]> File = new List<string[]>(); }   // percorso, prima (null = non c'era), dopo
         readonly Stack<Fatta> fatte = new Stack<Fatta>();             // per tornare indietro
@@ -25,7 +27,7 @@ namespace Zanmato
 
         public OpenCode(Profilo p)
         {
-            porta = p.Porta; cartella = p.OpenCode; cartellaBrowser = Path.Combine(p.Dati, "browser");
+            porta = p.Porta; cartella = p.OpenCode; casaProva = p.HarnessCasa; cartellaBrowser = Path.Combine(p.Dati, "browser");
             if (cartella != "") return;
             string casa = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
             if (string.IsNullOrEmpty(casa)) casa = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
@@ -43,21 +45,53 @@ namespace Zanmato
         }
 
         internal static string Casa(Environment.SpecialFolder dove, string resto) { return Path.Combine(Environment.GetFolderPath(dove), resto); }
+        /// L'app da scrivania: fino alla 2.5 si chiama OpenCode.exe, dalla 2.6 opencode-desktop.exe. La cartella può averla scelta l'utente: sta nel registro.
+        internal static string App(string prova)
+        {
+            var cartelle = new List<string>(); const string via = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\", vecchia = "d074f30d-5f88-5885-b075-be1348cc7676";
+            if (prova != "") cartelle.Add(Path.Combine(prova, "opencode-app"));
+            else
+            {
+                foreach (var radice in new[] { Registry.CurrentUser, Registry.LocalMachine })
+                    foreach (var nome in new[] { via + "ai.opencode.desktop", via + vecchia, @"Software\" + vecchia })
+                        using (var k = radice.OpenSubKey(nome)) if (k != null) cartelle.Add(Convert.ToString(k.GetValue("InstallLocation")).Trim().Trim('"'));
+                cartelle.Add(Casa(Environment.SpecialFolder.LocalApplicationData, @"Programs\ai.opencode.desktop"));
+            }
+            return cartelle.Where(d => d != "" && d.IndexOfAny(Path.GetInvalidPathChars()) < 0).SelectMany(d => new[] { Path.Combine(d, AppNuova), Path.Combine(d, "OpenCode.exe") }).FirstOrDefault(File.Exists) ?? "";
+        }
+        const string AppNuova = "opencode-desktop.exe";
+        static readonly string[] Terminale = { @"%APPDATA%\npm\opencode.cmd", @"%USERPROFILE%\.opencode\bin\opencode.exe", @"%LOCALAPPDATA%\Microsoft\WinGet\Links\opencode.exe", @"%LOCALAPPDATA%\Microsoft\WinGet\Packages\Anomaly.OpenCode_*\opencode.exe",
+            @"%USERPROFILE%\.bun\bin\opencode.exe", @"%USERPROFILE%\scoop\shims\opencode.exe", @"%ProgramData%\chocolatey\bin\opencode.exe", "PATH:opencode" };
+        string segno = ""; bool chiede;
         void Cerca()
         {
-            if ((DateTime.Now - cercatoAlle).TotalSeconds < 60) return;
-            cercatoAlle = DateTime.Now; eseguibile = versione = "";
-            string app = Casa(Environment.SpecialFolder.LocalApplicationData, @"Programs\ai.opencode.desktop\OpenCode.exe"), npm = Casa(Environment.SpecialFolder.ApplicationData, @"npm\opencode.cmd");
-            var utente = Environment.SpecialFolder.UserProfile;
-            eseguibile = new[] { app, npm, Casa(utente, @".opencode\bin\opencode.exe"), Casa(utente, @".bun\bin\opencode.exe"), Casa(utente, @"scoop\shims\opencode.exe") }.FirstOrDefault(File.Exists) ?? "";
+            if (chiede || (DateTime.Now - cercatoAlle).TotalSeconds < (eseguibile == "" ? 10 : 60)) return;
+            cercatoAlle = DateTime.Now; string f = App(casaProva), v = "";
             try
             {
-                // l'app da scrivania dichiara la versione nel file, quella di npm la scrive nel pacchetto; per le altre non si sa
-                string pacco = Casa(Environment.SpecialFolder.ApplicationData, @"npm\node_modules\opencode-ai\package.json");
-                if (eseguibile == app) versione = FileVersionInfo.GetVersionInfo(app).FileVersion ?? "";
-                else if (eseguibile == npm && File.Exists(pacco)) versione = Json.Testo(Json.Leggi(File.ReadAllText(pacco)), "version");
+                if (f != "") v = FileVersionInfo.GetVersionInfo(f).FileVersion ?? "";
+                else
+                {
+                    f = (casaProva != "" ? new[] { "exe", "cmd" }.Select(e => Path.Combine(casaProva, @"bin\opencode." + e)).Where(File.Exists) : Terminale.SelectMany(Altri.Trova)).FirstOrDefault() ?? "";
+                    // quello di npm scrive la versione nel suo pacchetto, che dalla 2 ha un altro nome
+                    var pacco = f.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) ? Regex.Match(File.ReadAllText(f), @"node_modules\\(@opencode\\cli|opencode-ai)\\") : Match.Empty;
+                    if (pacco.Success) { string j = Path.Combine(Path.GetDirectoryName(f), "node_modules", pacco.Groups[1].Value, "package.json"); if (File.Exists(j)) v = Json.Testo(Json.Leggi(File.ReadAllText(j)), "version"); }
+                    string ora = f == "" ? "" : f + File.GetLastWriteTimeUtc(f).Ticks;
+                    if (f != "" && v == "")
+                    {
+                        if (ora == segno) return;
+                        chiede = true;                                   // gli altri la dicono solo se glielo si chiede: in disparte, può servire qualche secondo
+                        ThreadPool.QueueUserWorkItem(_ =>
+                        {
+                            string n = ""; try { n = Regex.Match(Altri.Uscita(f, "--version", null, 30000), @"\d+\.\d+\.\d+").Value; } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } catch (IOException) { }
+                            lock (chiave) { eseguibile = f; versione = n; segno = ora; chiede = false; }
+                        });
+                        return;
+                    }
+                }
             }
-            catch (IOException) { }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
+            eseguibile = f; versione = v; segno = "";
         }
 
         static string Firma(string f) { var i = new FileInfo(f); return i.Exists ? i.LastWriteTimeUtc.Ticks + "/" + i.Length : "-"; }
@@ -93,7 +127,7 @@ namespace Zanmato
             if (doc.Radice.Tipo != 'o') throw new InvalidDataException("riga 1: manca la parentesi { iniziale");
             int v; int.TryParse(versione.Split('.')[0], out v);
             // se la versione non si sa, si scrive nella forma vecchia: la capiscono tutte
-            due = v >= 2 || v == 0 && new[] { "providers", "permissions", "agents", "commands", "plugins", "snapshots", "update", "media" }.Any(k => doc.Radice[k] != null);
+            due = v >= 2 || eseguibile.EndsWith(AppNuova, StringComparison.OrdinalIgnoreCase) || v == 0 && new[] { "providers", "permissions", "agents", "commands", "plugins", "snapshots", "update", "media" }.Any(k => doc.Radice[k] != null);
         }
 
         // ---------- modelli di questo llama.cpp dentro OpenCode ----------
