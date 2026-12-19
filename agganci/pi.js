@@ -19,7 +19,7 @@ function permesso(p, nome, input, cwd) {
 }
 
 export default function (pi) {
-  const c = leggi(), sempre = new Set();
+  const c = leggi(), sempre = new Set(JSON.parse(process.env.ZANMATO_SEMPRE || '[]'));   // un aiutante eredita i sì dati per questa sessione
   pi.registerProvider('zanmato', { name: 'Zanmato', baseUrl: c.indirizzo, apiKey: 'zanmato', api: 'openai-completions', models: c.modelli });
   for (const [nome, s] of Object.entries(c.server)) pi.registerMcpServer(nome, { ...s, exposure: 'direct', timeout: 600 });
 
@@ -27,7 +27,7 @@ export default function (pi) {
     const si = permesso(leggi().permessi, e.toolName, e.input, ctx.cwd);
     if (si === 'allow' || sempre.has(e.toolName)) return;
     if (si === 'deny') return { block: true, reason: 'This is turned off in Zanmato. Do not try another way: tell the user.' };
-    if (!ctx.hasUI) return { block: true, reason: 'This needs the approval of the user, who is not here.' };
+    if (!ctx.hasUI) return { block: true, reason: 'This needs the approval of the user, who is not here. If you are a helper, say so in your answer: the main chat can do it.' };
     const cosa = e.input.command || e.input.path || e.input.url || e.input.query || JSON.stringify(e.input);
     const r = await ctx.ui.select(e.toolName + '\n\n  ' + String(cosa).slice(0, 2000), ['Yes', 'Yes, for this session', 'No']);
     if (r === 'Yes, for this session') sempre.add(e.toolName);
@@ -42,7 +42,7 @@ export default function (pi) {
     async execute(id, { task }, signal, aggiorna, ctx) {
       const m = ctx.model, via = [process.argv[1], '--extension', new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').split('/').map(decodeURIComponent).join('/'), '--model', m.provider + '/' + m.id, '--no-session', '--print', '--', task];
       return await new Promise((fatto, no) => {
-        const x = spawn(process.execPath, via, { cwd: ctx.cwd, env: { ...process.env, ZANMATO_AIUTANTE: '1' }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+        const x = spawn(process.execPath, via, { cwd: ctx.cwd, env: { ...process.env, ZANMATO_AIUTANTE: '1', ZANMATO_SEMPRE: JSON.stringify([...sempre]) }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
         let t = '', e = ''; x.stdout.on('data', (d) => { t += d; }); x.stderr.on('data', (d) => { e += d; });
         const ferma = () => x.kill(); signal?.addEventListener('abort', ferma);
         x.on('error', no); x.on('close', (n) => { signal?.removeEventListener('abort', ferma); if (n && !t.trim()) no(new Error('The helper failed: ' + e.trim().slice(-600))); else fatto({ content: [{ type: 'text', text: t.trim() || 'The helper gave no answer.' }], details: {} }); });

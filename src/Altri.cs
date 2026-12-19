@@ -113,7 +113,8 @@ namespace Zanmato
         string Permesso(string k, string cosa)
         {
             string v = Json.Testo(Json.Val(Json.Val(stato, k), "permessi"), cosa); if (v != "") return v;
-            return cosa.StartsWith("web") ? "allow" : cosa == "edit" && (k == "codex" || k == "pi") || cosa == "shell" && k == "codex" ? "allow" : "ask";
+            // di partenza niente esce dal PC senza un sì: le parole cercate vanno a Exa, e una pagina letta può influenzare il modello
+            return cosa == "edit" && (k == "codex" || k == "pi") || cosa == "shell" && k == "codex" ? "allow" : "ask";
         }
         HashSet<string> Insieme(string k, string nome) { return new HashSet<string>(Json.Lista(Json.Val(Json.Val(stato, k), nome)).Select(x => Convert.ToString(x))); }
         List<Modello> Buoni() { return elenco().Where(m => m.Errore == "").ToList(); }
@@ -247,6 +248,8 @@ namespace Zanmato
         static bool Dentro(string f, string casa) { return (f.TrimEnd('\\') + "\\").StartsWith(casa.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase); }
 
         static string T(string s) { var r = new StringBuilder("\""); foreach (char c in s) r.Append(c == '"' || c == '\\' ? "\\" + c : c < 32 ? "\\u" + ((int)c).ToString("x4") : c.ToString()); return r.Append('"').ToString(); }
+        /// Uscire dal recinto: mai. Le domande sugli strumenti, come la ricerca sul web, arrivano lo stesso: con «never» Codex le rifiuterebbe da solo.
+        const string Fermo = "{ granular = { sandbox_approval = false, rules = false, mcp_elicitations = true, request_permissions = false, skill_approval = false } }";
         string Codex(Modello m, List<Modello> l)
         {
             const string k = "codex"; string modifica = Permesso(k, "edit"), fuori = Permesso(k, "external_directory"), shell = Permesso(k, "shell"), f = ProfiloCodex; bool riassume = Generale(k, "riassunto", true);
@@ -257,7 +260,7 @@ namespace Zanmato
             Metti(F("codex-modelli.json"), Json.Scrivi(new { models = catalogo }));
             var t = new StringBuilder(Segno + "\n# Le scelte si cambiano in Zanmato, scheda Harness. Il tuo config.toml non viene toccato.\n");
             t.Append("model = " + T(m.Id) + "\nmodel_provider = \"zanmato\"\nmodel_catalog_json = " + T(F("codex-modelli.json")) + "\nmodel_context_window = " + Contesto(m) + "\nweb_search = \"disabled\"\n");
-            t.Append("sandbox_mode = " + T(modifica != "allow" ? "read-only" : fuori == "allow" ? "danger-full-access" : "workspace-write") + "\napproval_policy = " + T(modifica == "deny" || modifica == "allow" && fuori == "deny" ? "never" : "on-request") + "\napprovals_reviewer = \"user\"\n");
+            t.Append("sandbox_mode = " + T(modifica != "allow" ? "read-only" : fuori == "allow" ? "danger-full-access" : "workspace-write") + "\napproval_policy = " + (modifica == "deny" || modifica == "allow" && fuori == "deny" ? Fermo : "\"on-request\"") + "\napprovals_reviewer = \"user\"\n");
             if (!Generale(k, "aggiorna", true)) t.Append("check_for_update_on_startup = false\n");
             if (!riassume) t.Append("model_auto_compact_token_limit = 9000000000000\n");
             t.Append("\n[sandbox_workspace_write]\nnetwork_access = " + (Permesso(k, "webfetch") == "allow" ? "true" : "false") + "\n\n[features]\nshell_tool = " + (shell == "deny" ? "false" : "true") + "\n\n[analytics]\nenabled = false\n");
@@ -378,7 +381,7 @@ namespace Zanmato
                 voci.Add(v);
 
                 bool vietata = Permesso(k, "websearch") == "deny";
-                v = OpenCode.Voce("ricerca" + f, "leva", "Cercare sul web", vietata ? "Bloccato da «Cerca sul web», più sotto" : "Circa 300 token in ogni chat", !vietata && Acceso(k, m, "ricerca"), "<b>Cerca notizie e legge le pagine trovate.</b> Con un modello locale la ricerca di " + Nome(k) + " non funziona: Zanmato usa quella di Exa, gratuita e senza iscrizione.<br>Le parole cercate escono dal tuo PC, solo quando il modello cerca.");
+                v = OpenCode.Voce("ricerca" + f, "leva", "Cercare sul web", vietata ? "Bloccato da «Cerca sul web», più sotto" : "Circa 300 token in ogni chat", !vietata && Acceso(k, m, "ricerca"), "<b>Cerca notizie e legge le pagine trovate.</b> Con un modello locale la ricerca di " + Nome(k) + " non funziona: Zanmato usa quella di Exa, gratuita e senza iscrizione.<br>Le parole cercate escono dal tuo PC, solo quando il modello cerca. Di partenza ti chiede prima: si cambia più sotto.");
                 if (vietata) v["ferma"] = true;
                 voci.Add(v);
 
@@ -402,7 +405,7 @@ namespace Zanmato
             r.Add(OpenCode.Gruppo("Cosa può fare da solo", "<b>Sì:</b> lo fa subito. <b>Chiede:</b> si ferma e aspetta il tuo ok. <b>No:</b> non può farlo.<br>Vale dalla prossima volta che apri " + nome + " da qui.", OpenCode.Permessi.Select(x =>
             {
                 bool recinto = k == "codex" && x[0] == "shell";
-                return (object)OpenCode.Voce("permesso:" + x[0], "tre", x[1], recinto ? "Dentro il recinto di Codex" : "", Permesso(k, x[0]), x[2] + (recinto ? "<br>Codex non chiede comando per comando: li esegue in un recinto che rispetta le altre scelte di questo elenco, e chiede quando uno deve uscirne." : k == "copilot" && x[0] == "shell" ? "<br>Con «Chiede», Copilot lancia comunque da solo i comandi che leggono soltanto, come elencare una cartella." : x[0] != "external_directory" ? "" : k == "codex" ? "<br>Il recinto di Codex ferma le scritture. Leggere altrove resta possibile." : "<br>Vale per gli strumenti che leggono e scrivono file. Un comando può uscirne lo stesso: per quello c'è «Esegue comandi»."), recinto ? new[] { "allow", "Sì", "deny", "No" } : new[] { "allow", "Sì", "ask", "Chiede", "deny", "No" });
+                return (object)OpenCode.Voce("permesso:" + x[0], "tre", x[1], recinto ? "Dentro il recinto di Codex" : "", Permesso(k, x[0]), x[2] + (recinto ? "<br>Codex non chiede comando per comando: li esegue in un recinto che rispetta le altre scelte di questo elenco, e chiede quando uno deve uscirne." : k == "copilot" && x[0] == "shell" ? "<br>Con «Chiede», Copilot lancia comunque da solo i comandi che leggono soltanto, come elencare una cartella." : x[0] != "external_directory" ? "" : k == "codex" ? "<br>Il recinto di Codex ferma le scritture. Leggere altrove resta possibile. Con «Sì» il recinto si spegne, e i comandi arrivano anche a internet." : "<br>Vale per gli strumenti che leggono e scrivono file. Un comando può uscirne lo stesso: per quello c'è «Esegue comandi»."), recinto ? new[] { "allow", "Sì", "deny", "No" } : new[] { "allow", "Sì", "ask", "Chiede", "deny", "No" });
             })));
 
             var voci = new List<object>(); var rias = OpenCode.Voce("riassunto", "leva", "Riassume quando la memoria è quasi piena", "", Generale(k, "riassunto", true), "<b>Sostituisce la parte vecchia della chat con un riassunto</b> e continua.<br><b>Cosa cambia:</b> se lo spegni, una chat lunga si ferma quando il contesto è pieno.");

@@ -16,7 +16,7 @@ Zanmato collects no data. It has no account, no ads, no analytics, and I receive
 | Windows does not have WebView2, needed to draw the window | Microsoft |
 | You turn on web browsing for OpenCode, or for another connected agent | npm, then the sites the model opens |
 | You turn on documentation lookup for OpenCode, or for another connected agent | Context7, or the service you configured |
-| From the next version: a model searches the web or reads a page from Claude Code, Codex, GitHub Copilot CLI or Pi. You can turn it off | Exa, then the pages the model reads |
+| From the next version: a model searches the web or reads a page from Claude Code, Codex, GitHub Copilot CLI or Pi. It asks you first, unless you choose otherwise, and you can turn it off | Exa, then the pages the model reads |
 
 Like any website, these services see your IP address and follow their own privacy rules. Chat programs you connect to Zanmato follow theirs.
 
@@ -44,7 +44,7 @@ Zanmato non raccoglie dati. Non ha account, pubblicità o statistiche, e a me no
 | A Windows manca WebView2, che disegna la finestra | Microsoft |
 | Accendi l'uso del browser per OpenCode, o per un altro programma collegato | npm, poi i siti che il modello apre |
 | Accendi la lettura dei manuali per OpenCode, o per un altro programma collegato | Context7, o il servizio che hai configurato |
-| Dalla prossima versione: un modello cerca sul web o legge una pagina da Claude Code, Codex, GitHub Copilot CLI o Pi. Si può spegnere | Exa, poi le pagine che il modello legge |
+| Dalla prossima versione: un modello cerca sul web o legge una pagina da Claude Code, Codex, GitHub Copilot CLI o Pi. Ti chiede prima, se non scegli diversamente, e si può spegnere | Exa, poi le pagine che il modello legge |
 
 Come ogni sito, questi servizi vedono il tuo indirizzo IP e seguono le loro regole. I programmi di chat che colleghi a Zanmato seguono le proprie.
 

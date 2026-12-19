@@ -167,7 +167,7 @@ Local inference does not require an internet connection. External clients, plugi
 | Once a day, to know the latest version number (you can turn it off) | GitHub |
 | You turn on web browsing for OpenCode, or for another connected agent | npm, then the sites the model opens |
 | You enable documentation lookup in OpenCode, or in another connected agent | Context7 or your configured documentation service |
-| From the next version: a model searches the web or reads a page from Claude Code, Codex, Copilot CLI or Pi (you can turn it off) | Exa, then the pages the model reads |
+| From the next version: a model searches the web or reads a page from Claude Code, Codex, Copilot CLI or Pi. It asks you first, unless you choose otherwise | Exa, then the pages the model reads |
 
 ## How it is tested
 

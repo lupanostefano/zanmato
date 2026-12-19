@@ -75,6 +75,12 @@ class ProvaPonte
         foreach (var k in new[] { "claude", "codex", "copilot", "pi" }) Vero(h.Cambia(k, "rimedio:collega", true) != "" && File.Exists(h.Comando(k)) && File.Exists(h.FileDi(k)), "collega " + k);
         Vero(Directory.GetFiles(Path.Combine(p.HarnessCasa, "codex")).Length == 1 && !Directory.Exists(Path.Combine(p.HarnessCasa, "claude")), "fuori dai dati di Zanmato c'è solo il profilo di Codex");
 
+        string cl = File.ReadAllText(h.FileDi("claude")), co = File.ReadAllText(profilo), cp = File.ReadAllText(h.Comando("copilot")), pi = File.ReadAllText(h.FileDi("pi")); var dice = Json.Val(Json.Leggi(cl), "permissions");
+        Vero(new[] { "WebFetch", "mcp__cerca__web_fetch", "mcp__cerca__web_search" }.All(x => Json.Lista(Json.Val(dice, "ask")).Contains(x) && !Json.Lista(Json.Val(dice, "allow")).Contains(x)), "internet: di partenza Claude Code chiede");
+        Vero(co.Contains("network_access = false") && co.Contains("[mcp_servers.cerca]") && co.Contains("default_tools_approval_mode = \"prompt\"\n\n[mcp_servers.cerca.tools.web_fetch]\napproval_mode = \"prompt\""), "e anche Codex, con i comandi senza rete");
+        Vero(cp.Contains("--additional-mcp-config") && !cp.Contains("cerca(") && !cp.Contains("--allow-all-urls"), "e Copilot CLI"); Vero(Json.Testo(Json.Val(Json.Leggi(pi), "permessi"), "websearch") == "ask" && Json.Testo(Json.Val(Json.Leggi(pi), "permessi"), "webfetch") == "ask", "e Pi");
+        h.Cambia("codex", "permesso:websearch", "allow"); h.Cambia("codex", "permesso:webfetch", "allow"); Vero(File.ReadAllText(profilo).Contains("network_access = true") && !File.ReadAllText(profilo).Contains("\"prompt\""), "chi sceglie «Sì» non viene più interrotto");
+
         Console.WriteLine("Claude Code");
         int s; risponde = "{\"ok\":1}"; string r = Manda("/claude/v1/messages?beta=true", new { model = "cieco", max_tokens = 10, thinking = new { type = "adaptive" }, output_config = new { effort = "high" }, system = "S", tools = new object[] { new { name = "Read" }, new { name = "Agent" }, new { name = "WebSearch", type = "web_search_20250305" }, new { name = "CronCreate" }, new { name = "mcp__web__browser_click" }, new { name = "mcp__mio__x" } },
             messages = new object[] { new { role = "user", content = "ciao" }, new { role = "system", content = "nota" } } }, out s);
@@ -105,6 +111,7 @@ class ProvaPonte
         Vero(Json.Testo(Ultimo, "instructions") == "I\n\nD" && Json.Lista(Json.Val(Ultimo, "input")).Length == 3 && Json.Testo(Uno(Ultimo, "input", 1), "name") == "multi_agent_v1__spawn_agent" && Json.Testo(Uno(Ultimo, "input", 2), "type") == "function_call", "istruzioni e chiamate passate si traducono"); Vero(Json.Num(Ultimo, "max_output_tokens") == 16384, "una risposta senza limite ne riceve uno");
         Vero(r.Contains("\"namespace\":\"multi_agent_v1\"") && r.Contains("\"name\":\"spawn_agent\"") && r.Contains("\"custom_tool_call\"") && r.Contains("\"input\":\"*** Begin\""), "la risposta torna con i nomi di Codex"); tipo = "application/json"; risponde = "{}";
         h.Cambia("codex", "permesso:edit", "ask"); string toml = File.ReadAllText(profilo); Vero(toml.Contains("sandbox_mode = \"read-only\"") && toml.Contains("approval_policy = \"on-request\""), "permessi nel profilo di Codex");
+        h.Cambia("codex", "permesso:edit", "deny"); Vero(File.ReadAllText(profilo).Contains("sandbox_approval = false, rules = false, mcp_elicitations = true"), "modifiche vietate: non si esce dal recinto, ma la domanda per il web arriva"); h.Cambia("codex", "permesso:edit", "ask");
         Vero(h.Cambia("codex", "permesso:shell", "ask") == "", "una scelta che Codex non ha viene rifiutata");
 
         Console.WriteLine("Immagini, testo lungo, ragionamento");
