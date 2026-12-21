@@ -107,6 +107,7 @@ a:hover { text-decoration-color: var(--z-luce); }
 .foto img { display: block; width: 100%; height: auto; filter: saturate(.8); }
 .foto figcaption { padding: 12px 14px; font-size: 14px; color: var(--z-muto); border-top: 1px solid var(--z-riga); }
 .tre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.larga { max-width: 1040px; }
 .due { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 64px; align-items: start; }
 .due:has(.stretta) { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); }
 
