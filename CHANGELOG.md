@@ -27,9 +27,9 @@ The chat becomes a place to work: files, projects, apps and your PC, with a swit
 
 ### The chat
 
-- **Seven switches.** File, Reason, Images, Internet, Use the PC, Run programs and Instructions. Each one says what it allows, what it costs in memory and whether anything leaves your PC.
+- **Seven switches.** Files, Think, Images, Internet, Use the PC, Run programs and Instructions. Each one says what it allows, what it costs in memory and whether anything leaves your PC.
 - **Images and videos for every model.** If yours cannot see, another model on your PC looks and tells it what is there, and you can read what it saw. Videos are read as a few frames, without sound.
-- **Reasoning levels.** If the model has its own levels, such as Low, High and Very high, you pick one from the Reason button. Zanmato remembers the choice for each model.
+- **Reasoning levels.** If the model has its own levels, such as Low, High and Very high, you pick one from the Think button. Zanmato remembers the choice for each model.
 - **Quieter thinking.** The model's reasoning stays closed until you open it, and its work inside an app takes up one line. A small ring of light turns while it thinks, with a shape that comes from the model's name.
 
 ### Models

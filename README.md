@@ -23,9 +23,9 @@ No command line, no account, no subscription.
 
 <table>
 <tr>
-<td width="33%"><img src="docs/on.png" alt="Overview: the model is on, with the memory used on each card"></td>
-<td width="33%"><img src="docs/models.png" alt="Models: the versions of a Hugging Face model with their file sizes"></td>
-<td width="33%"><img src="docs/tweak.png" alt="Tweak: settings, memory on each card and measured speed"></td>
+<td width="33%"><img src="docs/on-en.png" alt="Overview: the model is on, with the memory used on each card"></td>
+<td width="33%"><img src="docs/models-en.png" alt="Models: the versions of a Hugging Face model with their file sizes"></td>
+<td width="33%"><img src="docs/tweak-en.png" alt="Tweak: settings, memory on each card and measured speed"></td>
 </tr>
 <tr>
 <td align="center"><b>One switch</b><br>What is running, and how much memory it takes</td>
@@ -60,7 +60,7 @@ The Microsoft Store is the only official source.
 
 ## The chat
 
-<img src="docs/chat.png" alt="The chat: a question, the answer with code, and the context counter. Answer generated locally by Qwen3.8 27B" width="900">
+<img src="docs/chat-en.png" alt="The chat: a question, the answer with code, and the context counter. Answer generated locally by Qwen3.8 27B" width="900">
 
 - **Attachments.** PDF, Word, Excel, PowerPoint, OpenDocument, RTF, text, code and images. You see each file’s weight in tokens before sending.
 - **Context, accounted for.** How many tokens the conversation uses and what fills them. When it is full you can summarize, and undo the summary.
@@ -73,6 +73,8 @@ Conversations are saved only on your PC and can be deleted one by one.
 
 ## Beyond the answer
 
+<img src="docs/app-en.png" alt="The chat on the left and Luna, a moon phases app written by the model, already running on the right. App written locally by Qwen4 35B" width="900">
+
 Choose a folder and the model works in it: reads, searches, creates, edits, moves. Every change shows what changed and can be undone.
 
 - **Longer jobs.** Up to 150 file operations per request. If the model’s memory fills up, the oldest results make room. When it stops, it says what it did and what is left.
@@ -83,12 +85,14 @@ Choose a folder and the model works in it: reads, searches, creates, edits, move
 
 ## You decide what it can do
 
+<img src="docs/permessi-en.png" alt="What the model can do: each function has its own switch, with what it allows and the memory it uses" width="900">
+
 Seven switches in the chat. Each one says what it allows, what it costs in memory and whether anything leaves your PC.
 
 | | |
 |---|---|
 | **Files** | Works only in the folder you choose: freely, with your confirmation, or read only. The Recycle Bin and scripts always ask. Outside it can only read, if you allow it. |
-| **Reason** | How much the model thinks before it answers. |
+| **Think** | How much the model thinks before it answers. |
 | **Images** | Photos and videos, even with a model that cannot see. |
 | **Internet** | Off until you turn it on. Before every search you see the exact words and say yes or no. |
 | **Use the PC** | Off until you turn it on. Write *open Spotify* or *volume up* and Zanmato does it, even with the model off. With a model on, it can use an app for you: it asks before each new app, and every time before it deletes, sends, pays, saves or closes. |
@@ -97,7 +101,7 @@ Seven switches in the chat. Each one says what it allows, what it costs in memor
 
 ## Voice
 
-<img src="docs/voice.png" alt="Voice control in Options: hold Right Ctrl" width="280" align="right">
+<img src="docs/voice-en.png" alt="Voice control in Options: hold Right Ctrl" width="280" align="right">
 
 Hold **Right Ctrl** and speak. Zanmato types what you say where the cursor is, or acts on it: *open YouTube*, *scroll down*, *new tab*, *copy*, *undo*, *volume up*.
 

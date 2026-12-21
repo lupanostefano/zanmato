@@ -23,9 +23,9 @@ Nessuna riga di comando, nessun account, nessun abbonamento.
 
 <table>
 <tr>
-<td width="33%"><img src="docs/on.png" alt="Riepilogo: il modello è acceso, con la memoria usata su ogni scheda"></td>
-<td width="33%"><img src="docs/models.png" alt="Modelli: le versioni di un modello di Hugging Face con il loro peso"></td>
-<td width="33%"><img src="docs/tweak.png" alt="Tweak: i valori, la memoria su ogni scheda e la velocità misurata"></td>
+<td width="33%"><img src="docs/on-it.png" alt="Riassunto: il modello è acceso, con la memoria usata su ogni scheda"></td>
+<td width="33%"><img src="docs/models-it.png" alt="Modelli: le versioni di un modello di Hugging Face con il loro peso"></td>
+<td width="33%"><img src="docs/tweak-it.png" alt="Tweak: i valori, la memoria su ogni scheda e la velocità misurata"></td>
 </tr>
 <tr>
 <td align="center"><b>Un interruttore</b><br>Cosa è acceso e quanta memoria occupa</td>
@@ -34,7 +34,7 @@ Nessuna riga di comando, nessun account, nessun abbonamento.
 </tr>
 </table>
 
-<sub>Le schermate sono in inglese. Zanmato parla italiano e inglese.</sub>
+<sub>Zanmato parla italiano e inglese.</sub>
 
 ## Per iniziare
 
@@ -62,7 +62,7 @@ Il Microsoft Store è l’unica fonte ufficiale.
 
 ## La chat
 
-<img src="docs/chat.png" alt="La chat: una domanda, la risposta con il codice e il contatore del contesto. Risposta generata in locale da Qwen3.8 27B" width="900">
+<img src="docs/chat-it.png" alt="La chat: una domanda, la risposta con il codice e il contatore del contesto. Risposta generata in locale da Qwen3.8 27B" width="900">
 
 - **Allegati.** PDF, Word, Excel, PowerPoint, OpenDocument, RTF, testo, codice e immagini. Di ogni file vedi il peso in token prima dell’invio.
 - **Contesto sotto controllo.** Quanti token usa la conversazione e che cosa li occupa. Quando si riempie puoi riassumere, e annullare il riassunto.
@@ -75,6 +75,8 @@ Le conversazioni sono salvate solo sul tuo PC e si cancellano una per una.
 
 ## Oltre la risposta
 
+<img src="docs/app-it.png" alt="La chat a sinistra e Luna, un’app delle fasi lunari scritta dal modello, già in funzione a destra. App scritta in locale da Qwen4 35B" width="900">
+
 Scegli una cartella e il modello ci lavora: legge, cerca, crea, modifica, sposta. Ogni modifica mostra che cosa è cambiato e si può annullare.
 
 - **Lavori lunghi.** Fino a 150 operazioni sui file per ogni richiesta. Se la memoria del modello si riempie, i risultati più vecchi fanno spazio. Quando si ferma, dice che cosa ha fatto e che cosa resta.
@@ -84,6 +86,8 @@ Scegli una cartella e il modello ci lavora: legge, cerca, crea, modifica, sposta
 - **Programmi alla prova.** Il modello può eseguire i programmi JavaScript della tua cartella per vedere se funzionano davvero, in una copia chiusa dei file e senza internet.
 
 ## Decidi tu cosa può fare
+
+<img src="docs/permessi-it.png" alt="Cosa può fare il modello: ogni funzione ha il suo interruttore, con quello che permette e la memoria che occupa" width="900">
 
 Sette interruttori nella chat. Ognuno dice che cosa permette, quanto costa in memoria e se qualcosa esce dal PC.
 
@@ -99,7 +103,7 @@ Sette interruttori nella chat. Ognuno dice che cosa permette, quanto costa in me
 
 ## La voce
 
-<img src="docs/voice.png" alt="Comandi a voce in Opzioni: tieni premuto Ctrl destro" width="280" align="right">
+<img src="docs/voice-it.png" alt="Comandi a voce in Opzioni: tieni premuto Ctrl destro" width="280" align="right">
 
 Tieni premuto **Ctrl destro** e parla. Zanmato scrive quello che dici dove si trova il cursore, oppure esegue: *apri YouTube*, *scorri giù*, *nuova scheda*, *copia*, *annulla*, *alza il volume*.
 
