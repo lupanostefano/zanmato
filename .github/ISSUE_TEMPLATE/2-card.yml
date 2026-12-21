@@ -1,5 +1,5 @@
 name: How it runs on my card · Come va sulla mia scheda
-description: AMD and Intel above all, I have not tried them · Soprattutto AMD e Intel, non le ho provate
+description: AMD and Intel above all, not yet verified · Soprattutto AMD e Intel, non ancora verificate
 labels: [card]
 body:
   - type: input

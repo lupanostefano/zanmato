@@ -3,11 +3,11 @@
 The terms of Zanmato itself are in [LICENSE.md](LICENSE.md).
 
 The Microsoft Store version of Zanmato contains, or downloads, the programs below.
-Each one keeps its own license. None of them has been modified. This list is for version 1.1.0.
+Each one keeps its own license. None of them has been modified. This list is for version 1.2.0.
 
 | Component | Version | License | How you get it |
 |---|---|---|---|
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) (Vulkan and CUDA builds) | b12977 | MIT | included |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) (Vulkan and CUDA builds) | b13368 | MIT | included |
 | [LLVM OpenMP runtime](https://openmp.llvm.org/) (`libomp.dll`, part of llama.cpp builds) | - | Apache 2.0 with LLVM exceptions | included |
 | NVIDIA CUDA runtime libraries (`cudart`, `cublas`) | 13.5 | [NVIDIA CUDA EULA](https://docs.nvidia.com/cuda/eula/index.html) | included |
 | [FFmpeg](https://ffmpeg.org/) shared libraries, `ffmpeg.exe`, `ffprobe.exe` | 9.1 (`b19b76de55`) | LGPL 2.1 or later / LGPL 3 | included |

@@ -10,9 +10,9 @@
 ![NVIDIA, AMD, Intel](https://img.shields.io/badge/cards-NVIDIA%2C_AMD%2C_Intel-1b1f20)
 ![Free](https://img.shields.io/badge/price-free-1b1f20)
 
-### Your graphics card can run AI. Zanmato gives it a switch.
+### Local AI, with one switch.
 
-Pick a model, press ON, and it runs on your PC. Press OFF and the memory is yours again.<br>
+Pick a model and press ON: it runs on your PC. Press OFF and the memory is free again.<br>
 No command line, no account, no subscription.
 
 **Designed and built by [Stefano Lupano](https://github.com/lupanostefano)** · [Leggi in italiano](README.it.md)
@@ -34,150 +34,170 @@ No command line, no account, no subscription.
 </tr>
 </table>
 
-## Get it
+## Get started
 
-1. Install Zanmato from the [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV). It is free, and everything it needs is inside: about 770 MB.
-2. Open it and pick a model. Zanmato suggests one that fits your card, from about 3 GB to download.
-3. Press ON, open the chat tab, write.
+1. Install Zanmato from the [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV). It is free and includes everything it needs, in about 770 MB.
+2. Pick a model. Zanmato recommends the one that best fits your graphics card, starting at 3 GB.
+3. Press ON and write.
 
-The Store is the only place where I publish Zanmato. If you find it somewhere else, it does not come from me.
+The Microsoft Store is the only official source.
 
-## Why you will like it
+## The product
 
-**Your graphics card is yours again.** A local model keeps many gigabytes of video memory even when you are not using it. Press OFF before a game or a render and the memory is free. Press ON and it comes back.
+**Your video memory, back.** A local model holds many gigabytes even when idle. OFF hands them back to games, rendering and editing. ON brings the model back.
 
-**No command line.** [llama.cpp](https://github.com/ggml-org/llama.cpp) is one of the best engines for local AI, but it is made of commands and options. Zanmato brings it along, already set up, and puts it behind a switch.
+**No command line.** [llama.cpp](https://github.com/ggml-org/llama.cpp), one of the reference engines for local AI, comes built in and configured.
 
-**You see what is going on.** How much memory the model takes on each card, how much other programs take, how fast it is writing, and what went wrong, in plain words, when something does.
+**Everything in view.** Memory used on each card, space taken by other programs, measured speed. When something goes wrong, an explanation in plain words.
 
-**No second copy of your models.** Zanmato looks in the usual Ollama, LM Studio, Jan and Hugging Face folders and uses compatible GGUF files where they are. Some Ollama formats cannot be opened by llama.cpp.
+**The models you already have.** Zanmato finds compatible GGUF files from Ollama, LM Studio, Jan and Hugging Face and uses them where they are. No second copy.
 
-**Change a setting, see the difference.** Each value in Tweak says what it does and, when your engine and card support it, how much memory it will need. Then one button measures the real speed.
+**A catalogue that knows your PC.** Trends, new releases and categories from Hugging Face, with the real size of each model and the version that best fits your PC.
 
-**Light or dark.** Choose a theme, or let Zanmato follow Windows.
+**Every setting, explained.** Tweak says what each setting does. One button measures the real speed.
 
-## Chat with your model
+**Made to measure.** Simple or Complete view, compact or wide window, five themes, the font you prefer.
 
-<img src="docs/chat.png" alt="The chat: a question, the answer with code, and the context counter. Real reply from Qwen3.8 27B on an RTX 3090 Ti and an RTX 5060 Ti" width="900">
+## The chat
 
-Open the tab beside the panel and write. If the model is off, it turns on.
+<img src="docs/chat.png" alt="The chat: a question, the answer with code, and the context counter. Answer generated locally by Qwen3.8 27B" width="900">
 
-- **Attachments.** Text and code, PDF, Word, Excel, PowerPoint, OpenDocument, RTF, and images if the model can see them. Each one shows its size in tokens before you send it. Scanned PDFs contain pictures of pages, not text, so there is nothing to read.
-- **Context counter.** How many tokens the conversation uses, counted by the model itself, and what fills them. When it gets full you can summarise the conversation, and go back if you do not like the summary.
-- **Before and after.** Change a value in Tweak and the chat offers to answer the same question again, side by side, with the measured speed. One click puts the old values back.
-- **Nothing is lost.** If the engine stops halfway, the text stays and the answer can continue from there.
-- **Pages and code.** Code has syntax colours. A page written by the model opens in your browser, with its JavaScript off until you turn it on.
+- **Attachments.** PDF, Word, Excel, PowerPoint, OpenDocument, RTF, text, code and images. You see each file’s weight in tokens before sending.
+- **Context, accounted for.** How many tokens the conversation uses and what fills them. When it is full you can summarize, and undo the summary.
+- **Side-by-side comparison.** Change a setting in Tweak: same question, new answer, measured speed.
+- **Reasoning, your way.** If the model has several reasoning levels, you pick one in the chat. Zanmato remembers the choice for each model.
+- **Images for every model.** If yours cannot see, another model on your PC looks at photos and videos and describes them to it.
+- **Resumable answers.** If the engine stops halfway, the text stays and the answer continues from there.
 
-Conversations are saved only on your PC, and you can delete them one by one.
+Conversations are saved only on your PC and can be deleted one by one.
 
-## Talk to your PC
+## Beyond the answer
 
-<img src="docs/voice.png" alt="Voice control in Options: hold Right Ctrl, ready on an RTX 5060 Ti" width="280" align="right">
+Choose a folder and the model works in it: reads, searches, creates, edits, moves. Every change shows what changed and can be undone.
 
-Hold **Right Ctrl** and speak. Zanmato types what you say where the cursor is, or runs the command you said: *open YouTube*, *scroll down*, *new tab*, *copy*, *undo*, *volume up*. Commands work in English and Italian, dictation in the languages the voice model knows (about 30).
+- **Longer jobs.** Up to 150 file operations per request. If the model’s memory fills up, the oldest results make room. When it stops, it says what it did and what is left.
+- **Projects.** One folder, its rules, its conversations. Say “remember that…” and all of them will know.
+- **Apps, beside the chat.** Describe an app: when it is ready it opens right there and you can try it. It runs isolated, without internet and without your files.
+- **Tested before “done”.** Before handing you an app, Zanmato opens it in a hidden test. If the program breaks, the model sees the error and can fix it.
+- **Programs, put to the test.** The model can run the JavaScript programs in your folder to see whether they really work, in a closed copy of your files and without internet.
 
-You can also keep the microphone always on, for commands only. Anyone speaking near you, or a video, can then give commands too: Zanmato reminds you when you turn it on.
+## You decide what it can do
 
-The voice is turned into text on your PC, by a small model that you download once (about 1 GB). Turn voice control off and its memory is free again. Windows does not let a normal program type into windows opened as administrator, so dictation does not reach them.
+Seven switches in the chat. Each one says what it allows, what it costs in memory and whether anything leaves your PC.
+
+| | |
+|---|---|
+| **Files** | Works only in the folder you choose: freely, with your confirmation, or read only. The Recycle Bin and scripts always ask. Outside it can only read, if you allow it. |
+| **Reason** | How much the model thinks before it answers. |
+| **Images** | Photos and videos, even with a model that cannot see. |
+| **Internet** | Off until you turn it on. Before every search you see the exact words and say yes or no. |
+| **Use the PC** | Off until you turn it on. Write *open Spotify* or *volume up* and Zanmato does it, even with the model off. With a model on, it can use an app for you: it asks before each new app, and every time before it deletes, sends, pays, saves or closes. |
+| **Run programs** | Off until you turn it on. Shows the file and asks before running it. |
+| **Instructions** | Your rules and those of the project, including AGENTS.md and CLAUDE.md files. |
+
+## Voice
+
+<img src="docs/voice.png" alt="Voice control in Options: hold Right Ctrl" width="280" align="right">
+
+Hold **Right Ctrl** and speak. Zanmato types what you say where the cursor is, or acts on it: *open YouTube*, *scroll down*, *new tab*, *copy*, *undo*, *volume up*.
+
+Commands work in English and Italian, dictation in about 30 languages. Recognition happens on your PC, with a model of about 1 GB downloaded once.
+
+Always-on listening is optional, and for commands only.
 
 <br clear="right">
 
-## Use it from your other programs
+## For your tools
 
-When it is ON, Zanmato answers at this address, only from your PC:
+When it is on, Zanmato offers an OpenAI-compatible address, reachable only from your PC:
 
 ```text
 http://127.0.0.1:8080/v1
 ```
 
-Use it as the base URL in any app that accepts an OpenAI-compatible address. If port 8080 is taken, Zanmato picks another one: you find it, with a button to copy it, under Options. Other programs on your PC can use this address without a password.
+If port 8080 is taken, Zanmato picks another and shows it in Options.
 
-**Coding agents.** The Harness tab finds OpenCode, Claude Code, Codex, GitHub Copilot CLI and Pi on your PC and connects them to your local model. Switches decide what the model may do: see images, browse the web, change files, run commands. It covers the terminal programs, not desktop apps and VS Code extensions. These programs fill part of the context before your first question, and Zanmato warns you when a model's context is too small.
+The **Harness** tab finds the terminal agents you have installed, OpenCode, Claude Code, Codex, GitHub Copilot CLI and Pi, and connects them to the local model. Switches decide what the model may do: see images, browse, change files, run commands.
 
-## Which PC do I need?
+## Requirements
 
-Windows 10 (version 1809 or later) or Windows 11, 64 bit. A graphics card makes the difference: the more video memory, the larger the model.
+Windows 10 (version 1809 or later) or Windows 11, 64-bit. The more video memory the card has, the larger the model can be.
 
-| Video memory | Zanmato suggests |
-|---|---|
-| 4 GB or more | [Qwen3-VL 4B](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF), 3.0 GB to download |
-| 8 GB or more | [Qwen3-VL 8B](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF), 5.8 GB to download |
-| 12 GB or more | [Gemma 4 12B](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf), 7.2 GB to download |
-| 24 GB or more | [Qwen3.8 27B](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF), 17.5 GB to download |
+| Video memory | Recommended model | Download |
+|---|---|---|
+| 4 GB or more | [Qwen3-VL 4B](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF) | 3.0 GB |
+| 8 GB or more | [Qwen3-VL 8B](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF) | 5.8 GB |
+| 12 GB or more | [Gemma 4 12B](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) | 7.2 GB |
+| 24 GB or more | [Qwen3.8 27B](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) | 17.5 GB |
 
-All of them can see images and have a free license (Apache 2.0). You can also search Hugging Face from inside Zanmato, or use GGUF files you already have. Without a graphics card Zanmato runs on the processor: it works, only slower.
+All of them read images and are licensed under Apache 2.0. Without a graphics card Zanmato uses the processor, at lower speed.
 
-I have tested it on an RTX 3090 Ti and an RTX 5060 Ti. **AMD and Intel cards are supported by the engine, but I have not tried them myself.** If you have one, [tell me how it goes](https://github.com/lupanostefano/zanmato/issues/new/choose): it helps a lot.
+## Privacy you can verify
 
-## Private, and you can check
+No accounts, no ads, no data collection.
 
-Zanmato has no account, no ads and no statistics, and I receive nothing from it. You do not have to take my word for it:
-
-- **Disconnect from the internet.** Once a model is downloaded, the chat and the voice keep working.
-- **Watch the microphone.** Windows shows an icon near the clock while a program is listening. With voice control off, Zanmato opens it only while you hold the microphone button in the chat. You can also block it in Windows, under Settings, Privacy.
-- **Read the list.** [PRIVACY.md](PRIVACY.md) says every case in which something goes over the internet, and who receives it.
-
-## Why you cannot read its code
-
-I like open code. [VersoCon](https://github.com/lupanostefano/versocon) and [Gravitone](https://github.com/lupanostefano/Gravitone) show every line. Zanmato is an exception, and it is a choice.
-
-This program can open your microphone, press keys for you and start other programs. With something like that, the question that matters most is where your copy comes from. I want one simple answer: from the Microsoft Store, after Microsoft's checks, signed and kept up to date. If the code were here, anyone could hand out a changed copy with the same name, the same ring and something extra inside, and you would have a hard time telling them apart.
-
-It has a price, and I will not hide it: you cannot check my work line by line. That is why the checks above matter, because you can do them without trusting me. The part that runs your models, [llama.cpp](https://github.com/ggml-org/llama.cpp), is still open for everyone to read.
-
-The exception stops at the code. Zanmato stays free, on your PC, with no account.
-
-Versions up to 1.1.0 came out under the GPLv3 license, and what Options says about open code refers to them. [All the terms](LICENSE.md) are on one page.
+- **Disconnect the network.** With the model already downloaded, chat and voice keep working.
+- **Watch the microphone.** Windows shows an icon beside the clock whenever a program is listening.
+- **Read the policy.** [PRIVACY.md](PRIVACY.md) lists every case where something goes over the internet, and who receives it.
 
 ## Questions
 
 <details>
 <summary><b>Is it really free?</b></summary><br>
 
-Yes, at home and at work. No trial period, no paid version, no locked features. If you like it you can [buy me a coffee](https://ko-fi.com/hikari22), but nothing changes in the app.
+Yes, at home and at work. No trial period, no paid version, no locked features. If you would like to support the project, you can [buy a coffee](https://ko-fi.com/hikari22).
 
 </details>
 
 <details>
 <summary><b>How does it update?</b></summary><br>
 
-By itself, from the Store, when the model is off and the window is closed. If you turned off automatic updates in the Store, or your connection is metered, Zanmato only tells you. What changes is in the [changelog](CHANGELOG.md).
+By itself, from the Microsoft Store, when the model is off and the window is closed. With automatic updates turned off, or on a metered connection, Zanmato only lets you know. What changes is in the [changelog](CHANGELOG.md).
 
 </details>
 
 <details>
-<summary><b>I already use Ollama, LM Studio or Jan. Do I have to leave them?</b></summary><br>
+<summary><b>Does it work alongside Ollama, LM Studio and Jan?</b></summary><br>
 
-No. Zanmato runs its own llama.cpp next to them and reuses the models they downloaded, when the format allows it. It does not control those programs.
+Yes. Zanmato uses its own engine next to them and reuses the models already downloaded, when the format allows it. It does not control those programs.
 
 </details>
 
 <details>
-<summary><b>Are the answers always right?</b></summary><br>
+<summary><b>Is the code public?</b></summary><br>
 
-No. A model writes them, and it can be wrong. If an answer is offensive or something does not work, use **Options → Report**: it opens this project page.
+No, by choice. Zanmato can open the microphone, press keys and start programs: every copy should come from one place, the Microsoft Store, checked and signed. The engine that runs the models, [llama.cpp](https://github.com/ggml-org/llama.cpp), is open and readable by anyone.
+
+Versions up to 1.1.0 were released under the GPLv3. All the terms are on [one page](LICENSE.md).
 
 </details>
 
-## Who makes it
+<details>
+<summary><b>Notes and limits</b></summary><br>
 
-I am **Stefano Lupano**. I design, build and test Zanmato on my own, and I sign it with my name.
+- **Models.** Answers are generated by a model and can contain mistakes. Small models make them more often, above all with images, when using apps and when creating new ones. To report a problem: **Options → Report**.
+- **Graphics cards.** Zanmato is verified on NVIDIA GeForce RTX. AMD and Intel cards are supported by the engine, but not yet verified: [every report helps](https://github.com/lupanostefano/zanmato/issues/new/choose).
+- **Internet.** The words you approve go to the search service Exa, which may also use them to train its models. The rest of the conversation stays on the PC.
+- **Run programs.** If you choose Always for a folder, Zanmato stops asking for that folder. A program under test can see the Windows user name and the PC name. It has no internet access.
+- **Use the PC.** Browsers, terminals, password managers and Windows settings are excluded.
+- **Files.** The permission ends when you close Zanmato. Only projects keep it.
+- **Documents.** Scanned PDFs contain pictures, not text. Videos are read as a few frames, without sound.
+- **Voice.** With always-on listening, other nearby voices can give commands too. Windows does not allow dictation into windows opened as administrator.
+- **Other programs.** Those on your PC can use the local address without a password. The Harness tab covers terminal programs, not desktop apps and VS Code extensions, and warns you when the model’s context is too small.
+- **Formats.** Some Ollama formats cannot be opened by llama.cpp.
 
-Local AI is already good enough to be useful every day. What keeps people away is the part before the first answer: commands, formats, memory that runs out without a reason. Zanmato started as a small panel to turn llama.cpp on and off. Then it took on the rest, one problem at a time.
+</details>
 
-Two rules:
+## Who is behind it
 
-- **Measured, not promised.** Zanmato shows the speed and the memory of your PC, not of mine. What I have not tested is written as not tested.
-- **It belongs to you.** It works with the files and programs you already have, and you can leave whenever you want.
+Zanmato is designed, built and signed by **[Stefano Lupano](https://github.com/lupanostefano)**, with the help of AI tools. It is part of [Hikari Hasegawa](https://github.com/lupanostefano/hikarihasegawa), a collection of free, local and private programs, together with [VersoCon](https://github.com/lupanostefano/versocon), which converts files without uploading them, and [Gravitone](https://github.com/lupanostefano/Gravitone), a real Dock for Windows 11.
 
-I build with AI tools, and I use them a lot. The decisions, the checks and the mistakes are mine.
+Two principles. **Measured, not promised**: Zanmato shows the speed and memory of your PC, not those of a spec sheet. **It is yours**: it works with the files and programs you already have, and you can stop using it whenever you want.
 
-Zanmato is part of [Hikari Hasegawa](https://github.com/lupanostefano/hikarihasegawa), the name I give to my free software. If you like this one, try [VersoCon](https://github.com/lupanostefano/versocon), which converts your files without uploading them, and [Gravitone](https://github.com/lupanostefano/Gravitone), a real Dock for Windows 11.
+A star here, or a review on the [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV), helps other people find it.
 
 ## Credits
 
-Zanmato stands on [llama.cpp](https://github.com/ggml-org/llama.cpp), [FFmpeg](https://ffmpeg.org), [Node.js](https://nodejs.org) and [Playwright MCP](https://github.com/microsoft/playwright-mcp). Voice control uses [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF) by the Qwen team. Their licenses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-If Zanmato is useful to you, a star here or a review on the [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV) helps other people find it.
+[llama.cpp](https://github.com/ggml-org/llama.cpp), [FFmpeg](https://ffmpeg.org), [Node.js](https://nodejs.org), [Playwright MCP](https://github.com/microsoft/playwright-mcp) and, for voice, [Qwen3-ASR 0.6B](https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF) by the Qwen team. Licenses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Copyright © 2026 Stefano Lupano.

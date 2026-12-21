@@ -1,5 +1,62 @@
 # Changelog
 
+## 1.2.0
+
+The chat becomes a place to work: files, projects, apps and your PC, with a switch for each permission.
+
+### Files and projects
+
+- **Files in the chat.** Choose a folder and the model can read, search, create, edit, move and bin files there. Three levels: read and change, ask before every change, or read only. The Recycle Bin and scripts always ask, with No already selected. Outside the folder the model can only read, if you allow it; private places such as passwords and keys stay closed.
+- **Undo.** Every change shows what changed and has an Undo button. Copies are kept for 30 days. If you say no to a change, the answer always says that nothing was done.
+- **Longer jobs.** Up to 150 operations per request. When the model's memory fills up, the oldest results make room, and the model can ask for them again. It stops by itself when its last operations change nothing, and tells you what it did and what is left.
+- **Search and long files.** Long files are read in pieces. Search looks inside subfolders and says what it left out or could not read, for example when OneDrive is not running.
+- **Projects.** A folder and its conversations, together, as a tree beside the chat. Rules and memory live in an AGENTS.md file that every conversation of the project reads. Say “remember that…” and Zanmato writes it there; you can undo it. Removing a project from the list leaves its files and conversations in place.
+- **Instructions.** Write once how you want to be answered. Zanmato also finds the permanent instruction files of your projects and programs, explains them, counts their tokens and lets you edit them.
+
+### Apps and programs
+
+- **Apps, beside the chat.** Ask for an app and the model writes it as one HTML page, which opens next to the chat, ready to use. It runs isolated, without internet and without your files. Other pages open with JavaScript off until you turn it on. Nothing opens by itself after the model has read from the internet or from another app.
+- **Tested before “done”.** Zanmato opens the page in a hidden, isolated test first. If its program breaks, the model sees the error and its line, and can fix it. The test does not run once text from the internet has entered the chat.
+- **Run programs**, off until you turn it on. The model can run the JavaScript programs in your folder to see whether they work: in a copy of your files, closed in a Windows container, without internet. It shows the file and asks every time, or never again for a folder if you choose Always. Node.js is included.
+
+### Your PC and the internet
+
+- **Use the PC**, off until you turn it on. Write "open Spotify", "volume up" or "move the window to the left" and Zanmato does it, even with the model off or without a graphics card. It asks before closing anything.
+- **The model can use an app for you.** It reads the window, clicks, types, scrolls and tells you what changed. It asks before each new app, and every time before it deletes, sends, pays, saves or closes. It never touches passwords, and it does not use browsers, terminals, password managers, Windows settings or remote desktops. When an app does not describe itself, a model that sees images can look at a picture of the window.
+- **Internet**, off until you turn it on. Before every search you see the exact words and answer yes or no. After a search, the model has to ask before every change to your files.
+
+### The chat
+
+- **Seven switches.** File, Reason, Images, Internet, Use the PC, Run programs and Instructions. Each one says what it allows, what it costs in memory and whether anything leaves your PC.
+- **Images and videos for every model.** If yours cannot see, another model on your PC looks and tells it what is there, and you can read what it saw. Videos are read as a few frames, without sound.
+- **Reasoning levels.** If the model has its own levels, such as Low, High and Very high, you pick one from the Reason button. Zanmato remembers the choice for each model.
+- **Quieter thinking.** The model's reasoning stays closed until you open it, and its work inside an app takes up one line. A small ring of light turns while it thinks, with a shape that comes from the model's name.
+
+### Models
+
+- **A new search.** The Hugging Face page opens on Trending, New, Most downloaded, Most liked and Updated, with categories for chat, images, code, reasoning, speech, embedding and reranking. Each model shows its real size, its date and whether it suits your PC, and Zanmato marks the best version.
+- **More models.** Those split into several files, or kept in subfolders, can now be found and downloaded.
+- **Draft tokens (MTP) in Tweak.** Models that include them can turn them on, and choose how many.
+- **llama.cpp v1.2.0** (b13368).
+
+### Voice
+
+- **Many more commands** in English and Italian, for Windows, apps, tabs, media and the mouse. A small classifier, running on your PC, decides the sentences the rules do not know. After that, the model that is already on can help, if it passes a short test first.
+
+### Look and feel
+
+- **Wide window** with the conversations on the left, fonts with a live preview, text size, and three new themes: High contrast, Graphite and Sepia.
+- **Simple or Complete.** Choose at first start how much to see. Nothing is removed, and you can change your mind at any time.
+- **Questions, warnings and folder choice** now happen in Zanmato's own windows. The button says exactly what will happen, and Cancel is already selected.
+- **Updates.** A version that has just come out can take some hours to reach the app: Zanmato now says so and offers the Store page. In Options, the update button no longer covers the text.
+
+### Good to know
+
+- Small models make mistakes more often, above all with images, when using apps and when creating new ones.
+- The words you approve for a search go to Exa, which may also use them to train its models. The rest of the chat stays on your PC.
+- A program under test can see your Windows user name and the PC name. It has no internet, so they stay on your PC.
+- From this version Zanmato has its own terms of use, one page in English and Italian, inside the program. It stays free, and it comes only from the Microsoft Store. Versions up to 1.1.0 stay under the GPLv3.
+
 ## 1.1.0
 
 - Chat: a tab beside the panel opens a chat with the model you chose, with the values you set in Tweak. If llama.cpp is off, writing turns it on.
