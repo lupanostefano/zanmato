@@ -217,7 +217,7 @@ Le versioni fino alla 1.1.0 sono uscite con licenza GPLv3. Tutte le condizioni s
 
 ## Chi c’è dietro
 
-Zanmato è progettato, costruito e firmato da **[Stefano Lupano](https://github.com/lupanostefano)**, con l’aiuto di strumenti di IA. Fa parte di [Hikari Hasegawa](https://github.com/lupanostefano/hikarihasegawa), una collezione di programmi gratuiti, locali e privati, insieme a [VersoCon](https://github.com/lupanostefano/versocon), che converte i file senza caricarli da nessuna parte, e [Gravitone](https://github.com/lupanostefano/Gravitone), un vero Dock per Windows 11.
+Zanmato è progettato, costruito e firmato da **[Stefano Lupano](https://github.com/lupanostefano)**, con l’aiuto di strumenti di IA. Fa parte di [Hikari Hasegawa](https://github.com/lupanostefano/hikarihasegawa), una collezione di programmi gratuiti, locali e privati, insieme a [VersoCon](https://github.com/lupanostefano/versocon), che converte i file senza caricarli da nessuna parte.
 
 Due principi. **Misurato, non promesso**: Zanmato mostra la velocità e la memoria del tuo PC, non quelle di una scheda tecnica. **È tuo**: funziona con i file e i programmi che hai già, e puoi smettere di usarlo quando vuoi.
 
