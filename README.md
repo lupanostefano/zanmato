@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="grafica/testa.jpg" alt="Zanmato, by Stefano Lupano: local AI on your own graphics card. One switch: on, off." width="900">
+<img src="grafica/testa.jpg" alt="Zanmato. Your AI. Switch it on. A ring of light around a switch that is on." width="900">
 
 <br><br>
 
-[![Get it free from the Microsoft Store](https://img.shields.io/badge/Get_it_free_from_the_Microsoft_Store-f5f1e7?style=for-the-badge&logoColor=0b0d0e)](https://apps.microsoft.com/detail/9PDPFZQJMQQV)
+[![Get it free from the Microsoft Store](https://img.shields.io/badge/Get_it_free_from_the_Microsoft_Store-fbfcfd?style=for-the-badge)](https://apps.microsoft.com/detail/9PDPFZQJMQQV)
 
-![Windows 10 and 11](https://img.shields.io/badge/Windows-10_and_11-1b1f20)
-![NVIDIA, AMD, Intel](https://img.shields.io/badge/cards-NVIDIA%2C_AMD%2C_Intel-1b1f20)
-![Free](https://img.shields.io/badge/price-free-1b1f20)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10_and_11-121418)
+![NVIDIA, AMD, Intel](https://img.shields.io/badge/cards-NVIDIA%2C_AMD%2C_Intel-121418)
+![Free](https://img.shields.io/badge/price-free-121418)
 
-### Local AI, with one switch.
+### Your AI. Switch it on.
 
 Pick a model and press ON: it runs on your PC. Press OFF and the memory is free again.<br>
 No command line, no account, no subscription.
@@ -23,9 +23,9 @@ No command line, no account, no subscription.
 
 <table>
 <tr>
-<td width="33%"><img src="docs/on-en.png" alt="Overview: the model is on, with the memory used on each card"></td>
-<td width="33%"><img src="docs/models-en.png" alt="Models: the versions of a Hugging Face model with their file sizes"></td>
-<td width="33%"><img src="docs/tweak-en.png" alt="Tweak: settings, memory on each card and measured speed"></td>
+<td width="33%"><img src="docs/on-en.webp" alt="Overview: the model is on, with the memory it takes"></td>
+<td width="33%"><img src="docs/models-en.webp" alt="Models: the ones already on the PC, with their size and their light"></td>
+<td width="33%"><img src="docs/tweak-en.webp" alt="Tweak: measured speed and settings, explained"></td>
 </tr>
 <tr>
 <td align="center"><b>One switch</b><br>What is running, and how much memory it takes</td>
@@ -33,6 +33,21 @@ No command line, no account, no subscription.
 <td align="center"><b>Tweak</b><br>Plain explanations and measured speed</td>
 </tr>
 </table>
+
+## New in 1.3.0
+
+- **A new face.** Every model has two colours and a shape, born from its name. Switch it on, and the whole app takes on its light.
+- **The whole screen.** Pocket-sized in a corner or full screen, with projects and conversations on the left. F11 switches between the two.
+- **Apps come alive in front of you.** While the model writes an app, thousands of lights take shape at the pace of the code.
+- **It greets you by name.** It asks on the first start, and every conversation knows. The name stays on your PC.
+- **SilverFly.** Zanmato's own page reader: it opens pages from your PC, with no cookies and no service in between.
+- **Fewer questions.** With Automatic on, the model carries on by itself, and still stops before deleting, sending or paying.
+- **Apps with small models too.** Zanmato tries the buttons and, if something does not respond, has the model try again up to four times.
+- **The model, next to Send.** The list shows all the ones you have: one click and it loads.
+
+<img src="docs/nasce-en.webp" alt="While the model writes the code, thousands of lights form a planet with its rings" width="900">
+
+<sub>An app coming alive: the lights follow the code the model is writing.</sub>
 
 ## Get started
 
@@ -56,11 +71,11 @@ The Microsoft Store is the only official source.
 
 **Every setting, explained.** Tweak says what each setting does. One button measures the real speed.
 
-**Made to measure.** Simple or Complete view, compact or wide window, five themes, the font you prefer.
+**Made to measure.** Simple or Complete view, pocket-sized or full screen, five themes, the font you prefer.
 
 ## The chat
 
-<img src="docs/chat-en.png" alt="The chat: a question, the answer with code, and the context counter. Answer generated locally by Qwen3.8 27B" width="900">
+<img src="docs/chat-en.webp" alt="The chat: a question, the answer with code, and the context counter. Answer generated locally by Qwen3.8 27B" width="900">
 
 - **Attachments.** PDF, Word, Excel, PowerPoint, OpenDocument, RTF, text, code and images. You see each file’s weight in tokens before sending.
 - **Context, accounted for.** How many tokens the conversation uses and what fills them. When it is full you can summarize, and undo the summary.
@@ -73,35 +88,39 @@ Conversations are saved only on your PC and can be deleted one by one.
 
 ## Beyond the answer
 
-<img src="docs/app-en.png" alt="The chat on the left and Luna, a moon phases app written by the model, already running on the right. App written locally by Qwen4 35B" width="900">
+<img src="docs/app-en.webp" alt="The chat on the left and Luna, a moon phases app written by the model, already running on the right. App written locally by Qwen4 35B" width="900">
 
 Choose a folder and the model works in it: reads, searches, creates, edits, moves. Every change shows what changed and can be undone.
 
 - **Longer jobs.** Up to 150 file operations per request. If the model’s memory fills up, the oldest results make room. When it stops, it says what it did and what is left.
+- **Line by line.** Every changed file says how many lines were added and removed. One click and you see the full comparison.
 - **Projects.** One folder, its rules, its conversations. Say “remember that…” and all of them will know.
-- **Apps, beside the chat.** Describe an app: when it is ready it opens right there and you can try it. It runs isolated, without internet and without your files.
-- **Tested before “done”.** Before handing you an app, Zanmato opens it in a hidden test. If the program breaks, the model sees the error and can fix it.
+- **Apps, beside the chat.** Describe an app: when it is ready it opens right there and you can try it, forms included. It runs isolated, without internet and without your files.
+- **Tested before “done”.** Before handing you an app, Zanmato opens it in a hidden test. If something breaks, the model sees the error and can fix it. Small models get a simpler job and up to four tries.
 - **Programs, put to the test.** The model can run the JavaScript programs in your folder to see whether they really work, in a closed copy of your files and without internet.
+
+<img src="docs/progetti-en.webp" alt="Zanmato in full screen: projects and conversations on the left, the chat in the middle. Answer generated locally by Qwen4 35B" width="900">
 
 ## You decide what it can do
 
-<img src="docs/permessi-en.png" alt="What the model can do: each function has its own switch, with what it allows and the memory it uses" width="900">
+<img src="docs/permessi-en.webp" alt="What the model can do: each function has its own switch, with what it allows and the memory it uses" width="900">
 
-Seven switches in the chat. Each one says what it allows, what it costs in memory and whether anything leaves your PC.
+Eight switches in the chat. Each one says what it allows, what it costs in memory and whether anything leaves your PC.
 
 | | |
 |---|---|
 | **Files** | Works only in the folder you choose: freely, with your confirmation, or read only. The Recycle Bin and scripts always ask. Outside it can only read, if you allow it. |
 | **Think** | How much the model thinks before it answers. |
 | **Images** | Photos and videos, even with a model that cannot see. |
-| **Internet** | Off until you turn it on. Before every search you see the exact words and say yes or no. |
+| **Internet** | Off until you turn it on. SilverFly, Zanmato's own page reader, opens pages straight from your PC. Before every search you see the exact words and say yes or no. |
+| **Automatic** | Off until you turn it on, for the whole app or one project. The model carries on without asking at every step, and still stops before deleting, sending or paying. |
 | **Use the PC** | Off until you turn it on. Write *open Spotify* or *volume up* and Zanmato does it, even with the model off. With a model on, it can use an app for you: it asks before each new app, and every time before it deletes, sends, pays, saves or closes. |
 | **Run programs** | Off until you turn it on. Shows the file and asks before running it. |
 | **Instructions** | Your rules and those of the project, including AGENTS.md and CLAUDE.md files. |
 
 ## Voice
 
-<img src="docs/voice-en.png" alt="Voice control in Options: hold Right Ctrl" width="280" align="right">
+<img src="docs/voice-en.webp" alt="Voice control in Options: hold Right Ctrl" width="280" align="right">
 
 Hold **Right Ctrl** and speak. Zanmato types what you say where the cursor is, or acts on it: *open YouTube*, *scroll down*, *new tab*, *copy*, *undo*, *volume up*.
 
@@ -142,6 +161,7 @@ No accounts, no ads, no data collection.
 
 - **Disconnect the network.** With the model already downloaded, chat and voice keep working.
 - **Watch the microphone.** Windows shows an icon beside the clock whenever a program is listening.
+- **Read the tests.** The [technical sheet](docs/TECHNICAL-SHEET.md) shows which attacks Zanmato has been through, what is still open and how to try it yourself.
 - **Read the policy.** [PRIVACY.md](PRIVACY.md) lists every case where something goes over the internet, and who receives it.
 
 ## Questions
@@ -179,12 +199,13 @@ Versions up to 1.1.0 were released under the GPLv3. All the terms are on [one pa
 <details>
 <summary><b>Notes and limits</b></summary><br>
 
-- **Models.** Answers are generated by a model and can contain mistakes. Small models make them more often, above all with images, when using apps and when creating new ones. To report a problem: **Options → Report**.
+- **Models.** Answers are generated by a model and can contain mistakes. Small models make them more often, above all with images, when using apps and when creating new ones: check sums and texts yourself. To report a problem: **Options → Report**.
 - **Graphics cards.** Zanmato is verified on NVIDIA GeForce RTX. AMD and Intel cards are supported by the engine, but not yet verified: [every report helps](https://github.com/lupanostefano/zanmato/issues/new/choose).
-- **Internet.** The words you approve go to the search service Exa, which may also use them to train its models. The rest of the conversation stays on the PC.
+- **Internet.** Search uses Wikipedia, so recent news can be missing. Exa searches the whole web and may use the words to train its models: it is off until you turn it on. Pages that need JavaScript, or that refuse programs, cannot be read.
 - **Run programs.** If you choose Always for a folder, Zanmato stops asking for that folder. A program under test can see the Windows user name and the PC name. It has no internet access.
 - **Use the PC.** Browsers, terminals, password managers and Windows settings are excluded.
 - **Files.** The permission ends when you close Zanmato. Only projects keep it.
+- **Apps on trial.** Data saved by an app opened beside the chat disappears when you close it.
 - **Documents.** Scanned PDFs contain pictures, not text. Videos are read as a few frames, without sound.
 - **Voice.** With always-on listening, other nearby voices can give commands too. Windows does not allow dictation into windows opened as administrator.
 - **Other programs.** Those on your PC can use the local address without a password. The Harness tab covers terminal programs, not desktop apps and VS Code extensions, and warns you when the model’s context is too small.

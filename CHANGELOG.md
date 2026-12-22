@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.3.0
+
+A new face, its own web reader, and less friction: the same Zanmato, redrawn from the first window to the last.
+
+### The look
+
+- **Redrawn from top to bottom.** Panels, chat, windows, wordmark and icons. Every model has its own light, two colours and a shape born from its name, and it follows what the model is doing. The icon near the clock shows whether Zanmato is off, loading, on or ready.
+- **Full screen.** Pocket-sized in a corner or filling the screen, with conversations and projects on the left, the chat in the middle and the panel on the right. F11 switches between the two.
+- **It greets you by name.** It asks on the first start, and every conversation knows. The name stays on your PC, and you can skip it, change it or remove it.
+- **A gentle first tour** inside the chat, one thing at a time. You can skip it, and take it again from Options.
+- **Clearer panels.** Each one opens with a sentence that says how things are. The underlined words are what you can change.
+
+### Apps
+
+- **Watch them take shape.** While the model writes an app, thousands of lights move with the code. The animation changes every time.
+- **Small models can write working apps.** Zanmato gives them a simpler job, tries the page with its buttons in an isolated view, and asks again up to four times if something does not respond. Check the sums and the texts yourself.
+- **Forms and saved data** now work in the preview. Saved data disappears when you close it, and nothing is sent anywhere.
+- **A new preview.** Phone, tablet and full-width sizes, a Restart button and a divider you can drag.
+
+### Internet and permissions
+
+- **SilverFly**, Zanmato's own page reader. It opens pages straight from your PC, with no service in between and no cookies, never runs the page's program, ignores text the page hides from people, and refuses addresses on your home or office network. Search uses Wikipedia. Exa, which searches the whole web but may use the words to train its models, is off until you turn it on in Options.
+- **Automatic mode**, off until you turn it on, for the whole app or for one project. The model carries on without asking at every step. It still stops before closing, deleting, sending, paying or saving inside an app, before reading outside the folder, and when something it read may be trying to trick it.
+- **Websites can no longer talk to your model.** Pages open in your browser are refused. Programs on the PC, such as those in the Harness tab, work as before.
+- **Security review.** Stricter checks on files, links, network addresses and everything the model reads. The [technical sheet](docs/TECHNICAL-SHEET.md) lists the attacks, the results and what is still open.
+
+### Projects and conversations
+
+- **Folders and a tree on the left.** Resize the list, rename, pin and move conversations and projects.
+- **Short names.** Conversations are named after what they are about, not your whole first question. A name you choose is never changed.
+- **Rules without a blank page.** Answer a few short questions and the model turns them into short lines for you to check. A new conversation in a project knows what the last four were about.
+- **Line by line.** Every changed file shows how many lines were added and removed. Click for the full comparison, and copy it as a diff.
+
+### Models
+
+- **The model next to Send.** The list shows every model on your PC, how big it is and whether it sees images. One click loads it.
+- **The live Hugging Face catalog** is on the Models page, under the models you already have. It updates every half hour while you look at it.
+- **Images with any model.** If the file that lets a model see is already on this PC, one click connects it. Otherwise Zanmato offers a small second model that looks in its place.
+- **Draft tokens (MTP)** are always visible in Tweak, and work with models that keep that part in a separate file.
+- **Store updates** show their progress.
+
 ## 1.2.0
 
 The chat becomes a place to work: files, projects, apps and your PC, with a switch for each permission.

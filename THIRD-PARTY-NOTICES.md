@@ -3,7 +3,7 @@
 The terms of Zanmato itself are in [LICENSE.md](LICENSE.md).
 
 The Microsoft Store version of Zanmato contains, or downloads, the programs below.
-Each one keeps its own license. None of them has been modified. This list is for version 1.2.0.
+Each one keeps its own license. None of them has been modified. This list is for version 1.3.0.
 
 | Component | Version | License | How you get it |
 |---|---|---|---|
@@ -18,6 +18,8 @@ Each one keeps its own license. None of them has been modified. This list is for
 | [Playwright MCP](https://github.com/microsoft/playwright-mcp) | 0.0.80 | Apache 2.0 | downloaded from npm only when you turn on "Use the browser" |
 
 Models are not part of Zanmato. The ones Zanmato suggests, and the voice model, come from Hugging Face under Apache 2.0. Models you find with the search have the license their authors chose: Zanmato shows it before the download.
+
+The Hugging Face name and logo belong to Hugging Face, Inc. Zanmato shows them only to say where the models come from, with the files Hugging Face publishes on its [brand page](https://huggingface.co/brand). Zanmato is not affiliated with Hugging Face or endorsed by it.
 
 ## FFmpeg source code
 

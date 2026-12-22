@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="grafica/testa-it.jpg" alt="Zanmato, di Stefano Lupano: l'IA sulla tua scheda video. Un interruttore: acceso, spento." width="900">
+<img src="grafica/testa-it.jpg" alt="Zanmato. L’IA è tua. Accendila. Un anello di luce attorno a un interruttore acceso." width="900">
 
 <br><br>
 
-[![Scaricalo gratis dal Microsoft Store](https://img.shields.io/badge/Scaricalo_gratis_dal_Microsoft_Store-f5f1e7?style=for-the-badge&logoColor=0b0d0e)](https://apps.microsoft.com/detail/9PDPFZQJMQQV)
+[![Scaricalo gratis dal Microsoft Store](https://img.shields.io/badge/Scaricalo_gratis_dal_Microsoft_Store-fbfcfd?style=for-the-badge)](https://apps.microsoft.com/detail/9PDPFZQJMQQV)
 
-![Windows 10 e 11](https://img.shields.io/badge/Windows-10_e_11-1b1f20)
-![NVIDIA, AMD, Intel](https://img.shields.io/badge/schede-NVIDIA%2C_AMD%2C_Intel-1b1f20)
-![Gratis](https://img.shields.io/badge/prezzo-gratis-1b1f20)
+![Windows 10 e 11](https://img.shields.io/badge/Windows-10_e_11-121418)
+![NVIDIA, AMD, Intel](https://img.shields.io/badge/schede-NVIDIA%2C_AMD%2C_Intel-121418)
+![Gratis](https://img.shields.io/badge/prezzo-gratis-121418)
 
-### L’IA locale, con un interruttore.
+### L’IA è tua. Accendila.
 
 Scegli un modello e premi ON: gira sul tuo PC. Premi OFF e la memoria torna libera.<br>
 Nessuna riga di comando, nessun account, nessun abbonamento.
@@ -23,9 +23,9 @@ Nessuna riga di comando, nessun account, nessun abbonamento.
 
 <table>
 <tr>
-<td width="33%"><img src="docs/on-it.png" alt="Riassunto: il modello è acceso, con la memoria usata su ogni scheda"></td>
-<td width="33%"><img src="docs/models-it.png" alt="Modelli: le versioni di un modello di Hugging Face con il loro peso"></td>
-<td width="33%"><img src="docs/tweak-it.png" alt="Tweak: i valori, la memoria su ogni scheda e la velocità misurata"></td>
+<td width="33%"><img src="docs/on-it.webp" alt="Riassunto: il modello è acceso, con la memoria che occupa"></td>
+<td width="33%"><img src="docs/models-it.webp" alt="Modelli: quelli già sul PC, con il loro peso e la loro luce"></td>
+<td width="33%"><img src="docs/tweak-it.webp" alt="Tweak: la velocità misurata e i valori, spiegati"></td>
 </tr>
 <tr>
 <td align="center"><b>Un interruttore</b><br>Cosa è acceso e quanta memoria occupa</td>
@@ -35,6 +35,21 @@ Nessuna riga di comando, nessun account, nessun abbonamento.
 </table>
 
 <sub>Zanmato parla italiano e inglese.</sub>
+
+## Novità della 1.3.0
+
+- **Una faccia nuova.** Ogni modello ha due colori e una forma, nati dal suo nome. Lo accendi, e tutta l’app prende la sua luce.
+- **Tutto lo schermo.** Tascabile in un angolo o a schermo intero, con progetti e conversazioni a sinistra. F11 passa dall’una all’altra.
+- **Le app nascono davanti a te.** Mentre il modello scrive un’app, migliaia di luci prendono forma al ritmo del codice.
+- **Ti chiama per nome.** Lo chiede al primo avvio, e lo sanno tutte le conversazioni. Il nome resta sul tuo PC.
+- **SilverFly.** Il navigatore di Zanmato: apre le pagine dal tuo PC, senza cookie e senza servizi in mezzo.
+- **Meno domande.** Con Automatica il modello va avanti da solo, e si ferma ancora prima di eliminare, inviare o pagare.
+- **App anche con i modelli piccoli.** Zanmato prova i pulsanti e, se qualcosa non risponde, fa riprovare il modello fino a quattro volte.
+- **Il modello accanto a Invia.** L’elenco mostra tutti quelli che hai: un clic e si carica.
+
+<img src="docs/nasce-it.webp" alt="Mentre il modello scrive il codice, migliaia di luci formano un pianeta con i suoi anelli" width="900">
+
+<sub>Un’app mentre nasce: le luci seguono il codice che il modello sta scrivendo.</sub>
 
 ## Per iniziare
 
@@ -58,11 +73,11 @@ Il Microsoft Store è l’unica fonte ufficiale.
 
 **Ogni valore, spiegato.** Tweak dice a cosa serve ogni impostazione. Un pulsante misura la velocità reale.
 
-**Su misura.** Vista Semplice o Completa, finestra compatta o larga, cinque temi, il carattere che preferisci.
+**Su misura.** Vista Semplice o Completa, finestra tascabile o a schermo intero, cinque temi, il carattere che preferisci.
 
 ## La chat
 
-<img src="docs/chat-it.png" alt="La chat: una domanda, la risposta con il codice e il contatore del contesto. Risposta generata in locale da Qwen3.8 27B" width="900">
+<img src="docs/chat-it.webp" alt="La chat: una domanda, la risposta con il codice e il contatore del contesto. Risposta generata in locale da Qwen3.8 27B" width="900">
 
 - **Allegati.** PDF, Word, Excel, PowerPoint, OpenDocument, RTF, testo, codice e immagini. Di ogni file vedi il peso in token prima dell’invio.
 - **Contesto sotto controllo.** Quanti token usa la conversazione e che cosa li occupa. Quando si riempie puoi riassumere, e annullare il riassunto.
@@ -75,35 +90,39 @@ Le conversazioni sono salvate solo sul tuo PC e si cancellano una per una.
 
 ## Oltre la risposta
 
-<img src="docs/app-it.png" alt="La chat a sinistra e Luna, un’app delle fasi lunari scritta dal modello, già in funzione a destra. App scritta in locale da Qwen4 35B" width="900">
+<img src="docs/app-it.webp" alt="La chat a sinistra e Luna, un’app delle fasi lunari scritta dal modello, già in funzione a destra. App scritta in locale da Qwen4 35B" width="900">
 
 Scegli una cartella e il modello ci lavora: legge, cerca, crea, modifica, sposta. Ogni modifica mostra che cosa è cambiato e si può annullare.
 
 - **Lavori lunghi.** Fino a 150 operazioni sui file per ogni richiesta. Se la memoria del modello si riempie, i risultati più vecchi fanno spazio. Quando si ferma, dice che cosa ha fatto e che cosa resta.
+- **Riga per riga.** Ogni file cambiato dice quante righe sono state aggiunte e tolte. Un clic e vedi il confronto intero.
 - **Progetti.** Una cartella, le sue regole, le sue conversazioni. Di’ «ricorda che…» e lo sapranno tutte.
-- **App, accanto alla chat.** Descrivi un’app: quando è pronta si apre lì accanto e la provi subito. È isolata, senza internet e senza i tuoi file.
-- **Collaudo prima del «fatto».** Prima di consegnarti un’app, Zanmato la apre in una prova nascosta. Se il programma si rompe, il modello vede l’errore e può correggerlo.
+- **App, accanto alla chat.** Descrivi un’app: quando è pronta si apre lì accanto e la provi subito, anche se ha moduli da compilare. È isolata, senza internet e senza i tuoi file.
+- **Collaudo prima del «fatto».** Prima di consegnarti un’app, Zanmato la apre in una prova nascosta. Se qualcosa si rompe, il modello vede l’errore e può correggerlo. Ai modelli piccoli dà un compito più semplice e fino a quattro tentativi.
 - **Programmi alla prova.** Il modello può eseguire i programmi JavaScript della tua cartella per vedere se funzionano davvero, in una copia chiusa dei file e senza internet.
+
+<img src="docs/progetti-it.webp" alt="Zanmato a schermo intero: a sinistra i progetti e le conversazioni, al centro la chat. Risposta generata in locale da Qwen4 35B" width="900">
 
 ## Decidi tu cosa può fare
 
-<img src="docs/permessi-it.png" alt="Cosa può fare il modello: ogni funzione ha il suo interruttore, con quello che permette e la memoria che occupa" width="900">
+<img src="docs/permessi-it.webp" alt="Cosa può fare il modello: ogni funzione ha il suo interruttore, con quello che permette e la memoria che occupa" width="900">
 
-Sette interruttori nella chat. Ognuno dice che cosa permette, quanto costa in memoria e se qualcosa esce dal PC.
+Otto interruttori nella chat. Ognuno dice che cosa permette, quanto costa in memoria e se qualcosa esce dal PC.
 
 | | |
 |---|---|
 | **File** | Lavora solo nella cartella che scegli: liberamente, con la tua conferma o in sola lettura. Per il Cestino e gli script chiede sempre. Fuori può soltanto leggere, se glielo permetti. |
 | **Ragiona** | Quanto il modello riflette prima di rispondere. |
 | **Immagini** | Foto e video, anche con un modello che non vede. |
-| **Internet** | Spento finché non lo accendi. Prima di ogni ricerca vedi le parole esatte e dici sì o no. |
+| **Internet** | Spento finché non lo accendi. SilverFly, il navigatore di Zanmato, apre le pagine dal tuo PC. Prima di ogni ricerca vedi le parole esatte e dici sì o no. |
+| **Automatica** | Spenta finché non l’accendi, per tutta l’app o per un progetto. Il modello va avanti senza chiedere a ogni passo, e si ferma ancora prima di eliminare, inviare o pagare. |
 | **Usa il PC** | Spento finché non lo accendi. Scrivi *apri Spotify* o *alza il volume* e Zanmato lo fa, anche con il modello spento. Con un modello acceso può usare un’app al posto tuo: chiede prima di ogni app nuova, e ogni volta per eliminare, inviare, pagare, salvare o chiudere. |
 | **Prova i programmi** | Spento finché non lo accendi. Mostra il file e chiede prima di eseguirlo. |
 | **Istruzioni** | Le tue regole e quelle del progetto, compresi i file AGENTS.md e CLAUDE.md. |
 
 ## La voce
 
-<img src="docs/voice-it.png" alt="Comandi a voce in Opzioni: tieni premuto Ctrl destro" width="280" align="right">
+<img src="docs/voice-it.webp" alt="Comandi a voce in Opzioni: tieni premuto Ctrl destro" width="280" align="right">
 
 Tieni premuto **Ctrl destro** e parla. Zanmato scrive quello che dici dove si trova il cursore, oppure esegue: *apri YouTube*, *scorri giù*, *nuova scheda*, *copia*, *annulla*, *alza il volume*.
 
@@ -144,6 +163,7 @@ Nessun account, nessuna pubblicità, nessuna raccolta di dati.
 
 - **Scollega la rete.** Con il modello già scaricato, chat e voce continuano a funzionare.
 - **Osserva il microfono.** Windows mostra un’icona accanto all’orologio ogni volta che un programma ascolta.
+- **Leggi le prove.** La [scheda tecnica](docs/SCHEDA-TECNICA.md) mostra quali attacchi ha superato Zanmato, che cosa resta aperto e come provarla da soli.
 - **Leggi l’informativa.** [PRIVACY.md](PRIVACY.md) elenca ogni caso in cui qualcosa passa da internet, e chi lo riceve.
 
 ## Domande
@@ -181,12 +201,13 @@ Le versioni fino alla 1.1.0 sono uscite con licenza GPLv3. Tutte le condizioni s
 <details>
 <summary><b>Note e limiti</b></summary><br>
 
-- **Modelli.** Le risposte sono generate da un modello e possono contenere errori. I modelli piccoli sbagliano più spesso, soprattutto con le immagini, nell’uso delle app e nel crearne di nuove. Per segnalare un problema: **Opzioni → Segnala**.
+- **Modelli.** Le risposte sono generate da un modello e possono contenere errori. I modelli piccoli sbagliano più spesso, soprattutto con le immagini, nell’uso delle app e nel crearne di nuove: conti e testi vanno controllati. Per segnalare un problema: **Opzioni → Segnala**.
 - **Schede video.** Zanmato è verificato su NVIDIA GeForce RTX. Le schede AMD e Intel sono supportate dal motore, ma non ancora verificate: [ogni esperienza è utile](https://github.com/lupanostefano/zanmato/issues/new/choose).
-- **Internet.** Le parole approvate vanno al servizio di ricerca Exa, che può usarle anche per addestrare i suoi modelli. Il resto della conversazione resta sul PC.
+- **Internet.** La ricerca usa Wikipedia, quindi le notizie recenti possono mancare. Exa cerca su tutto il web e può usare le parole per addestrare i suoi modelli: è spenta finché non la si accende. Le pagine che funzionano solo con JavaScript, o che rifiutano i programmi, non si leggono.
 - **Prova i programmi.** Se scegli «Sempre» per una cartella, Zanmato non chiede più per quella cartella. Un programma in prova può vedere il nome utente di Windows e il nome del PC. Non ha accesso a internet.
 - **Usa il PC.** Browser, terminali, gestori di password e impostazioni di Windows sono esclusi.
 - **File.** Il permesso finisce quando chiudi Zanmato. Solo i progetti lo conservano.
+- **App in prova.** I dati salvati da un’app aperta accanto alla chat spariscono quando la chiudi.
 - **Documenti.** I PDF scansionati contengono immagini, non testo. Dei video vengono letti alcuni fotogrammi, senza audio.
 - **Voce.** Con l’ascolto continuo anche altre voci vicine possono impartire comandi. Windows non permette la dettatura nelle finestre aperte come amministratore.
 - **Altri programmi.** Quelli sul tuo PC possono usare l’indirizzo locale senza password. La scheda Harness riguarda i programmi da terminale, non le app e le estensioni di VS Code, e avvisa quando il contesto del modello è troppo piccolo.
