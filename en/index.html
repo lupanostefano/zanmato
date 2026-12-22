@@ -24,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://zanmato.it/#sito", "name": "Zanmato", "url": "https://zanmato.it/", "inLanguage": ["it", "en"]}, {"@type": "SoftwareApplication", "@id": "https://zanmato.it/#app", "name": "Zanmato", "description": "Zanmato is the free app that runs AI on your own Windows PC: chat, apps, documents, images, voice. No account, no subscription.", "url": "https://zanmato.it/en/", "image": "https://zanmato.it/img/icona-256.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": ["it", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "downloadUrl": "https://apps.microsoft.com/detail/9PDPFZQJMQQV", "author": {"@type": "Person", "name": "Stefano Lupano", "url": "https://www.linkedin.com/in/stefanolupano/"}, "sameAs": ["https://apps.microsoft.com/detail/9PDPFZQJMQQV", "https://github.com/lupanostefano/zanmato"]}]}</script>
 <link rel="preload" href="../caratteri/lama-300.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../sito.css?v=131">
+<link rel="stylesheet" href="../sito.css?v=20261222-2">
 <script>
   /* Tema scelto prima del disegno, così non lampeggia. Niente cookie, niente memoria: segue Windows finché non premi il pulsante. */
   document.documentElement.dataset.tema = matchMedia('(prefers-color-scheme: light)').matches ? 'chiaro' : 'scuro';
@@ -74,10 +74,10 @@
   <!-- IL VIDEO: i nomi dei file stanno in sito.js (VIDEO). È il film della 1.3.0 (zanmato-video/cinema-130). -->
   <section class="film-zona" id="video" aria-label="Video">
     <figure class="film" id="film">
-      <div class="film-quadro" id="film-quadro"><span class="film-vuoto"><span>The video goes here.</span></span></div>
+      <div class="film-quadro" id="film-quadro"><span class="film-vuoto"><span>The video goes here.</span></span><button class="tasto" type="button" id="film-audio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="onde" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="croce" d="m16 9.5 5 5m0-5-5 5"/></svg><span></span></button></div>
       <figcaption>
         <span><span>A project by Stefano Lupano.</span></span>
-        <span class="film-tasti"><button class="tasto" type="button" id="film-audio" hidden></button><button class="tasto" type="button" id="film-tasto" hidden></button></span>
+        <span class="film-tasti"><button class="tasto" type="button" id="film-tasto" hidden></button></span>
       </figcaption>
     </figure>
   </section>
@@ -298,8 +298,8 @@
   </div>
 </main>
 
-<script src="../anello.js?v=131"></script>
-<script src="../sito.js?v=131"></script>
-<script src="../apertura.js?v=131"></script>
+<script src="../anello.js?v=20261222-2"></script>
+<script src="../sito.js?v=20261222-2"></script>
+<script src="../apertura.js?v=20261222-2"></script>
 </body>
 </html>

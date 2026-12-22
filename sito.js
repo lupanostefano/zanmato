@@ -28,7 +28,7 @@
     const t = T(), chiaro = html.dataset.tema === 'chiaro';
     bTema.setAttribute('aria-label', chiaro ? t.aScuro : t.aChiaro); bTema.title = chiaro ? t.aScuro : t.aChiaro;
     $('#prova').setAttribute('aria-label', t.prova);
-    if (film) { bFilm.textContent = film.paused ? t.riprendi : t.pausa; bAudio.textContent = film.muted ? t.audio : t.zitto; }
+    if (film) { bFilm.textContent = film.paused ? t.riprendi : t.pausa; $('#film-audio span').textContent = film.muted ? t.audio : t.zitto; bAudio.classList.toggle('muto', film.muted); }
   }
   /* le schermate dell'app seguono il tema del sito: ogni foto ha la sua copia chiara, con «-chiaro» nel nome */
   function fotoDelTema() { const chiaro = html.dataset.tema === 'chiaro'; tutti('img[data-chiaro]').forEach((i) => { const src = i.getAttribute('src').replace(/(-chiaro)?\.webp$/, (chiaro ? '-chiaro' : '') + '.webp'); if (src !== i.getAttribute('src')) i.setAttribute('src', src); }); }
@@ -36,8 +36,17 @@
   bTema.onclick = () => { if (document.startViewTransition && !calmo) document.startViewTransition(cambiaTema); else cambiaTema(); };
   fotoDelTema();
 
-  /* ---- il video: parte da solo, muto, quando è sullo schermo; si ferma quando esce. L'audio si accende solo con il suo pulsante. Con «riduci animazioni» non parte da solo ---- */
-  let fermatoDaMe = false, inVista = false, copia = '.mp4';
+  /* ---- il video: parte da solo, con l'audio, quando arriva a metà schermo; si ferma quando esce o si cambia scheda. I browser tengono muta una pagina finché non la si tocca: in quel caso parte muto, e l'audio si accende al primo clic o tocco ovunque. Il tasto sul video lo spegne, e resta spento. Con «riduci animazioni» non parte da solo ---- */
+  let fermatoDaMe = false, inVista = false, copia = '.mp4', conAudio = true;
+  const vaDaSolo = () => film && inVista && !document.hidden && !fermatoDaMe;
+  /* prova con l'audio; se il browser dice di no, riparte muto */
+  function parti() {
+    if (!film) return; const f = film; f.muted = !conAudio; scrivi();
+    f.play().catch((e) => { if (e.name !== 'NotAllowedError' || f.muted) return; f.muted = true; scrivi(); f.play().catch(() => 0); });
+  }
+  const primoTocco = (e) => { if (!conAudio || !film || !film.muted || film.paused || !vaDaSolo() || e.target.closest?.('#film-audio, #film-tasto')) return; parti(); };
+  ['click', 'touchend', 'keydown'].forEach((n) => addEventListener(n, primoTocco, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!film) return; if (document.hidden) film.pause(); else if (vaDaSolo() && !calmo) parti(); });
   /* quale copia: 4K solo se lo schermo mostra più di 1920 punti veri e il dispositivo lo regge senza fatica */
   async function scegliCopia() {
     const sa = async (codec, width, height, bitrate) => { try { const r = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="' + codec + '"', width, height, bitrate, framerate: 30 } }); return r.supported && r.smooth && (width <= 1920 || r.powerEfficient); } catch { return false; } };
@@ -52,13 +61,13 @@
       film = document.createElement('video');
       film.muted = true; film.loop = true; film.playsInline = true; film.preload = 'metadata'; film.setAttribute('aria-label', 'Zanmato');
       film.onerror = () => { film.remove(); film = null; bFilm.hidden = bAudio.hidden = true; $('.film-vuoto').hidden = false; };   // se il file manca resta il segnaposto
-      film.onplay = film.onpause = scrivi;
-      $('.film-vuoto').hidden = true; $('#film-quadro').append(film); bFilm.hidden = bAudio.hidden = false;
-      bAudio.onclick = () => { film.muted = !film.muted; scrivi(); };
-      bFilm.onclick = () => { if (film.paused) { fermatoDaMe = false; film.play(); } else { fermatoDaMe = true; film.pause(); } };
-      new IntersectionObserver((v) => { inVista = v[0].isIntersecting; if (!film) return; if (inVista && !fermatoDaMe && !calmo) film.play().catch(() => 0); else film.pause(); }, { threshold: .35 }).observe($('#film-quadro'));
+      film.onplay = film.onpause = film.onvolumechange = scrivi;
+      $('.film-vuoto').hidden = true; $('#film-quadro').prepend(film); bFilm.hidden = bAudio.hidden = false;
+      bAudio.onclick = () => { conAudio = film.muted; if (conAudio && film.paused) { fermatoDaMe = false; parti(); } else film.muted = !conAudio; scrivi(); };
+      bFilm.onclick = () => { if (film.paused) { fermatoDaMe = false; parti(); } else { fermatoDaMe = true; film.pause(); } };
+      new IntersectionObserver((v) => { const quanto = v.at(-1).intersectionRatio, prima = inVista; inVista = quanto >= (prima ? .35 : .55); if (!film || inVista === prima) return; if (vaDaSolo() && !calmo) parti(); else if (!inVista) film.pause(); }, { threshold: [0, .35, .55] }).observe($('#film-quadro'));
     }
-    if (film.getAttribute('src') !== file) { film.poster = copertina; film.src = file; if (inVista && !fermatoDaMe && !calmo) film.play().catch(() => 0); }
+    if (film.getAttribute('src') !== file) { film.poster = copertina; film.src = file; if (vaDaSolo() && !calmo) parti(); }
     scrivi();
   }
 
