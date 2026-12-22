@@ -24,7 +24,6 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 88px; background: var(--nero); -webkit-text-size-adjust: 100%; }
-html[lang="it"] [lang="en"], html[lang="en"] [lang="it"] { display: none !important; }     /* ogni testo c'è due volte */
 body { margin: 0; background: var(--nero); color: var(--testo); font: 400 17px/1.5 var(--carattere); overflow-x: clip; }
 h1, h2, h3, p, ul, ol, pre, figure { margin: 0; padding: 0; }
 h1, h2, h3, .mostra { font-family: var(--mostra); font-weight: 300; color: var(--luce); }
@@ -64,7 +63,7 @@ img { display: block; width: 100%; height: auto; }
 .testa.giu .testa-dentro { box-shadow: 0 8px 32px rgba(20, 30, 50, .14); }
 .voci { display: flex; gap: 4px; margin: 0 auto; opacity: 0; pointer-events: none; transition: opacity .4s; } .testa.giu .voci { opacity: 1; pointer-events: auto; }
 .voci a { padding: 8px 12px; border-radius: 18px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muto); text-decoration: none; transition: color .2s, background-color .2s; } .voci a:hover { color: var(--luce); } .voci a[aria-current="true"] { color: var(--luce); background: var(--piano-su); }
-.comandi { display: flex; align-items: center; gap: 8px; } .comandi .tasto { font-size: 14px; } .comandi .tondo { width: 40px; padding: 0; } .comandi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.comandi { display: flex; align-items: center; gap: 8px; } .comandi .tasto { font-size: 14px; } .comandi .tondo { width: 40px; padding: 0; } .comandi .tondo.larga { width: auto; padding: 0 14px; } .comandi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .comandi .scarica { opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s, transform .25s var(--molla), box-shadow .3s; } .testa.giu .scarica { opacity: 1; visibility: visible; }
 :root[data-tema="chiaro"] .sole, :root:not([data-tema="chiaro"]) .luna { display: none; }
 
@@ -188,3 +187,4 @@ sup { font-size: .65em; line-height: 0; } sup a { padding: .4em .3em; color: var
 @media (max-width: 760px) { .numeri.prova { padding: 0; grid-template-columns: minmax(0, 1fr); gap: 24px; } .volo { gap: 16px; } }
 @media (prefers-reduced-motion: reduce) { .volo i::after { transform: none; } }
 @media (max-width: 359px) { .testa .scarica { display: none; } .tasto.grande { padding-inline: 12px; font-size: 15px; } .apre .scena, .apre .sotto-scena, .azioni { max-width: 100%; min-width: 0; } .chiusa .nota { max-width: 88vw; } }
+@media (max-width: 389px) { .testa-dentro:has(.larga) { gap: 4px; } .testa-dentro:has(.larga) .comandi { gap: 5px; } .comandi .tondo.larga { padding: 0 9px; } }     /* «English» per intero sta anche nei telefoni stretti */

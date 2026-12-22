@@ -14,24 +14,22 @@
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!MOSTRA_NOVITA_1_3_0) tutti('[data-novita]').forEach((e) => e.remove());
 
-  /* ---- lingua: dal browser, oppure ?lang=en; si cambia con il pulsante ---- */
+  /* ---- lingua: ogni lingua ha la sua pagina (/ e /en/), così i motori di ricerca le trovano entrambe. Si cambia con il pulsante; chi ha il browser in un'altra lingua lo vede scritto per intero. I vecchi link con ?lang= portano alla pagina giusta ---- */
   const TESTI = {
-    it: { titolo: 'Zanmato: l\u2019IA \u00e8 tua. Accendila.', altra: 'EN', dire: 'Switch to English', aChiaro: 'Passa al tema chiaro', aScuro: 'Passa al tema scuro', pausa: 'Pausa', riprendi: 'Riproduci', audio: 'Attiva l\u2019audio', zitto: 'Togli l\u2019audio', prova: 'Prova l\u2019interruttore' },
-    en: { titolo: 'Zanmato: your AI. Switch it on.', altra: 'IT', dire: 'Passa all\u2019italiano', aChiaro: 'Switch to light theme', aScuro: 'Switch to dark theme', pausa: 'Pause', riprendi: 'Play', audio: 'Sound on', zitto: 'Sound off', prova: 'Try the switch' },
+    it: { aChiaro: 'Passa al tema chiaro', aScuro: 'Passa al tema scuro', pausa: 'Pausa', riprendi: 'Riproduci', audio: 'Attiva l\u2019audio', zitto: 'Togli l\u2019audio', prova: 'Prova l\u2019interruttore' },
+    en: { aChiaro: 'Switch to light theme', aScuro: 'Switch to dark theme', pausa: 'Pause', riprendi: 'Play', audio: 'Sound on', zitto: 'Sound off', prova: 'Try the switch' },
   };
   const bLingua = $('#lingua'), bTema = $('#tema'), bFilm = $('#film-tasto'), bAudio = $('#film-audio');
   let film = null;
-  const T = () => TESTI[html.lang];
+  const T = () => TESTI[html.lang], voluta = new URLSearchParams(location.search).get('lang');
+  if (['it', 'en'].includes(voluta) && voluta !== html.lang) { location.replace(bLingua.href + location.hash); return; }
+  if (html.lang === 'it' && !(navigator.language || 'it').toLowerCase().startsWith('it')) { bLingua.textContent = 'English'; bLingua.classList.add('larga'); }
   function scrivi() {
     const t = T(), chiaro = html.dataset.tema === 'chiaro';
-    document.title = t.titolo;
-    bLingua.textContent = t.altra; bLingua.setAttribute('aria-label', t.dire); bLingua.title = t.dire;
     bTema.setAttribute('aria-label', chiaro ? t.aScuro : t.aChiaro); bTema.title = chiaro ? t.aScuro : t.aChiaro;
     $('#prova').setAttribute('aria-label', t.prova);
     if (film) { bFilm.textContent = film.paused ? t.riprendi : t.pausa; bAudio.textContent = film.muted ? t.audio : t.zitto; }
   }
-  function lingua(l) { html.lang = l; scrivi(); mettiFilm(); }
-  bLingua.onclick = () => lingua(html.lang === 'it' ? 'en' : 'it');
   /* le schermate dell'app seguono il tema del sito: ogni foto ha la sua copia chiara, con «-chiaro» nel nome */
   function fotoDelTema() { const chiaro = html.dataset.tema === 'chiaro'; tutti('img[data-chiaro]').forEach((i) => { const src = i.getAttribute('src').replace(/(-chiaro)?\.webp$/, (chiaro ? '-chiaro' : '') + '.webp'); if (src !== i.getAttribute('src')) i.setAttribute('src', src); }); }
   const cambiaTema = () => { html.dataset.tema = html.dataset.tema === 'chiaro' ? 'scuro' : 'chiaro'; fotoDelTema(); scrivi(); document.dispatchEvent(new Event('zanmato-tema')); };
@@ -49,7 +47,7 @@
   }
   function mettiFilm() {
     if (!VIDEO) return;
-    const [nome, copertina] = VIDEO[html.lang], file = nome + copia;
+    const [nome, copertina] = VIDEO[html.lang].map((x) => (html.lang === 'it' ? '' : '../') + x), file = nome + copia;
     if (!film) {
       film = document.createElement('video');
       film.muted = true; film.loop = true; film.playsInline = true; film.preload = 'metadata'; film.setAttribute('aria-label', 'Zanmato');
@@ -60,13 +58,11 @@
       bFilm.onclick = () => { if (film.paused) { fermatoDaMe = false; film.play(); } else { fermatoDaMe = true; film.pause(); } };
       new IntersectionObserver((v) => { inVista = v[0].isIntersecting; if (!film) return; if (inVista && !fermatoDaMe && !calmo) film.play().catch(() => 0); else film.pause(); }, { threshold: .35 }).observe($('#film-quadro'));
     }
-    if (!film.src.endsWith(file)) { film.poster = copertina; film.src = file; if (inVista && !fermatoDaMe && !calmo) film.play().catch(() => 0); }
+    if (film.getAttribute('src') !== file) { film.poster = copertina; film.src = file; if (inVista && !fermatoDaMe && !calmo) film.play().catch(() => 0); }
     scrivi();
   }
 
-  const voluta = new URLSearchParams(location.search).get('lang');
-  const avvia = () => lingua(['it', 'en'].includes(voluta) ? voluta : (navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en');
-  const filmDopo = mettiFilm; mettiFilm = () => {}; avvia(); mettiFilm = filmDopo; scegliCopia().then((x) => { copia = x; mettiFilm(); });     // i testi subito, il video appena si sa quale copia serve
+  scrivi(); scegliCopia().then((x) => { copia = x; mettiFilm(); });     // i testi subito, il video appena si sa quale copia serve
 
   /* ---- le scene compaiono una volta sola, quando arrivano nello schermo ---- */
   if (!calmo && 'IntersectionObserver' in window) {
@@ -96,6 +92,6 @@
     voci.forEach((a, i) => a.setAttribute('aria-current', String(i === ora && !fine)));
   }
   const chiedi = () => { if (!chiesto) { chiesto = true; requestAnimationFrame(scorri); } };
-  addEventListener('scroll', chiedi, { passive: true }); addEventListener('resize', chiedi); document.addEventListener('zanmato-tema', chiedi); bLingua.addEventListener('click', chiedi);
+  addEventListener('scroll', chiedi, { passive: true }); addEventListener('resize', chiedi); document.addEventListener('zanmato-tema', chiedi);
   scorri();
 })();

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en" data-tema="scuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zanmato: local AI on your Windows PC, free, no account</title>
+<meta name="description" content="Zanmato is the free app that runs AI on your own Windows PC: chat, apps, documents, images, voice. No account, no subscription.">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://zanmato.it/en/">
+<link rel="alternate" hreflang="it" href="https://zanmato.it/"><link rel="alternate" hreflang="en" href="https://zanmato.it/en/"><link rel="alternate" hreflang="x-default" href="https://zanmato.it/en/">
+<!-- L'icona nasce da ../icona con strumenti/rifai.mjs: per cambiarla si cambia lì -->
+<link rel="icon" href="../img/icona-32.png" sizes="32x32" type="image/png"><link rel="icon" href="../img/icona-256.png" sizes="256x256" type="image/png"><link rel="apple-touch-icon" href="../img/icona-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zanmato">
+<meta property="og:title" content="Zanmato: your AI. Switch it on.">
+<meta property="og:description" content="One switch, on your PC. Free, from the Microsoft Store.">
+<meta property="og:url" content="https://zanmato.it/en/">
+<meta property="og:image" content="https://zanmato.it/img/condividi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Zanmato ring of light, switched on, with the name">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://zanmato.it/#sito", "name": "Zanmato", "url": "https://zanmato.it/", "inLanguage": ["it", "en"]}, {"@type": "SoftwareApplication", "@id": "https://zanmato.it/#app", "name": "Zanmato", "description": "Zanmato is the free app that runs AI on your own Windows PC: chat, apps, documents, images, voice. No account, no subscription.", "url": "https://zanmato.it/en/", "image": "https://zanmato.it/img/icona-256.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": ["it", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "downloadUrl": "https://apps.microsoft.com/detail/9PDPFZQJMQQV", "author": {"@type": "Person", "name": "Stefano Lupano", "url": "https://www.linkedin.com/in/stefanolupano/"}, "sameAs": ["https://apps.microsoft.com/detail/9PDPFZQJMQQV", "https://github.com/lupanostefano/zanmato"]}]}</script>
+<link rel="preload" href="../caratteri/lama-300.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../sito.css?v=131">
+<script>
+  /* Tema scelto prima del disegno, così non lampeggia. Niente cookie, niente memoria: segue Windows finché non premi il pulsante. */
+  document.documentElement.dataset.tema = matchMedia('(prefers-color-scheme: light)').matches ? 'chiaro' : 'scuro';
+</script>
+</head>
+<body>
+
+<header class="testa" id="testa">
+  <div class="testa-dentro">
+    <a class="marchio" href="#apre" aria-label="Zanmato"><svg viewBox="0 0 22 24" aria-hidden="true"><path class="barre" d="M2.500 3.100h12.400M3.600 19.100h12.400"/><path class="lama" d="M20.500-2.500 4.900 18.700 0 24 2.700 17.900z"/></svg><span aria-hidden="true">anmato</span></a>
+    <nav class="voci" aria-label="Sections">
+      <a href="#lavoro"><span>Apps</span></a>
+      <a href="#oltre"><span>Projects</span></a>
+      <a href="#silverfly">SilverFly</a>
+      <a href="#strumenti"><span>Developers</span></a>
+      <a href="#requisiti"><span>Requirements</span></a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+    <div class="comandi">
+      <a class="tasto pieno scarica" href="https://apps.microsoft.com/detail/9PDPFZQJMQQV"><span>Download</span></a>
+      <a class="tasto tondo" id="lingua" href="../" hreflang="it" lang="it" aria-label="Leggi in italiano" title="Leggi in italiano">IT</a>
+      <button class="tasto tondo" type="button" id="tema"><svg class="sole" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/></svg><svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- APERTURA: buio, attesa, il taglio, la luce (apertura.js). L'interruttore funziona davvero. -->
+  <section class="apre" id="apre">
+    <div class="lampo" aria-hidden="true"></div>
+    <div class="scena">
+      <div class="anello" aria-hidden="true"><canvas id="anello" data-lame="216" data-spesso=".74"></canvas></div>
+      <div class="lama-taglio" aria-hidden="true"></div>
+      <div class="dentro">
+        <span class="marchio nasce" style="--i:200" aria-label="Zanmato" role="img"><svg viewBox="0 0 22 24" aria-hidden="true"><path class="barre" d="M2.500 3.100h12.400M3.600 19.100h12.400"/><path class="lama" d="M20.500-2.500 4.900 18.700 0 24 2.700 17.900z"/></svg><span aria-hidden="true">anmato</span></span>
+        <h1 class="frase nasce" style="--i:600"><span>Your AI.</span><span class="seconda">Switch it on.</span></h1>
+        <button class="leva nasce" style="--i:1000" id="prova" type="button" role="switch" aria-checked="false"><i></i></button>
+      </div>
+    </div>
+    <div class="sotto-scena nasce" style="--i:1300">
+      <div class="azioni"><a class="tasto pieno grande" href="https://apps.microsoft.com/detail/9PDPFZQJMQQV"><span>Get it from the Microsoft Store</span></a><a class="tasto grande" href="#video"><span>Watch the video</span></a></div>
+      <p class="autore"><span>Free · Windows 10 and 11 · by Stefano Lupano</span></p>
+    </div>
+  </section>
+
+  <!-- IL VIDEO: i nomi dei file stanno in sito.js (VIDEO). È il film della 1.3.0 (zanmato-video/cinema-130). -->
+  <section class="film-zona" id="video" aria-label="Video">
+    <figure class="film" id="film">
+      <div class="film-quadro" id="film-quadro"><span class="film-vuoto"><span>The video goes here.</span></span></div>
+      <figcaption>
+        <span><span>A project by Stefano Lupano.</span></span>
+        <span class="film-tasti"><button class="tasto" type="button" id="film-audio" hidden></button><button class="tasto" type="button" id="film-tasto" hidden></button></span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <div class="colonna">
+
+  <section class="dichiara" id="dichiara">
+    <p>Pick a model. Press ON. It answers from your own PC, with no server in between. Press OFF and the memory is free again.</p>
+  </section>
+
+  <section class="numeri" aria-label="Zanmato in numbers">
+    <div><b>0</b><span>accounts</span></div>
+    <div><b>0</b><span>subscriptions</span></div>
+    <div><b>0</b><span>data collected</span></div>
+    <div><b>1</b><span>switch</span></div>
+  </section>
+
+  <section class="parte" id="lavoro">
+    <div class="capo centro"><h2>Ask for an app. Watch it come alive.</h2><p>Describe what you need. The model writes the program, Zanmato tests it out of sight, then it opens beside the chat, ready to use.<sup><a href="#note">1</a></sup></p></div>
+    <figure data-novita><div class="foto"><img src="../img/nasce-en.webp" width="1520" height="894" loading="lazy" alt="While the model writes the code, thousands of lights form a planet with its rings"></div><figcaption class="didascalia"><span>Thousands of lights fall into place at the pace of the code the model is writing. Planets, galaxies, cities: the shapes keep changing.</span></figcaption></figure>
+    <figure><div class="foto"><img src="../img/app-en.webp" width="3120" height="2000" loading="lazy" data-chiaro alt="Zanmato: the chat on the left and Luna, the lunar phases app written by the model, already running on the right"></div><figcaption class="didascalia"><span>Luna, an app written locally by Qwen4 35B and opened beside the chat.</span></figcaption></figure>
+  </section>
+
+  <section class="parte" id="oltre">
+    <div class="capo"><h2>Open a project. It gets to work.</h2><p>Choose a folder and the model works in it: reads, searches, creates, edits, moves. Every change shows what changed and can be undone.</p></div>
+    <figure><div class="foto"><img src="../img/progetti-en.webp" width="2880" height="1800" loading="lazy" data-chiaro alt="Zanmato in full screen: projects and conversations on the left, the chat in the middle"></div><figcaption class="didascalia"><span>Full screen, with projects on the left. Answer generated locally by Qwen4 35B.</span></figcaption></figure>
+    <div class="griglia">
+      <div><h3>Rules, made easy.</h3><p>A few simple questions and the project has its rules: tone, what to do, what not to touch. The AGENTS.md and CLAUDE.md files you already have work too.</p></div>
+      <div><h3>It picks up the thread.</h3><p>The project remembers what you talked about. Say “remember that…” and all of its conversations will know.</p></div>
+      <div><h3>Line by line.</h3><p>Every changed file says how many lines were added and removed. One click and you see the full comparison.</p></div>
+    </div>
+  </section>
+
+  <section class="parte" id="luce" data-novita>
+    <div class="capo centro"><p class="tag">New in version 1.3.0</p><h2>Every model has its own light.</h2><p>Two colours and a shape, born from its name. Switch a model on and the whole app takes on its light. Switch it off, and the dark returns.</p></div>
+    <div class="luce-scena">
+      <div class="anello" aria-hidden="true"><canvas id="anello-luce" data-lame="168" data-spesso="1"></canvas></div>
+      <p class="mostra"><span id="luce-nome">Qwen3.8 27B</span></p>
+    </div>
+    <div class="scelte" id="scelte" role="group" aria-label="Models"></div>
+  </section>
+
+  <section class="parte" id="prodotto">
+    <div class="capo"><h2>Local AI, with one switch.</h2><p>What is on, how much it takes, how fast it is. In one sentence, not in a control panel.</p></div>
+    <div class="tre">
+      <figure><div class="foto"><img src="../img/on-en.webp" width="800" height="1200" loading="lazy" data-chiaro alt="Overview: the model is on, with the memory it takes"></div><figcaption><span>Overview</span></figcaption></figure>
+      <figure><div class="foto"><img src="../img/models-en.webp" width="800" height="1200" loading="lazy" data-chiaro alt="Models: the ones already on the PC, with their size and their light"></div><figcaption><span>Models</span></figcaption></figure>
+      <figure><div class="foto"><img src="../img/tweak-en.webp" width="800" height="1200" loading="lazy" data-chiaro alt="Tweak: measured speed and settings, explained"></div><figcaption>Tweak</figcaption></figure>
+    </div>
+    <div class="griglia">
+      <div><h3>Your video memory, back.</h3><p>A local model holds many gigabytes even when idle. OFF hands them back to games, rendering and editing. ON brings the model back.</p></div>
+      <div><h3>The models you already have.</h3><p>Zanmato finds compatible GGUF files from Ollama, LM Studio, Jan and Hugging Face and uses them where they are. No second copy.</p></div>
+      <div><h3>No command line.</h3><p>llama.cpp, one of the reference engines for local AI, comes built in and configured. It installs from the Microsoft Store and updates itself.</p></div>
+    </div>
+    <p class="nota">Simple or Complete view, pocket-sized or full screen, five themes. In English and Italian.</p>
+  </section>
+
+  <section class="parte" id="silverfly" data-novita>
+    <div class="capo centro"><p class="tag">New in version 1.3.0</p><h2>SilverFly. From your PC to the page.</h2><p>Zanmato’s own page reader, written from scratch. It opens pages from your PC, with no service in between and no cookies. The model reads the text and tells you where it came from.<sup><a href="#note">2</a></sup></p></div>
+    <div class="volo" aria-hidden="true"><span><span>Your PC</span></span><i></i><span><span>The page</span></span></div>
+    <div class="griglia">
+      <div><h3>You see the words first.</h3><p>Internet is off until you turn it on. Before every search you read the exact words that leave your PC, and say yes or no.</p></div>
+      <div><h3>A page gives no orders.</h3><p>What a site says reaches the model as text to read, not as instructions. If it looks like a trick, Zanmato goes back to asking you.</p></div>
+      <div><h3>Or without stopping.</h3><p>With Automatic the model searches, reads and writes in the folder without asking at every step. It still stops before deleting, sending or paying.</p></div>
+    </div>
+  </section>
+
+  <section class="parte" id="controllo">
+    <div class="capo"><h2>You decide what it can do.</h2><p>Eight switches in the chat. Each one says what it allows, what it costs in memory and whether anything leaves your PC.</p></div>
+    <div class="due">
+    <div class="dati strette">
+      <div><span><span>Files</span></span><span><span>Works only in the folder you choose: freely, with your confirmation, or read only. The Recycle Bin and scripts always ask. Outside it can only read, if you allow it.</span></span></div>
+      <div><span><span>Think</span></span><span><span>How much the model thinks before it answers.</span></span></div>
+      <div><span><span>Images</span></span><span><span>Photos and videos, even with a model that cannot see.</span></span></div>
+      <div><span>Internet</span><span><span>Off until you turn it on. SilverFly, Zanmato’s own page reader, opens pages from your PC. Before every search you see the exact words and say yes or no.<sup><a href="#note">2</a></sup></span></span></div>
+      <div><span><span>Use the PC</span></span><span><span>Off until you turn it on. Write <i>open Spotify</i> or <i>volume up</i> and Zanmato does it, even with the model off. With a model on, it can use an app for you: it asks before each new app, and every time before it deletes, sends or pays.</span></span></div>
+      <div><span><span>Run programs</span></span><span><span>Off until you turn it on. Shows the file and asks before running it.<sup><a href="#note">3</a></sup></span></span></div>
+      <div><span><span>Automatic</span></span><span><span>Off until you turn it on, for the whole app or one project. The model carries on without asking at every step, and still stops before deleting, sending or paying.</span></span></div>
+      <div><span><span>Instructions</span></span><span><span>Your rules, and those of the project.</span></span></div>
+    </div>
+    <div class="foto"><img src="../img/permessi-en.webp" width="1440" height="1720" loading="lazy" data-chiaro alt="What the model can do: each function has its own switch, with what it allows and the memory it uses"></div>
+    </div>
+  </section>
+
+  <section class="parte" id="strumenti">
+    <div class="capo"><h2>Ready for your tools.</h2><p>When it is on, Zanmato offers an OpenAI-compatible address, reachable only from your PC.</p></div>
+    <div class="corpo">
+      <pre class="indirizzo">http://127.0.0.1:8080/v1</pre>
+      <p>It works with any program that accepts a base address. If port 8080 is taken, Zanmato picks another and shows it in Options.</p>
+      <p>The Harness tab finds the terminal agents you have installed, OpenCode, Claude Code, Codex, GitHub Copilot CLI and Pi, and connects them to the local model. Switches decide what the model may do: see images, browse, change files, run commands.</p>
+    </div>
+  </section>
+
+  <section class="parte" id="prove" data-novita>
+    <div class="capo"><h2>Attacked, before it reached you.</h2><p>Specialised AI agents tried to get out of the folder, to fool the model with rigged pages and documents, to break out of the area where programs are tested. The results are public, the uncomfortable ones too.</p></div>
+    <div class="numeri prova">
+      <div><b>26</b><span>problems found</span></div>
+      <div><b>23</b><span>closed before release</span></div>
+      <div><b>3</b><span>low severity, disclosed</span></div>
+    </div>
+    <div class="corpo">
+      <p>What was tried, what held and what is left: <a href="https://github.com/lupanostefano/zanmato/blob/main/docs/TECHNICAL-SHEET.md">technical sheet</a>. Found something else? <a href="https://github.com/lupanostefano/zanmato/blob/main/SECURITY.md">Report it here</a>.</p>
+      <p class="nota">These are in-house tests, not a certification by an outside company.</p>
+    </div>
+  </section>
+
+  <section class="parte" id="voce">
+    <div class="capo"><h2>Your voice becomes text. And commands.</h2><p>Hold Right Ctrl and speak. Recognition happens on your PC.</p></div>
+    <div class="corpo">
+        <p>Zanmato types what you say where the cursor is, or acts on it: <i>open YouTube</i>, <i>scroll down</i>, <i>new tab</i>, <i>copy</i>, <i>undo</i>, <i>volume up</i>. Commands in English and Italian.</p>
+    </div>
+  </section>
+
+  <section class="parte" id="tutto">
+    <details class="tutto"><summary><span>Everything it does</span><i aria-hidden="true"></i></summary>
+    <div class="griglia">
+      <div><h3>Everything in view.</h3><p>Memory used on each card, space taken by other programs, measured speed. When something goes wrong, an explanation in plain words.</p></div>
+      <div><h3>A catalogue that knows your PC.</h3><p>Trends, new releases and categories from Hugging Face. For each model, the real size and the version that best fits your PC.</p></div>
+      <div><h3>Every setting, explained.</h3><p>Tweak says what each setting does and, when engine and card allow it, how much memory it needs. One button measures the real speed.</p></div>
+      <div><h3>Longer jobs.</h3><p>Up to 150 file operations per request. If the model’s memory fills up, the oldest results make room. When it stops, it says what it did and what is left.</p></div>
+      <div><h3>Isolated apps.</h3><p>Apps made in the chat run closed in on themselves, without internet and without your files.</p></div>
+      <div><h3>Tested before “done”.</h3><p>Before handing you an app, Zanmato opens it in a hidden test. If something breaks, the model sees the error and can fix it. Small models get a simpler job and up to four more tries.</p></div>
+      <div><h3>Programs, put to the test.</h3><p>The model can run the JavaScript programs in your folder to see whether they really work, in a closed copy of your files and without internet.</p></div>
+      <div><h3>It greets you by name.</h3><p>On the first start it asks your name, and every conversation knows who it is talking to. The name stays on your PC.</p></div>
+      <div><h3>Everything within reach.</h3><p>Conversations and projects on the left, as a tree. Rename them, pin them to the top or move them from one menu.</p></div>
+      <div><h3>Attachments.</h3><p>PDF, Word, Excel, PowerPoint, OpenDocument, text, code and images. You see each file’s weight in tokens before sending.</p></div>
+      <div><h3>Context, accounted for.</h3><p>How many tokens the conversation uses and what fills them. When it is full you can summarize, and undo the summary.</p></div>
+      <div><h3>Side-by-side comparison.</h3><p>Change a setting or a model: same question, new answer, measured speed.</p></div>
+      <div><h3>Reasoning, your way.</h3><p>If the model has several reasoning levels, you pick one in the chat. Zanmato remembers the choice for each model.</p></div>
+      <div><h3>Images for every model.</h3><p>If yours cannot see, another model on your PC looks at photos and videos and describes them to it.<sup><a href="#note">1</a></sup></p></div>
+      <div><h3>Resumable answers.</h3><p>If the engine stops halfway, the text stays and the answer continues from there.</p></div>
+      <div><h3>Dictation.</h3><p>In about 30 languages. The voice model is about 1 GB and downloads once. With voice commands off, its memory is free again.</p></div>
+      <div><h3>Always-on listening.</h3><p>Optional, for commands only. When you enable it, Zanmato reminds you that other nearby voices can give commands too.</p></div>
+      <div><h3>Watch the microphone.</h3><p>Windows shows an icon beside the clock whenever a program is listening.</p></div>
+    </div>
+    </details>
+  </section>
+
+  <section class="parte" id="privacy">
+    <div class="capo"><h2>Privacy you can verify.</h2><p>No accounts, no ads, no data collection. Models run on your PC. The internet is needed to find and download them, for updates and, only if you allow it, to search the web.</p></div>
+    <div class="griglia">
+      <div><h3>Disconnect the network.</h3><p>With the model already downloaded, chat and voice keep working.</p></div>
+      <div><h3>A single source.</h3><p>Zanmato is distributed only through the Microsoft Store, checked and signed. Its code is not public; the engine that runs the models, llama.cpp, is open and readable by anyone.</p></div>
+      <div><h3>Read the policy.</h3><p>Every case where something goes over the internet, and who receives it. <a href="https://github.com/lupanostefano/zanmato/blob/main/PRIVACY.md">Privacy policy</a></p></div>
+    </div>
+  </section>
+
+  <section class="parte" id="requisiti">
+    <div class="capo"><h2>System requirements.</h2><p>The more video memory the card has, the larger the model can be.</p></div>
+    <div class="due pari">
+    <div class="dati strette">
+      <div><span><span>Operating system</span></span><span><span>Windows 10 (version 1809 or later) or Windows 11, 64-bit</span></span></div>
+      <div><span><span>Disk space</span></span><span><span>About 770 MB, plus the chosen model</span></span></div>
+      <div><span><span>Graphics card</span></span><span><span>Recommended, from 4 GB of video memory. Without a graphics card Zanmato uses the processor, at lower speed.</span></span></div>
+      <div><span><span>Compatibility</span></span><span><span>NVIDIA GeForce RTX: verified. AMD and Intel: supported by the llama.cpp engine, not yet verified.</span></span></div>
+      <div><span><span>Languages</span></span><span><span>English, Italian</span></span></div>
+      <div><span><span>Price</span></span><span><span>Free, at home and at work</span></span></div>
+      <div><span><span>Distribution</span></span><span><span>Microsoft Store, with automatic updates</span></span></div>
+    </div>
+    <div class="gruppo">
+      <h3>Recommended models</h3>
+      <div class="dati schede">
+      <div><span><span>4 GB or more</span></span><span>Qwen3-VL 4B</span><span class="peso"><span>3.0 GB</span></span></div>
+      <div><span><span>8 GB or more</span></span><span>Qwen3-VL 8B</span><span class="peso"><span>5.8 GB</span></span></div>
+      <div><span><span>12 GB or more</span></span><span>Gemma 4 12B</span><span class="peso"><span>7.2 GB</span></span></div>
+      <div><span><span>24 GB or more</span></span><span>Qwen3.8 27B</span><span class="peso"><span>17.5 GB</span></span></div>
+    </div>
+      <p class="nota">The card’s video memory and the download size. All of them read images and are licensed under Apache 2.0.</p>
+    </div>
+    </div>
+  </section>
+
+  </div>
+
+  <section class="chiusa" id="chiusa">
+    <div class="chiusa-dentro">
+      <div class="anello" aria-hidden="true"><canvas id="anello-chiusa" data-lame="216" data-spesso=".74"></canvas></div>
+      <p class="grande-titolo">Switch it on.</p>
+      <a class="tasto pieno grande" href="https://apps.microsoft.com/detail/9PDPFZQJMQQV"><span>Get it from the Microsoft Store</span></a>
+      <p class="nota">A project by Stefano Lupano. Free, only from the Microsoft Store.</p>
+    </div>
+  </section>
+
+  <div class="colonna">
+  <section class="note" id="note" aria-label="Notes">
+    <ol>
+      <li>Results depend on the model you choose. Small models make mistakes more often, above all with images, when using apps and when creating new ones.</li>
+      <li>Internet search uses Wikipedia, so recent news can be missing. Exa searches the whole web and may use the words to train its models: it is off until you turn it on.</li>
+      <li>If you choose Always for a folder, Zanmato stops asking for that folder. A program under test can see the Windows user name and the PC name. It has no internet access.</li>
+    </ol>
+  </section>
+
+  <footer class="fondo">
+    <div>
+      <span class="marchio" aria-label="Zanmato" role="img"><svg viewBox="0 0 22 24" aria-hidden="true"><path class="barre" d="M2.500 3.100h12.400M3.600 19.100h12.400"/><path class="lama" d="M20.500-2.500 4.900 18.700 0 24 2.700 17.900z"/></svg><span aria-hidden="true">anmato</span></span>
+      <p>Zanmato is part of <a href="https://github.com/lupanostefano/hikarihasegawa">Hikari Hasegawa</a>.</p>
+      <p>© 2026 Stefano Lupano</p>
+    </div>
+    <nav aria-label="Zanmato">
+      <a href="#lavoro"><span>Apps</span></a>
+      <a href="#oltre"><span>Projects</span></a>
+      <a href="#strumenti"><span>Developers</span></a>
+      <a href="#requisiti"><span>Requirements</span></a>
+    </nav>
+    <nav aria-label="Support">
+      <a href="https://github.com/lupanostefano/zanmato/blob/main/PRIVACY.md">Privacy</a>
+      <a href="https://github.com/lupanostefano/zanmato/blob/main/SECURITY.md"><span>Security</span></a>
+      <a href="https://github.com/lupanostefano/zanmato/issues"><span>Report a problem</span></a>
+      <a href="https://apps.microsoft.com/detail/9PDPFZQJMQQV">Microsoft Store</a>
+    </nav>
+    <nav aria-label="Channels">
+      <a href="https://www.instagram.com/hikarihasegawa.ai/" rel="me">Instagram</a>
+      <a href="https://www.tiktok.com/@hikarihasegawa.ai" rel="me">TikTok</a>
+      <a href="https://www.linkedin.com/in/stefanolupano/" rel="me">LinkedIn</a>
+      <a href="https://github.com/lupanostefano" rel="me">GitHub</a>
+    </nav>
+  </footer>
+  </div>
+</main>
+
+<script src="../anello.js?v=131"></script>
+<script src="../sito.js?v=131"></script>
+<script src="../apertura.js?v=131"></script>
+</body>
+</html>
