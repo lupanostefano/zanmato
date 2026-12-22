@@ -1,83 +1,48 @@
-/* L'apertura del sito. L'interruttore si accende da solo: prima ambra (sta cambiando), poi porcellana (acceso).
-   L'anello è quello vero (impronta.js). Intorno, finché Zanmato è acceso, le sue tacche si propagano verso l'esterno:
-   è il segno che sta lavorando. Con OFF tutto si ferma. Con «riduci animazioni» non si muove niente.
-   La forma delle tacche usa la stessa formula di impronta.js (nasce dal nome «Zanmato»). */
+/* Le tre luci del sito: l'apertura, i colori dei modelli, la chiusa. L'anello è in anello.js.
+   Apertura: buio, l'interruttore scatta, l'ambra gira, poi il taglio passa e la luce corre nei due versi. Una volta sola; dopo, l'interruttore è di chi guarda. */
 (function () {
   'use strict';
-  const N = 96, GIRO = Math.PI * 2;
-  const apre = document.getElementById('apre'), tela = document.getElementById('campo'), c = tela.getContext('2d');
-  const telaAnello = document.getElementById('anello'), prova = document.getElementById('prova'), testo = document.getElementById('anello-testo');
-  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, html = document.documentElement, $ = (s) => document.querySelector(s), chiaro = () => html.dataset.tema === 'chiaro';
+  /* la luce di Zanmato: scuro e chiaro */
+  const ZANMATO = [['#68d6ff', '#7e86ff', '#d680ff', '#ff8abe'], ['#0f6fa8', '#5a46c9', '#8a2fb8', '#b32c80']];
+  /* i modelli consigliati, con i due colori che l'app dà a ciascuno: scuro e chiaro */
+  const MODELLI = [
+    ['Qwen3.8 27B', 'Qwen3.8-27B', ['#e3ecf4', '#7fa8d8'], ['#3c5068', '#2c5cb8']],
+    ['Gemma 4 12B', 'gemma-4-12B', ['#d9ee6b', '#4fe0a8'], ['#5b6d00', '#0b7a50']],
+    ['Qwen3-VL 8B', 'Qwen3-VL-8B', ['#6fd0ff', '#8a86ff'], ['#0f6fa8', '#5a46c9']],
+    ['Qwen3-VL 4B', 'Qwen3-VL-4B', ['#5fe8d8', '#8df59a'], ['#0a7479', '#2f7a28']],
+  ];
+  const tingi = (due) => { html.style.setProperty('--t1', due[0]); html.style.setProperty('--t2', due[1]); };
+  const casa = () => tingi(chiaro() ? ['#0f6fa8', '#7a3cc0'] : ['#6fd0ff', '#b07cff']); casa();
 
-  function forma(nome) {
-    let h = 2166136261;
-    for (const ch of nome) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-    const caso = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; };
-    const onde = [2, 3, 5, 8, 13].map((k) => ({ k, a: (0.35 + caso()) / Math.sqrt(k), f: caso() * 6.283 }));
-    const v = Array.from({ length: N }, (_, i) => onde.reduce((s, o) => s + o.a * Math.sin(o.k * i / N * 6.283 + o.f), 0) + (caso() - 0.5) * 0.5);
-    const min = Math.min(...v), max = Math.max(...v);
-    return v.map((x) => 0.18 + 0.82 * (x - min) / (max - min));
+  /* ---- apertura ---- */
+  const apre = $('#apre'), leva = $('#prova'), grande = anelloZanmato($('#anello'), { nome: 'Zanmato', colori: ZANMATO[+chiaro()] });
+  let attesa = 0;
+  function spegni() { clearTimeout(attesa); leva.classList.remove('attesa'); leva.setAttribute('aria-checked', 'false'); apre.classList.remove('accesa', 'taglia'); grande.stato('spento'); }
+  function illumina() { leva.classList.remove('attesa'); leva.setAttribute('aria-checked', 'true'); apre.classList.add('accesa'); grande.stato('acceso'); }
+  function accendi(ms) {
+    clearTimeout(attesa); leva.classList.add('attesa'); grande.stato('cambia');
+    attesa = setTimeout(() => { apre.classList.remove('taglia'); void apre.offsetWidth; apre.classList.add('taglia'); attesa = setTimeout(illumina, 330); }, ms);
   }
-  const f = forma('Zanmato');
+  leva.onclick = () => { if (leva.classList.contains('attesa')) return; if (leva.getAttribute('aria-checked') === 'true') spegni(); else if (calmo) illumina(); else accendi(700); };
+  if (calmo) illumina(); else setTimeout(() => { if (leva.getAttribute('aria-checked') !== 'true') accendi(1100); }, 1500);
 
-  /* ---- il campo di tacche ---- */
-  let w = 0, h = 0, cx = 0, cy = 0, raggio = 0, lontano = 0, energia = 0, meta = 0, ambra = 0, metaAmbra = 0, tempo = 0, ultimo = 0, corre = false, inVista = true;
-  let luce = [245, 241, 231], colAmbra = [229, 170, 79];
-  const esa = (s, riserva) => { const m = /^#?([0-9a-f]{6})$/i.exec(s.trim()); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : riserva; };
-  function colori() { const s = getComputedStyle(document.documentElement); luce = esa(s.getPropertyValue('--z-luce'), luce); colAmbra = esa(s.getPropertyValue('--z-ambra'), colAmbra); }
-  function misura() {
-    const d = Math.min(devicePixelRatio || 1, 2), a = apre.getBoundingClientRect(), r = telaAnello.getBoundingClientRect();
-    w = a.width; h = a.height; tela.width = Math.round(w * d); tela.height = Math.round(h * d); c.setTransform(d, 0, 0, d, 0, 0);
-    cx = r.left - a.left + r.width / 2; cy = r.top - a.top + r.height / 2; raggio = r.width / 2;
-    lontano = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
+  /* ---- ogni modello ha la sua luce ---- */
+  const scena = $('#luce'); let quale = 0, giro = 0, anelloLuce = null;
+  if (scena) {
+    const scelte = $('#scelte'), nome = $('#luce-nome'), tinte = (m) => m[2 + chiaro()];
+    anelloLuce = anelloZanmato($('#anello-luce'), { nome: MODELLI[0][1], colori: tinte(MODELLI[0]) });
+    const mostra = (i) => { quale = i; const m = MODELLI[i]; nome.textContent = m[0]; anelloLuce.stato('acceso'); anelloLuce.cambia({ nome: m[1], colori: tinte(m), dalTaglio: true }); tingi(tinte(m)); [...scelte.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); };
+    MODELLI.forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tasto'; b.textContent = m[0]; b.style.setProperty('--c1', m[2][0]); b.style.setProperty('--c2', m[2][1]); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { clearInterval(giro); giro = -1; mostra(i); }; scelte.append(b); });
+    new IntersectionObserver((v) => {
+      if (v[0].isIntersecting) { mostra(quale); if (giro !== -1 && !calmo) { clearInterval(giro); giro = setInterval(() => mostra((quale + 1) % MODELLI.length), 3800); } }
+      else { if (giro !== -1) { clearInterval(giro); giro = 0; } casa(); }
+    }, { threshold: .35 }).observe(scena);
+    document.addEventListener('zanmato-tema', () => { anelloLuce.cambia({ colori: tinte(MODELLI[quale]) }); });
   }
-  function disegna() {
-    c.clearRect(0, 0, w, h);
-    if (energia < 0.004) return;
-    const k = raggio / 152, passo = Math.max(22, 30 * k), col = [0, 1, 2].map((i) => Math.round(luce[i] + (colAmbra[i] - luce[i]) * ambra));
-    const giri = Math.min(40, Math.ceil((lontano - raggio) / passo));
-    c.lineWidth = Math.max(1.5, 2.2 * k);
-    for (let j = 1; j <= giri; j++) {
-      const r = raggio * 1.04 + j * passo + j * j * 0.5 * k, cala = Math.pow(1 - j / (giri + 1), 1.6);
-      const onda = 0.5 + 0.5 * Math.sin(j * 1.05 - tempo * 1.9), alfa = energia * cala * (0.1 + 0.9 * onda) * 0.34;
-      if (alfa < 0.012) continue;
-      c.strokeStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + alfa.toFixed(3) + ')';
-      c.beginPath();
-      for (let i = 0; i < N; i++) {
-        const a = i / N * GIRO - Math.PI / 2, x = Math.cos(a), y = Math.sin(a), l = (5 + f[(i + j * 7) % N] * 17) * k;
-        c.moveTo(cx + x * r, cy + y * r); c.lineTo(cx + x * (r + l), cy + y * (r + l));
-      }
-      c.stroke();
-    }
-  }
-  function quadro(ora) {
-    if (!corre) return;
-    if (ora - ultimo < 38) { requestAnimationFrame(quadro); return; }
-    const passo = Math.min(0.1, (ora - ultimo) / 1000 || 0.04); ultimo = ora; tempo += passo;
-    energia += (meta - energia) * 0.07; ambra += (metaAmbra - ambra) * 0.12;
-    disegna();
-    if (!inVista || (meta === 0 && energia < 0.004)) { corre = false; if (meta === 0) { energia = 0; c.clearRect(0, 0, w, h); } return; }
-    requestAnimationFrame(quadro);
-  }
-  const via = () => { if (calmo) { energia = meta; ambra = metaAmbra; disegna(); return; } if (!corre && inVista) { corre = true; ultimo = performance.now(); requestAnimationFrame(quadro); } };
 
-  /* ---- l'anello e l'interruttore ---- */
-  const anello = zanmatoImpronta(telaAnello, { nome: 'Zanmato', pieno: 0, stato: 'spento' });
-  let attesa = null;
-  function spento() { clearTimeout(attesa); prova.classList.remove('z-attesa'); prova.setAttribute('aria-checked', 'false'); testo.textContent = 'OFF'; anello.aggiorna({ stato: 'spento', pieno: 0 }); meta = 0; metaAmbra = 0; via(); }
-  function acceso() { prova.classList.remove('z-attesa'); prova.setAttribute('aria-checked', 'true'); testo.textContent = 'ON'; anello.aggiorna({ stato: calmo ? 'fermo' : 'lavora', pieno: 1 }); meta = 1; metaAmbra = 0; via(); }
-  function accendi(ms) {                                          // prima ambra, poi acceso
-    clearTimeout(attesa); prova.classList.add('z-attesa'); testo.textContent = '\u2026'; anello.aggiorna({ stato: 'cambia' }); meta = 0.35; metaAmbra = 1; via();
-    attesa = setTimeout(acceso, ms);
-  }
-  prova.onclick = () => { if (prova.classList.contains('z-attesa')) return; if (prova.getAttribute('aria-checked') === 'true') spento(); else accendi(900); };
-
-  colori(); misura();
-  document.addEventListener('zanmato-tema', () => { colori(); via(); disegna(); });
-  addEventListener('resize', () => { misura(); disegna(); });
-  if ('ResizeObserver' in window) new ResizeObserver(() => { misura(); disegna(); }).observe(apre);
-  if ('IntersectionObserver' in window) new IntersectionObserver((v) => { inVista = v[0].isIntersecting; if (inVista) via(); }).observe(apre);
-
-  if (calmo) acceso();
-  else setTimeout(() => accendi(1500), 1300);                     // la scena d'apertura: OFF, poi si accende da solo
+  /* ---- la chiusa: si accende quando ci arrivi ---- */
+  const chiusa = anelloZanmato($('#anello-chiusa'), { nome: 'Zanmato', colori: ZANMATO[+chiaro()] });
+  if (calmo) chiusa.stato('acceso'); else new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); setTimeout(() => chiusa.stato('acceso'), 250); } }, { threshold: .4 }).observe($('#chiusa'));
+  document.addEventListener('zanmato-tema', () => { casa(); grande.cambia({ colori: ZANMATO[+chiaro()] }); chiusa.cambia({ colori: ZANMATO[+chiaro()] }); });
 })();
