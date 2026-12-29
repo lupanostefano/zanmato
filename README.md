@@ -12,10 +12,13 @@
 
 ### Your AI. Switch it on.
 
-Pick a model and press ON: it runs on your PC. Press OFF and the memory is free again.<br>
-No command line, no account, no subscription.
+Zanmato is an agent harness for local AI models on Windows: the agent that works on files, the terminal and whole projects, and the engine that runs the model (llama.cpp), in one program.<br>
+It suggests a model that fits your graphics card, switches it on with one switch, and lays out every engine setting in plain words, with measured speed. Free, on the Microsoft Store.<br>
+Already using Claude Code, Codex, OpenCode, Copilot CLI or Pi? The Harness tab connects them to the same local model.
 
 **Designed and built by [Stefano Lupano](https://github.com/lupanostefano)** · [Leggi in italiano](README.it.md)
+
+<sub>This repository is Zanmato's product page: documentation, changelog, privacy policy and issues. Zanmato is free, and its code is not public; the engine that runs the models, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, is open and readable by anyone.</sub>
 
 </div>
 
@@ -34,16 +37,21 @@ No command line, no account, no subscription.
 </tr>
 </table>
 
-## New in 1.3.0
+## New in 1.3.5
 
-- **A new face.** Every model has two colours and a shape, born from its name. Switch it on, and the whole app takes on its light.
-- **The whole screen.** Pocket-sized in a corner or full screen, with projects and conversations on the left. F11 switches between the two.
-- **Apps come alive in front of you.** While the model writes an app, thousands of lights take shape at the pace of the code.
-- **It greets you by name.** It asks on the first start, and every conversation knows. The name stays on your PC.
-- **SilverFly.** Zanmato's own page reader: it opens pages from your PC, with no cookies and no service in between.
-- **Fewer questions.** With Automatic on, the model carries on by itself, and still stops before deleting, sending or paying.
-- **Apps with small models too.** Zanmato tries the buttons and, if something does not respond, has the model try again up to four times.
-- **The model, next to Send.** The list shows all the ones you have: one click and it loads.
+- **A project from one sentence.** “Build a management program for the dental practice.” The model picks the language, builds the project across several files, writes the tests and runs them.
+- **A memory that keeps the thread.** Zanmato writes a diary of what was asked, which files changed and which commands passed. In a new chat on the same folder, the model picks up where the work stopped.
+- **Long jobs reach the end** even when the context fills up: the steps already done become a note of facts and the work goes on.
+- **Programs left running** sit on one line above the message box, with a Stop button for each.
+- **Off means off.** Closing Zanmato frees the graphics card, and the engine stays off until you turn it on.
+- **After an update** Zanmato reopens straight away.
+
+### Also in 1.3.4
+
+- **The terminal in the chat.** The model writes, builds, runs the tests and fixes what fails, with the tools on your PC.
+- **Commands written for Linux run on Windows**, with nothing to install.
+- **One yes, and the model works.** Every command stays inside its enclosure, and what it changes can be undone.
+- **Files across the PC**, the catalog by field, downloads in a queue.
 
 <img src="docs/nasce-en.webp" alt="While the model writes the code, thousands of lights form a planet with its rings" width="900">
 
@@ -51,7 +59,7 @@ No command line, no account, no subscription.
 
 ## Get started
 
-1. Install Zanmato from the [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV). It is free and includes everything it needs, in about 770 MB.
+1. Install Zanmato from the [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV). It is free and includes everything it needs.
 2. Pick a model. Zanmato recommends the one that best fits your graphics card, starting at 3 GB.
 3. Press ON and write.
 
@@ -109,11 +117,11 @@ Eight switches in the chat. Each one says what it allows, what it costs in memor
 
 | | |
 |---|---|
-| **Files** | Works only in the folder you choose: freely, with your confirmation, or read only. The Recycle Bin and scripts always ask. Outside it can only read, if you allow it. |
+| **Files** | Works only in the folder you choose: freely, with your confirmation, or read only. The Recycle Bin and scripts always ask, unless you turn on Automatic. Outside it can only read, if you allow it. |
 | **Think** | How much the model thinks before it answers. |
 | **Images** | Photos and videos, even with a model that cannot see. |
 | **Internet** | Off until you turn it on. SilverFly, Zanmato's own page reader, opens pages straight from your PC. Before every search you see the exact words and say yes or no. |
-| **Automatic** | Off until you turn it on, for the whole app or one project. The model carries on without asking at every step, and still stops before deleting, sending or paying. |
+| **Automatic** | Off until you turn it on, for the whole app or one project. The model carries on without asking at every step: in the folder it creates, changes and bins files by itself, and you can undo. It still stops before deleting, sending or paying inside an app. |
 | **Use the PC** | Off until you turn it on. Write *open Spotify* or *volume up* and Zanmato does it, even with the model off. With a model on, it can use an app for you: it asks before each new app, and every time before it deletes, sends, pays, saves or closes. |
 | **Run programs** | Off until you turn it on. Shows the file and asks before running it. |
 | **Instructions** | Your rules and those of the project, including AGENTS.md and CLAUDE.md files. |

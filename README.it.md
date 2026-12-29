@@ -12,10 +12,13 @@
 
 ### L’IA è tua. Accendila.
 
-Scegli un modello e premi ON: gira sul tuo PC. Premi OFF e la memoria torna libera.<br>
-Nessuna riga di comando, nessun account, nessun abbonamento.
+Zanmato è un harness per modelli di IA locali, su Windows: l’agente che lavora su file, terminale e progetti interi, e il motore che fa girare il modello (llama.cpp), in un solo programma.<br>
+Propone il modello adatto alla scheda video, lo accende con un interruttore e mette ogni parametro del motore in chiaro: spiegato a parole, con la velocità misurata. Gratis, dal Microsoft Store.<br>
+Usi Claude Code, Codex, OpenCode, Copilot CLI o Pi? La scheda Harness li collega allo stesso modello locale.
 
 **Progettato e costruito da [Stefano Lupano](https://github.com/lupanostefano)** · [Read it in English](README.md)
+
+<sub>Questa pagina su GitHub è la pagina del prodotto: documentazione, novità, privacy e segnalazioni. Zanmato è gratuito e il suo codice non è pubblico; il motore che esegue i modelli, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, è aperto e leggibile da chiunque.</sub>
 
 </div>
 
@@ -36,16 +39,21 @@ Nessuna riga di comando, nessun account, nessun abbonamento.
 
 <sub>Zanmato parla italiano e inglese.</sub>
 
-## Novità della 1.3.0
+## Novità della 1.3.5
 
-- **Una faccia nuova.** Ogni modello ha due colori e una forma, nati dal suo nome. Lo accendi, e tutta l’app prende la sua luce.
-- **Tutto lo schermo.** Tascabile in un angolo o a schermo intero, con progetti e conversazioni a sinistra. F11 passa dall’una all’altra.
-- **Le app nascono davanti a te.** Mentre il modello scrive un’app, migliaia di luci prendono forma al ritmo del codice.
-- **Ti chiama per nome.** Lo chiede al primo avvio, e lo sanno tutte le conversazioni. Il nome resta sul tuo PC.
-- **SilverFly.** Il navigatore di Zanmato: apre le pagine dal tuo PC, senza cookie e senza servizi in mezzo.
-- **Meno domande.** Con Automatica il modello va avanti da solo, e si ferma ancora prima di eliminare, inviare o pagare.
-- **App anche con i modelli piccoli.** Zanmato prova i pulsanti e, se qualcosa non risponde, fa riprovare il modello fino a quattro volte.
-- **Il modello accanto a Invia.** L’elenco mostra tutti quelli che hai: un clic e si carica.
+- **Un progetto da una frase.** «Sviluppa un gestionale per lo studio dentistico.» Il modello sceglie il linguaggio, costruisce il progetto su più file, scrive i test e li esegue.
+- **Una memoria che tiene il filo.** Zanmato scrive un diario di ciò che è stato chiesto, dei file cambiati e dei comandi riusciti. In una chat nuova sulla stessa cartella il modello riparte da dove il lavoro si era fermato.
+- **I lavori lunghi arrivano in fondo** anche a contesto pieno: i passi già fatti diventano una nota di fatti e il lavoro continua.
+- **I programmi lasciati accesi** stanno in una riga sopra il campo di testo, con «Ferma» per ognuno.
+- **Spento vuol dire spento.** Chiudere Zanmato libera la scheda video, e il motore resta spento finché non lo accendi.
+- **Dopo un aggiornamento** Zanmato si riapre subito.
+
+### Già nella 1.3.4
+
+- **Il terminale nella chat.** Il modello scrive, compila, lancia i test e corregge quello che non passa, con gli strumenti del tuo PC.
+- **I comandi scritti per Linux girano su Windows**, senza installare niente.
+- **Un sì, e il modello lavora.** Ogni comando resta nel suo recinto, e quello che cambia si annulla.
+- **I file di tutto il PC**, il catalogo per mestiere, gli scaricamenti in fila.
 
 <img src="docs/nasce-it.webp" alt="Mentre il modello scrive il codice, migliaia di luci formano un pianeta con i suoi anelli" width="900">
 
@@ -53,7 +61,7 @@ Nessuna riga di comando, nessun account, nessun abbonamento.
 
 ## Per iniziare
 
-1. Installa Zanmato dal [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV). È gratuito e include tutto il necessario, in circa 770 MB.
+1. Installa Zanmato dal [Microsoft Store](https://apps.microsoft.com/detail/9PDPFZQJMQQV). È gratuito e include tutto il necessario.
 2. Scegli un modello. Zanmato consiglia quello più adatto alla tua scheda video, a partire da 3 GB.
 3. Premi ON e scrivi.
 
@@ -111,11 +119,11 @@ Otto interruttori nella chat. Ognuno dice che cosa permette, quanto costa in mem
 
 | | |
 |---|---|
-| **File** | Lavora solo nella cartella che scegli: liberamente, con la tua conferma o in sola lettura. Per il Cestino e gli script chiede sempre. Fuori può soltanto leggere, se glielo permetti. |
+| **File** | Lavora solo nella cartella che scegli: liberamente, con la tua conferma o in sola lettura. Per il Cestino e gli script chiede sempre, tranne quando accendi Automatica. Fuori può soltanto leggere, se glielo permetti. |
 | **Ragiona** | Quanto il modello riflette prima di rispondere. |
 | **Immagini** | Foto e video, anche con un modello che non vede. |
 | **Internet** | Spento finché non lo accendi. SilverFly, il navigatore di Zanmato, apre le pagine dal tuo PC. Prima di ogni ricerca vedi le parole esatte e dici sì o no. |
-| **Automatica** | Spenta finché non l’accendi, per tutta l’app o per un progetto. Il modello va avanti senza chiedere a ogni passo, e si ferma ancora prima di eliminare, inviare o pagare. |
+| **Automatica** | Spenta finché non l’accendi, per tutta l’app o per un progetto. Il modello va avanti senza chiedere a ogni passo: nella cartella crea, cambia e cestina file da solo, e puoi annullare. Si ferma ancora prima di eliminare, inviare o pagare dentro un’app. |
 | **Usa il PC** | Spento finché non lo accendi. Scrivi *apri Spotify* o *alza il volume* e Zanmato lo fa, anche con il modello spento. Con un modello acceso può usare un’app al posto tuo: chiede prima di ogni app nuova, e ogni volta per eliminare, inviare, pagare, salvare o chiudere. |
 | **Prova i programmi** | Spento finché non lo accendi. Mostra il file e chiede prima di eseguirlo. |
 | **Istruzioni** | Le tue regole e quelle del progetto, compresi i file AGENTS.md e CLAUDE.md. |
