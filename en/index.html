@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zanmato: local AI on your Windows PC, free, no account</title>
-<meta name="description" content="Zanmato is the free app that runs AI on your own Windows PC: chat, apps, documents, images, voice. No account, no subscription.">
+<title>Zanmato: an agent harness for local AI models on Windows</title>
+<meta name="description" content="Zanmato is an agent harness for local AI models on Windows: the agent that works on files, the terminal and projects, and the llama.cpp engine, in one program.">
 <meta name="color-scheme" content="dark light">
 <link rel="canonical" href="https://zanmato.it/en/">
 <link rel="alternate" hreflang="it" href="https://zanmato.it/"><link rel="alternate" hreflang="en" href="https://zanmato.it/en/"><link rel="alternate" hreflang="x-default" href="https://zanmato.it/en/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Zanmato">
 <meta property="og:title" content="Zanmato: your AI. Switch it on.">
-<meta property="og:description" content="One switch, on your PC. Free, from the Microsoft Store.">
+<meta property="og:description" content="The agent that works on files, the terminal and whole projects, and the llama.cpp engine that runs the model: in one program. Free, on the Microsoft Store.">
 <meta property="og:url" content="https://zanmato.it/en/">
 <meta property="og:image" content="https://zanmato.it/img/condividi.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,9 +22,9 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://zanmato.it/#sito", "name": "Zanmato", "url": "https://zanmato.it/", "inLanguage": ["it", "en"]}, {"@type": "SoftwareApplication", "@id": "https://zanmato.it/#app", "name": "Zanmato", "description": "Zanmato is the free app that runs AI on your own Windows PC: chat, apps, documents, images, voice. No account, no subscription.", "url": "https://zanmato.it/en/", "image": "https://zanmato.it/img/icona-256.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": ["it", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "downloadUrl": "https://apps.microsoft.com/detail/9PDPFZQJMQQV", "author": {"@type": "Person", "name": "Stefano Lupano", "url": "https://www.linkedin.com/in/stefanolupano/"}, "sameAs": ["https://apps.microsoft.com/detail/9PDPFZQJMQQV", "https://github.com/lupanostefano/zanmato"]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://zanmato.it/#sito", "name": "Zanmato", "url": "https://zanmato.it/", "inLanguage": ["it", "en"]}, {"@type": "SoftwareApplication", "@id": "https://zanmato.it/#app", "name": "Zanmato", "description": "Zanmato is an agent harness for local AI models on Windows: the agent that works on files, the terminal and projects, and the llama.cpp engine, in one program.", "url": "https://zanmato.it/en/", "image": "https://zanmato.it/img/icona-256.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": ["it", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "downloadUrl": "https://apps.microsoft.com/detail/9PDPFZQJMQQV", "author": {"@type": "Person", "name": "Stefano Lupano", "url": "https://www.linkedin.com/in/stefanolupano/"}, "sameAs": ["https://apps.microsoft.com/detail/9PDPFZQJMQQV", "https://github.com/lupanostefano/zanmato"]}]}</script>
 <link rel="preload" href="../caratteri/lama-300.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../sito.css?v=20261222-2">
+<link rel="stylesheet" href="../sito.css?v=20261229">
 <script>
   /* Tema scelto prima del disegno, così non lampeggia. Niente cookie, niente memoria: segue Windows finché non premi il pulsante. */
   document.documentElement.dataset.tema = matchMedia('(prefers-color-scheme: light)').matches ? 'chiaro' : 'scuro';
@@ -66,6 +66,8 @@
       </div>
     </div>
     <div class="sotto-scena nasce" style="--i:1300">
+      <p class="dice">Zanmato is an agent harness for local AI models on Windows: the agent that works on files, the terminal and whole projects, and the engine that runs the model (llama.cpp), in one program.</p>
+      <p class="dice seconda-riga">It suggests a model that fits your graphics card, switches it on with one switch, and lays out every engine setting in plain words, with measured speed. Free, on the Microsoft Store.</p>
       <div class="azioni"><a class="tasto pieno grande" href="https://apps.microsoft.com/detail/9PDPFZQJMQQV"><span>Get it from the Microsoft Store</span></a><a class="tasto grande" href="#video"><span>Watch the video</span></a></div>
       <p class="autore"><span>Free · Windows 10 and 11 · by Stefano Lupano</span></p>
     </div>
@@ -141,7 +143,7 @@
     <div class="griglia">
       <div><h3>You see the words first.</h3><p>Internet is off until you turn it on. Before every search you read the exact words that leave your PC, and say yes or no.</p></div>
       <div><h3>A page gives no orders.</h3><p>What a site says reaches the model as text to read, not as instructions. If it looks like a trick, Zanmato goes back to asking you.</p></div>
-      <div><h3>Or without stopping.</h3><p>With Automatic the model searches, reads and writes in the folder without asking at every step. It still stops before deleting, sending or paying.</p></div>
+      <div><h3>Or without stopping.</h3><p>With Automatic the model searches, reads, writes and bins files in the folder without asking at every step, and you can undo. It still stops before deleting, sending or paying inside an app.</p></div>
     </div>
   </section>
 
@@ -149,13 +151,13 @@
     <div class="capo"><h2>You decide what it can do.</h2><p>Eight switches in the chat. Each one says what it allows, what it costs in memory and whether anything leaves your PC.</p></div>
     <div class="due">
     <div class="dati strette">
-      <div><span><span>Files</span></span><span><span>Works only in the folder you choose: freely, with your confirmation, or read only. The Recycle Bin and scripts always ask. Outside it can only read, if you allow it.</span></span></div>
+      <div><span><span>Files</span></span><span><span>Works only in the folder you choose: freely, with your confirmation, or read only. The Recycle Bin and scripts always ask, unless you turn on Automatic. Outside it can only read, if you allow it.</span></span></div>
       <div><span><span>Think</span></span><span><span>How much the model thinks before it answers.</span></span></div>
       <div><span><span>Images</span></span><span><span>Photos and videos, even with a model that cannot see.</span></span></div>
       <div><span>Internet</span><span><span>Off until you turn it on. SilverFly, Zanmato’s own page reader, opens pages from your PC. Before every search you see the exact words and say yes or no.<sup><a href="#note">2</a></sup></span></span></div>
       <div><span><span>Use the PC</span></span><span><span>Off until you turn it on. Write <i>open Spotify</i> or <i>volume up</i> and Zanmato does it, even with the model off. With a model on, it can use an app for you: it asks before each new app, and every time before it deletes, sends or pays.</span></span></div>
       <div><span><span>Run programs</span></span><span><span>Off until you turn it on. Shows the file and asks before running it.<sup><a href="#note">3</a></sup></span></span></div>
-      <div><span><span>Automatic</span></span><span><span>Off until you turn it on, for the whole app or one project. The model carries on without asking at every step, and still stops before deleting, sending or paying.</span></span></div>
+      <div><span><span>Automatic</span></span><span><span>Off until you turn it on, for the whole app or one project. The model carries on without asking at every step: in the folder it creates, changes and bins files by itself, and you can undo. It still stops before deleting, sending or paying inside an app.</span></span></div>
       <div><span><span>Instructions</span></span><span><span>Your rules, and those of the project.</span></span></div>
     </div>
     <div class="foto"><img src="../img/permessi-en.webp" width="1440" height="1720" loading="lazy" data-chiaro alt="What the model can do: each function has its own switch, with what it allows and the memory it uses"></div>

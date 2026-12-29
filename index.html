@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zanmato: l’IA sul tuo PC Windows, gratis e senza account</title>
-<meta name="description" content="Zanmato è l’app gratuita che fa girare l’intelligenza artificiale sul tuo PC Windows: chat, app, documenti, immagini, voce. Senza account né abbonamento.">
+<title>Zanmato: un harness per modelli di IA locali su Windows</title>
+<meta name="description" content="Zanmato è un harness per modelli di IA locali su Windows: l’agente che lavora su file, terminale e progetti, e il motore llama.cpp, in un solo programma.">
 <meta name="color-scheme" content="dark light">
 <link rel="canonical" href="https://zanmato.it/">
 <link rel="alternate" hreflang="it" href="https://zanmato.it/"><link rel="alternate" hreflang="en" href="https://zanmato.it/en/"><link rel="alternate" hreflang="x-default" href="https://zanmato.it/en/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Zanmato">
 <meta property="og:title" content="Zanmato: l’IA è tua. Accendila.">
-<meta property="og:description" content="Un interruttore, sul tuo PC. Gratis, dal Microsoft Store.">
+<meta property="og:description" content="L’agente che lavora su file, terminale e progetti interi, e il motore llama.cpp che fa girare il modello: in un solo programma. Gratis, dal Microsoft Store.">
 <meta property="og:url" content="https://zanmato.it/">
 <meta property="og:image" content="https://zanmato.it/img/condividi.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,9 +22,9 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://zanmato.it/#sito", "name": "Zanmato", "url": "https://zanmato.it/", "inLanguage": ["it", "en"]}, {"@type": "SoftwareApplication", "@id": "https://zanmato.it/#app", "name": "Zanmato", "description": "Zanmato è l’app gratuita che fa girare l’intelligenza artificiale sul tuo PC Windows: chat, app, documenti, immagini, voce. Senza account né abbonamento.", "url": "https://zanmato.it/", "image": "https://zanmato.it/img/icona-256.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": ["it", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "downloadUrl": "https://apps.microsoft.com/detail/9PDPFZQJMQQV", "author": {"@type": "Person", "name": "Stefano Lupano", "url": "https://www.linkedin.com/in/stefanolupano/"}, "sameAs": ["https://apps.microsoft.com/detail/9PDPFZQJMQQV", "https://github.com/lupanostefano/zanmato"]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://zanmato.it/#sito", "name": "Zanmato", "url": "https://zanmato.it/", "inLanguage": ["it", "en"]}, {"@type": "SoftwareApplication", "@id": "https://zanmato.it/#app", "name": "Zanmato", "description": "Zanmato è un harness per modelli di IA locali su Windows: l’agente che lavora su file, terminale e progetti, e il motore llama.cpp, in un solo programma.", "url": "https://zanmato.it/", "image": "https://zanmato.it/img/icona-256.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": ["it", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "downloadUrl": "https://apps.microsoft.com/detail/9PDPFZQJMQQV", "author": {"@type": "Person", "name": "Stefano Lupano", "url": "https://www.linkedin.com/in/stefanolupano/"}, "sameAs": ["https://apps.microsoft.com/detail/9PDPFZQJMQQV", "https://github.com/lupanostefano/zanmato"]}]}</script>
 <link rel="preload" href="caratteri/lama-300.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="sito.css?v=20261222-2">
+<link rel="stylesheet" href="sito.css?v=20261229">
 <script>
   /* Tema scelto prima del disegno, così non lampeggia. Niente cookie, niente memoria: segue Windows finché non premi il pulsante. */
   document.documentElement.dataset.tema = matchMedia('(prefers-color-scheme: light)').matches ? 'chiaro' : 'scuro';
@@ -66,6 +66,8 @@
       </div>
     </div>
     <div class="sotto-scena nasce" style="--i:1300">
+      <p class="dice">Zanmato è un harness per modelli di IA locali, su Windows: l’agente che lavora su file, terminale e progetti interi, e il motore che fa girare il modello (llama.cpp), in un solo programma.</p>
+      <p class="dice seconda-riga">Propone il modello adatto alla scheda video, lo accende con un interruttore e mette ogni parametro del motore in chiaro: spiegato a parole, con la velocità misurata. Gratis, dal Microsoft Store.</p>
       <div class="azioni"><a class="tasto pieno grande" href="https://apps.microsoft.com/detail/9PDPFZQJMQQV"><span>Prendilo dal Microsoft Store</span></a><a class="tasto grande" href="#video"><span>Guarda il video</span></a></div>
       <p class="autore"><span>Gratis · Windows 10 e 11 · di Stefano Lupano</span></p>
     </div>
@@ -141,7 +143,7 @@
     <div class="griglia">
       <div><h3>Prima vedi le parole.</h3><p>Internet è spento finché non lo accendi. Prima di ogni ricerca leggi le parole esatte che escono dal PC, e dici sì o no.</p></div>
       <div><h3>Una pagina non comanda.</h3><p>Quello che c’è scritto in un sito arriva al modello come testo da leggere, non come istruzioni. Se sembra un tranello, Zanmato torna a chiedere a te.</p></div>
-      <div><h3>O senza fermarsi.</h3><p>Con Automatica il modello cerca, legge e scrive nella cartella senza chiedere a ogni passo. Si ferma ancora prima di eliminare, inviare o pagare.</p></div>
+      <div><h3>O senza fermarsi.</h3><p>Con Automatica il modello cerca, legge, scrive e cestina nella cartella senza chiedere a ogni passo, e puoi annullare. Si ferma ancora prima di eliminare, inviare o pagare dentro un’app.</p></div>
     </div>
   </section>
 
@@ -149,13 +151,13 @@
     <div class="capo"><h2>Decidi tu cosa può fare.</h2><p>Otto interruttori nella chat. Ognuno dice che cosa permette, quanto costa in memoria e se qualcosa esce dal PC.</p></div>
     <div class="due">
     <div class="dati strette">
-      <div><span><span>File</span></span><span><span>Lavora solo nella cartella che scegli: liberamente, con la tua conferma o in sola lettura. Per il Cestino e gli script chiede sempre. Fuori può soltanto leggere, se glielo permetti.</span></span></div>
+      <div><span><span>File</span></span><span><span>Lavora solo nella cartella che scegli: liberamente, con la tua conferma o in sola lettura. Per il Cestino e gli script chiede sempre, tranne quando accendi Automatica. Fuori può soltanto leggere, se glielo permetti.</span></span></div>
       <div><span><span>Ragiona</span></span><span><span>Quanto il modello riflette prima di rispondere.</span></span></div>
       <div><span><span>Immagini</span></span><span><span>Foto e video, anche con un modello che non vede.</span></span></div>
       <div><span>Internet</span><span><span>Spento finché non lo accendi. SilverFly, il navigatore di Zanmato, apre le pagine dal tuo PC. Prima di ogni ricerca vedi le parole esatte e dici sì o no.<sup><a href="#note">2</a></sup></span></span></div>
       <div><span><span>Usa il PC</span></span><span><span>Spento finché non lo accendi. Scrivi <i>apri Spotify</i> o <i>alza il volume</i> e Zanmato lo fa, anche con il modello spento. Con un modello acceso può usare un’app al posto tuo: chiede prima di ogni app nuova, e ogni volta per eliminare, inviare o pagare.</span></span></div>
       <div><span><span>Prova i programmi</span></span><span><span>Spento finché non lo accendi. Mostra il file e chiede prima di eseguirlo.<sup><a href="#note">3</a></sup></span></span></div>
-      <div><span><span>Automatica</span></span><span><span>Spenta finché non l’accendi, per tutta l’app o per un progetto. Il modello va avanti senza chiedere a ogni passo, e si ferma ancora prima di eliminare, inviare o pagare.</span></span></div>
+      <div><span><span>Automatica</span></span><span><span>Spenta finché non l’accendi, per tutta l’app o per un progetto. Il modello va avanti senza chiedere a ogni passo: nella cartella crea, cambia e cestina file da solo, e puoi annullare. Si ferma ancora prima di eliminare, inviare o pagare dentro un’app.</span></span></div>
       <div><span><span>Istruzioni</span></span><span><span>Le tue regole e quelle del progetto.</span></span></div>
     </div>
     <div class="foto"><img src="img/permessi-it.webp" width="1440" height="1720" loading="lazy" data-chiaro alt="Cosa può fare il modello: ogni funzione ha il suo interruttore, con quello che permette e la memoria che occupa"></div>

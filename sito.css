@@ -68,7 +68,7 @@ img { display: block; width: 100%; height: auto; }
 :root[data-tema="chiaro"] .sole, :root:not([data-tema="chiaro"]) .luna { display: none; }
 
 /* ---------- apertura: attesa, taglio, luce ---------- */
-.apre { --lato: min((100svh - 150px) / .8, 1240px, 152vw); position: relative; display: grid; align-content: center; justify-items: center; min-height: 100svh; padding: 24px 0 32px; overflow: clip; isolation: isolate; }
+.apre { --lato: min((100svh - 300px) / .8, 1240px, 152vw); position: relative; display: grid; align-content: center; justify-items: center; min-height: 100svh; padding: 24px 0 32px; overflow: clip; isolation: isolate; }
 .apre::before { content: ""; position: absolute; inset: -20% -10%; z-index: -2; opacity: 0; transition: opacity 1.8s; -webkit-mask: linear-gradient(#000 62%, transparent 86%); mask: linear-gradient(#000 62%, transparent 86%); background: radial-gradient(circle calc(var(--lato) * .3) at 50% 47%, color-mix(in srgb, var(--nero) 78%, transparent) 55%, transparent), radial-gradient(42% 46% at 40% 36%, color-mix(in srgb, var(--t1) calc(24% * var(--forza)), transparent), transparent), radial-gradient(44% 52% at 62% 60%, color-mix(in srgb, var(--t2) calc(30% * var(--forza)), transparent), transparent); }
 .apre.accesa::before { opacity: 1; }
 .scena { position: relative; display: grid; place-items: center; width: 100%; height: calc(var(--lato) * .8); }
@@ -86,6 +86,10 @@ img { display: block; width: 100%; height: auto; }
 @keyframes taglia { 0% { opacity: 1; clip-path: inset(-80px 100% -80px 0); } 45% { opacity: 1; clip-path: inset(-80px 0 -80px 0); } 100% { opacity: 0; clip-path: inset(-80px 0 -80px 100%); } }
 .lampo { position: absolute; inset: 0; z-index: -1; opacity: 0; background: radial-gradient(50% 50% at 50% 46%, color-mix(in srgb, #fff 60%, var(--t1)), transparent 70%); } .taglia .lampo { animation: lampo 1.1s .3s ease-out; } @keyframes lampo { 0% { opacity: 0; } 12% { opacity: .5; } 100% { opacity: 0; } }
 .sotto-scena { position: relative; display: grid; justify-items: center; gap: 16px; padding: 0 20px; text-align: center; } .sotto-scena .azioni { justify-content: center; } .autore { font-size: 14px; line-height: 20px; color: var(--muto); }
+/* La riga che dice che cos'è Zanmato, fra la scena e i due tasti. Il margine
+   negativo la avvicina ai tasti: la prima schermata è alta quanto lo schermo. */
+.dice { max-width: 78ch; margin: 0; font-size: 16px; line-height: 23px; color: var(--testo); }
+.dice.seconda-riga { max-width: 92ch; margin: -8px 0 -6px; font-size: 14px; line-height: 20px; color: var(--muto); }
 .nasce { animation: nasce 1.1s var(--curva) both; animation-delay: calc(var(--i, 0) * 1ms); } @keyframes nasce { from { opacity: 0; transform: translateY(14px); filter: blur(8px); } }
 
 /* ---------- il video: nasce stretto e si allarga mentre arriva al centro ---------- */
@@ -174,7 +178,7 @@ sup { font-size: .65em; line-height: 0; } sup a { padding: .4em .3em; color: var
   .lunga { overflow-x: auto; }
 }
 @media (max-width: 480px) { .film figcaption { flex-wrap: wrap; } }
-@media (max-height: 620px) and (min-width: 761px) { .apre { --lato: 640px; } }
+@media (max-height: 620px) and (min-width: 761px) { .apre { --lato: 440px; } .dice { font-size: 15px; line-height: 21px; } .dice.seconda-riga { font-size: 13px; line-height: 19px; } }
 .dati.strette > div { grid-template-columns: minmax(0, 1fr); padding: 16px 0; } .due > .foto { position: sticky; top: 96px; } @media (max-width: 900px) { .due > .foto { position: static; } .due > .foto, .due > figure { max-width: 640px; } .dati.strette > div { grid-template-columns: 200px minmax(0, 1fr); } } @media (max-width: 760px) { .dati.strette > div { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- SilverFly: una luce che va dal PC alla pagina, e niente nel mezzo ---------- */
